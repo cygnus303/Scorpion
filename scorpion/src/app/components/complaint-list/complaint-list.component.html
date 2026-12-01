@@ -1,0 +1,283 @@
+<!-- ══ COMPLAINT CCM ══
+<div class="page active fade-in">
+  <ng-container *ngIf="isCardsLoading">
+    <div class="kpi-row">
+      <div class="kpi" *ngFor="let i of [1, 2, 3, 4, 5]" style="padding: 10px 12px; border: 1px solid #ececec; border-radius: 18px; position: relative; background: #fff;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start">
+          <div class="skeleton" style="width: 80px; height: 14px; border-radius: 4px;"></div>
+          <div class="ci skeleton" style="width: 24px; height: 24px; border-radius: 6px; background:none; box-shadow: none;"></div>
+        </div>
+        <div class="skeleton" style="width: 60%; height: 24px; border-radius: 4px; margin-top: 10px;"></div>
+        <div class="skeleton" style="width: 40px; height: 12px; border-radius: 4px; margin-top: 8px;"></div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="!isCardsLoading">
+  <div class="kpi-row">
+
+    <div class="kpi" style="--kc:var(--red);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start">
+        <div class="kpi-label" style="font-size:11px;">Total Complaints</div>
+        <div class="kpi-icon" style="font-size:16px;">🗂️</div>
+      </div>
+      <div class="kpi-val" style="font-size:20px; margin-top:2px;" [appCountUp]="compliantCard?.totalComCount || 0">0</div>
+    </div>
+
+    <div class="kpi" style="--kc:var(--green);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start">
+        <div class="kpi-label" style="font-size:11px;">Open Complaints</div>
+        <div class="kpi-icon" style="font-size:16px;">📂</div>
+      </div>
+      <div class="kpi-val" style="font-size:20px; margin-top:2px;" [appCountUp]="compliantCard?.new || 0">0</div>
+    </div>
+
+    <div class="kpi" style="--kc:var(--amber);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start">
+        <div class="kpi-label" style="font-size:11px;">Escalated Complaints</div>
+        <div class="kpi-icon" style="font-size:16px;">🚨</div>
+      </div>
+      <div class="kpi-val" style="font-size:20px; margin-top:2px;" [appCountUp]="compliantCard?.escalated || 0">0</div>
+    </div>
+
+    <div class="kpi" style="--kc:var(--red);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start">
+        <div class="kpi-label" style="font-size:11px;">Updated Complaints</div>
+        <div class="kpi-icon" style="font-size:16px;">🔄</div>
+      </div>
+      <div class="kpi-val" style="font-size:20px; margin-top:2px;" [appCountUp]="compliantCard?.updated || 0">0</div>
+    </div>
+
+    <div class="kpi" style="--kc:var(--green);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start">
+        <div class="kpi-label" style="font-size:11px;">Closed Complaints</div>
+        <div class="kpi-icon" style="font-size:16px;">🔒</div>
+      </div>
+      <div class="kpi-val" style="font-size:20px; margin-top:2px;" [appCountUp]="compliantCard?.closed || 0">0</div>
+    </div>
+
+  </div>
+  <div class="kpi-row">
+    <div class="kpi" *ngFor="let card of PRQCard" [style.border-top]="'3px solid ' + getCardColor(card.Color)">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start">
+        <div class="kpi-label" style="font-size:11px;">{{ card.CodeDesc }}</div>
+        <div class="kpi-icon" style="font-size:16px;">{{ getIconEmoji(card.Icon) }}</div>
+      </div>
+      <div class="kpi-val" style="font-size:20px; margin-top:2px;" [appCountUp]="card.CNT || 0">0</div>
+    </div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi" style="--kc:var(--blue)">
+      <div class="kpi-label">Total Enquiries</div>
+      <div class="kpi-val" [appCountUp]="compliantCard?.enquiryCount || 0">0</div>
+    </div>
+  </div>
+  </ng-container>
+
+  <div class="card no-hover" style="padding:8px;">
+    <div style="display:flex;align-items:center;gap:16px;padding:8px 0" class="justify-content-between">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="font-size:13px;font-weight:600;color:var(--text1);min-width:120px">Raise Request:</div>
+        <div style="display:flex;gap:6px;flex:1;align-items:center">
+          <button class="tc" [class.on]="activeTab === 'complaint'" (click)="setActiveTab('complaint')"
+            style="padding:6px 14px;font-size:12px">Complaints</button>
+          <button class="tc" [class.on]="activeTab === 'enquiry'" (click)="setActiveTab('enquiry')"
+            style="padding:6px 14px;font-size:12px">Enquiry</button>
+          <button class="tc" [class.on]="activeTab === 'prq'" (click)="setActiveTab('prq')"
+            style="padding:6px 14px;font-size:12px">PRQ</button>
+        </div>
+      </div>
+      <button *ngIf="activeTab === 'complaint' || activeTab === 'enquiry'" class="tbtn" style="font-size:11px"
+        (click)="openAddTicketModal('Add')">＋ New
+        Ticket</button>
+    </div>
+  </div>
+  <div *ngIf="activeTab === 'complaint'">
+    <div class="card no-hover">
+      <div class="card-head">
+        <div class="ci p">🎫</div>
+        <div class="card-title">Complaint Ticket List</div>
+        <div style="margin-left:auto; display:flex; gap:8px;">
+          <div class="assign-tabs">
+            <button class="assign-tab" [class.active]="selectedTab === 1"
+              (click)="selectedTab = 1; getComplaintList()">
+              Assign to Me
+            </button>
+            <button class="assign-tab" [class.active]="selectedTab === 2"
+              (click)="selectedTab = 2; getComplaintList()">
+              Assign by Me
+            </button>
+          </div>
+          <div class="status-filter">
+            <button *ngFor="let status of statusList" class="status-btn" [class.active]="selectedStatus === status.id"
+              [attr.data-status]="status.id ? status.id.toLowerCase() : 'all'"
+              (click)="selectedStatus = status.id; getComplaintList()">
+              <i class="ri-checkbox-blank-circle-fill status-dot"></i>
+              {{ status.name }}
+            </button>
+          </div>
+          <button class="btn btn-square btn-primary pull-right rounded-3" [disabled]="isExportLoading"
+            (click)="exportComplaints()">
+            <span *ngIf="isExportLoading" class="spinner-border spinner-border-sm"></span>
+            <i *ngIf="!isExportLoading" class="ri-download-fill"></i>
+          </button>
+
+          <div class="dropdown ms-2 d-flex">
+            <button class="btn btn-square pull-right rounded-3 h-100" style="background-color: #d50000; color: white; border: 1px solid #d50000;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="ri-more-2-fill"></i>
+            </button>
+            <ul class="dropdown-menu shadow-lg border-0 dropdown-menu-end">
+              <li >
+                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="javascript:void(0)" (click)="downloadSampleImport($event)">
+                  <i class="ri-download-line text-primary"></i> Download Template
+                </a>
+              </li>
+              <li >
+                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="javascript:void(0)" (click)="triggerFileInput($event)">
+                  <i class="ri-upload-line text-success"></i> Import
+                </a>
+                <div class="file-upload">
+              <input type="file" id="fileInput" (change)="onFileChange($event)" class="file" />
+            </div>
+              </li>
+            </ul>
+          </div>
+          
+          
+        </div>
+      </div>
+      <table class="mt">
+        <thead>
+          <tr>
+            <th>Ticket #</th>
+            <th>Docket No</th>
+            <th>Customer</th>
+            <th>Category</th>
+            <th>Raised</th>
+            <th>Raised by</th>
+            <th>Assigned To</th>
+            <th>SLA</th>
+            <th>Ticket Status</th>
+            <th>Docket Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="isLoading">
+            <td colspan="10" class="py-5 text-center">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <div class="mt-2 text-muted small">Fetching data...</div>
+            </td>
+          </tr>
+
+          <ng-container *ngIf="!isLoading">
+            <tr *ngFor="let complaint of complaints">
+              <td><strong>{{ complaint.complaintID }}</strong></td>
+              <td><strong>{{ complaint.documentNo || complaint.document || '-' }}</strong></td>
+              <td>{{ complaint.customerName }}</td>
+              <td><span class="pill pgy">{{ complaint.ticketType }}</span></td>
+              <td>{{ complaint.ticketDate }}</td>
+              <td>{{ complaint.raisedBy }}</td>
+              <td>{{ complaint.assignedTo }}</td>
+              <td>
+                <span class="pill" [ngClass]="complaint.slaInHr === '-' ? 'pgy' : 'pa'">
+                  {{ complaint.slaInHr }}
+                </span>
+              </td>
+              <td>
+                <span class="pill" [ngClass]="{
+                  'pg': complaint.compaintStatus === 'Resolved' || complaint.compaintStatus === 'Closed',
+                  'pb': complaint.compaintStatus === 'In Progress' || complaint.compaintStatus === 'Updated',
+                  'pr': complaint.compaintStatus === 'Escalated' || complaint.compaintStatus === 'Open'
+                }">
+                  {{ complaint.compaintStatus }}
+                </span>
+              </td>
+              <td>{{ complaint.status ? complaint.status : '-' }}</td>
+              <td>
+                <div class="btn-group dropstart">
+                  <button type="button"
+                    class="btn btn-sm btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center"
+                    data-bs-toggle="dropdown" aria-expanded="false" style="width:32px; height:32px; padding:0;">
+                    <i class="ri-more-2-fill" style="font-size: 18px;"></i>
+                  </button>
+                  <ul class="dropdown-menu shadow-lg border-0 py-1" style="min-width: fit-content;">
+                    <li class="d-flex px-2 gap-2">
+                      <button class="btn btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                        style="width:30px; height:30px; background:var(--red); color:white;" [popover]="'Edit'"
+                        placement="auto" triggers="hover" [outsideClick]="true" container="body"
+                        [ngClass]="{'disabled-image': complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'}"
+                        (click)="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes' ? null : openAddTicketModal('Update',complaint.complaintID)">
+                        <i class="ri-pencil-fill"></i>
+                      </button>
+
+                      <button class="btn btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                        style="width:30px; height:30px; background:var(--red); border:none; color:white;"
+                        [popover]="'View'" placement="auto" triggers="hover" [outsideClick]="true" container="body"
+                        (click)="viewModal(complaint.complaintID)">
+                        <i class="ri-eye-fill"></i>
+                      </button>
+
+                      <button class="btn btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                        style="width:30px; height:30px; background:transparent; border:none; padding:0"
+                        [popover]="'Closed'" placement="auto" triggers="hover" [outsideClick]="true" container="body"
+                        [ngClass]="{'disabled-image': complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'}"
+                        (click)="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes' ? null : openAddTicketModal('Close', complaint.complaintID)">
+                        <img src="./assets/images/closed-icon.png"
+                          style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;" />
+                      </button>
+
+                      <button class="btn btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                        style="width:30px; height:30px; background:transparent; border:none; padding:0"
+                        [popover]="'Escalation'" placement="auto" triggers="hover" [outsideClick]="true"
+                        container="body"
+                        [ngClass]="{'disabled-image': complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'}"
+                        (click)="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes' ? null : openAddTicketModal('Escalation',complaint.complaintID)">
+                        <img src="./assets/images/escalation-icon.jpg"
+                          style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;" />
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="!complaints || complaints.length === 0">
+              <td colspan="10" style="text-align:center; padding:40px;">
+                <i class="ri-file-list-3-line display-4 text-muted opacity-50"></i>
+                <div style="font-size:12px; color:#999; margin-top:12px;">Sorry! No Data Found</div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+
+      <div class="d-flex justify-content-between align-items-center mt-3"
+        *ngIf="totalItems > commonService.globalFilters.PageSize">
+        <div class="small text-muted">
+          Showing {{ (commonService.globalFilters.Page - 1) * commonService.globalFilters.PageSize + 1 }} to {{
+          commonService.globalFilters.Page * commonService.globalFilters.PageSize > totalItems ?
+          totalItems : commonService.globalFilters.Page * commonService.globalFilters.PageSize }}
+          of {{ totalItems }} entries
+        </div>
+        <pagination [totalItems]="totalItems" [(ngModel)]="commonService.globalFilters.Page"
+          [itemsPerPage]="commonService.globalFilters.PageSize" (pageChanged)="getComplaintList($event.page)"
+          [maxSize]="5" [boundaryLinks]="true" previousText="&lsaquo;" nextText="&rsaquo;" firstText="&laquo;"
+          lastText="&raquo;">
+        </pagination>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="activeTab === 'prq'">
+    <app-pickup-request-list (prqSubmitted)="getPRQCardList()"></app-pickup-request-list>
+  </div>
+
+  <div *ngIf="activeTab === 'enquiry'">
+    <app-enquiry-list></app-enquiry-list>
+  </div>
+</div>
+
+<app-complaint-detail #ComplaintDetail></app-complaint-detail>
+<app-add-ticket #AddTicket (dataEmitter)="onDataEmitter()"></app-add-ticket> -->
