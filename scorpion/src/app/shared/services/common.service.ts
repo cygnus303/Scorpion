@@ -16,8 +16,32 @@ export class CommonService {
   isLoading = this.loading.asObservable();
   activeNavigationUrl = new Subject<string>()
   activemenuRoleList = new BehaviorSubject<any>(null);
+  filterChanged$ = new Subject<void>();
   minDate: Date | undefined;
   maxDate: Date | undefined;
+
+  public globalFilters: {
+    Page: number;
+    PageSize: number;
+    searchText: string;
+    startDate: string;
+    endDate: string;
+    UserID: string;
+  } = {
+    Page: 1,
+    PageSize: 10,
+    searchText: '',
+    startDate: this.formatDateDDMMYYYY(new Date(new Date().setDate(new Date().getDate() - 7))),
+    endDate: this.formatDateDDMMYYYY(new Date()),
+    UserID: ''
+  };
+
+  private formatDateDDMMYYYY(date: Date): string {
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
 
   constructor(
     public docketService: DocketService,

@@ -1,399 +1,393 @@
-// import { CommonModule } from '@angular/common';
-// import { Component, inject, ViewChild } from '@angular/core';
-// import { FormsModule } from '@angular/forms';
-// import { NgSelectModule } from '@ng-select/ng-select';
-// import { SweetAlertService } from 'app/shared/services/sweet-alert.service';
-// import { Subject, Subscription, takeUntil } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { saveAs } from 'file-saver';
+import * as XLSX from 'xlsx';
+import { debounceTime, Subject, Subscription, takeUntil } from 'rxjs';
+import { ComplaintResponse } from 'app/shared/models/complaint.model';
+import { CommonService } from 'app/shared/services/common.service';
+import { ComplaintService } from 'app/shared/services/complaint.service';
+import { DocketService } from 'app/shared/services/docket.service';
+import { ExportService } from 'app/shared/services/export.service';
+import { SweetAlertService } from 'app/shared/services/sweet-alert.service';
+import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
+import { PaginationComponent } from 'app/shared/components/pagination/pagination.component';
 
-// @Component({
-//   selector: 'app-complaint-list',
-//   standalone: true,
-//   imports: [CommonModule, FormsModule, PopoverModule, PaginationModule, NgSelectModule, ComplaintDetail, AddTicket, PickupRequestList, EnquiryList, CountUpDirective],
-//   templateUrl: './complaint-list.component.html',
-//   styleUrl: './complaint-list.component.scss'
-// })
-// export class ComplaintListComponent {
-//   public complaints: ComplaintResponse[] = [];
-//   public totalItems: number = 0;
-//   public PRQCard: any[] = [];
-//   public isExportLoading: boolean = false;
-//   public isLoading: boolean = false;
-//   public compliantCard: any;
-//   public isCardsLoading: boolean = true;
-//   public activeTab: string = 'complaint';
-//   public selectedTab: number = 0;
-//   selectedFile: File | null = null;
+@Component({
+  selector: 'app-complaint-list',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    NgSelectModule,
+    PaginationComponent,
+    DateRangePickerComponent
+  ],
+  templateUrl: './complaint-list.component.html',
+  styleUrl: './complaint-list.component.scss'
+})
+export class ComplaintListComponent implements OnInit, OnDestroy {
+  public complaints: ComplaintResponse[] = [];
+  public isExportLoading: boolean = false;
+  public isLoading: boolean = false;
+  public selectedTab: number = 0;
+  public selectedFile: File | null = null;
 
+  public summaryData = {
+    total: 0,
+    newCount: 0,
+    updatedCount: 0,
+    escalatedCount: 0,
+    closedCount: 0
+  };
 
-//   public statusList: any[] = [
-//     { id: '', name: 'All' },
-//     { id: 'New', name: 'New' },
-//     { id: 'Closed', name: 'Closed' },
-//     { id: 'Escalated', name: 'Escalated' },
-//     { id: 'Updated', name: 'Updated' }
-//   ];
-//   public selectedStatus: string = '';
-//   @ViewChild('ComplaintDetail') ComplaintDetail!: ComplaintDetail;
-//   @ViewChild('AddTicket') AddTicket!: AddTicket;
-//   @ViewChild(EnquiryList) enquiryListComp!: EnquiryList;
+  public statusList = [
+    { label: 'All Status', value: '' },
+    { label: 'New', value: 'New' },
+    { label: 'Updated', value: 'Updated' },
+    { label: 'Escalated', value: 'Escalated' },
+    { label: 'Closed', value: 'Closed' }
+  ];
 
-//   private sweetAlertService = inject(SweetAlertService);
-//   public complaintService = inject(ComplaintService);
-//   public commonService = inject(CommonService); // Public to access globalFilters in HTML
-//   private exportService = inject(ExportService);
-//   private PRQService = inject(PrqService);
-//   private identityService = inject(IdentityService);
-//   private destroy$ = new Subject<void>();
-//   private expenseGeneralService = inject(ExpenseGeneralService);
-//   private complaintSubscription?: Subscription;
+  public recordOptions = [
+    { label: '5', value: 5 },
+    { label: '10', value: 10 },
+    { label: '15', value: 15 },
+    { label: '20', value: 20 },
+    { label: 'All', value: 100000 }
+  ];
 
-//   constructor() { }
+  public config = {
+    fromDateStr: new Date(),
+    toDateStr: new Date(),
+    statusFilter: '',
+    page: 1,
+    pageSize: 10,
+    totalRecords: 0,
+    totalPages: 1,
+    searchText: ''
+  };
 
-//   ngOnInit(): void {
-//     this.commonService.filterChanged$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-//       this.isCardsLoading = true;
-//       this.getComplaintList();
-//       this.getPRQCardList()
-//       this.getCompliantCard();
-//     });
-//   }
+  // @ViewChild('ComplaintDetail') ComplaintDetail!: ComplaintDetail;
+  // @ViewChild('AddTicket') AddTicket!: AddTicket;
 
-//   setActiveTab(tab: string) {
-//     this.activeTab = tab;
-//   }
+  private sweetAlertService = inject(SweetAlertService);
+  public complaintService = inject(ComplaintService);
+  public docketService = inject(DocketService);
+  public commonService = inject(CommonService);
+  private exportService = inject(ExportService);
+  private destroy$ = new Subject<void>();
+  private fetchSubject = new Subject<void>();
+  private complaintSubscription?: Subscription;
 
-//   ngOnDestroy(): void {
-//     if (this.complaintSubscription) { this.complaintSubscription.unsubscribe(); }
-//     this.destroy$.next();
-//     this.destroy$.complete();
-//   }
+  constructor() {}
 
-//    formatDateToISO(dateVal: any): string | null {
-//     if (!dateVal) return null;
-//     let d: Date;
-//     if (typeof dateVal === 'string') {
-//       const parts = dateVal.includes('/') ? dateVal.split('/') : dateVal.split('-');
-//       if (parts.length === 3) {
-//         if (parts[2].length === 4) {
-//           d = new Date(+parts[2], +parts[1] - 1, +parts[0]);
-//         } else if (parts[0].length === 4) {
-//           d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
-//         } else {
-//           d = new Date(dateVal);
-//         }
-//       } else {
-//         d = new Date(dateVal);
-//       }
-//     } else {
-//       d = new Date(dateVal);
-//     }
+  ngOnInit(): void {
+    const saved = localStorage.getItem('loginUserList');
+    if (saved) {
+      this.docketService.loginUserList = JSON.parse(saved);
+      this.docketService.Location = this.docketService.loginUserList.LocationCode;
+      this.docketService.BaseUserCode = this.docketService.loginUserList.UserId;
+      this.docketService.baseUsername = this.docketService.loginUserList.BaseUserName;
+      this.commonService.globalFilters.UserID = this.docketService.loginUserList.UserId || '';
+    }
 
-//     if (isNaN(d.getTime())) return null;
+    this.fetchSubject.pipe(debounceTime(300), takeUntil(this.destroy$)).subscribe(() => {
+      this.getComplaintList(this.config.page);
+    });
 
-//     const year = d.getFullYear();
-//     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-//     const month = monthNames[d.getMonth()];
-//     const day = ('0' + d.getDate()).slice(-2);
-//     return `${day} ${month} ${year}`;
-//   }
-  
-//     getPRQCardList() {
-//     const payload = {
-//       "FilterJson": {
-//         "ReportId": "224",
-//         "FromDate": this.formatDateToISO(this.commonService.globalFilters.startDate),
-//         "ToDate": this.formatDateToISO(this.commonService.globalFilters.endDate),
-//         "BaseLocation":'',
-//         "UserName": this.commonService.globalFilters.UserID.toString(),
-//         "SearchText":this.commonService.globalFilters.searchText || "",
-//       }
-//     };
-//     this.expenseGeneralService.getDynamicData(payload).subscribe({
-//       next: (response: any) => {
-//         if (response && response.Table1 && response.Table1.length > 0) {
-//           const data = response.Table1;
-//           this.PRQCard = data.sort((a: any, b: any) => a.ord - b.ord);
-//          }
-//       },
-//       error: (response: any) => {
-//         this.sweetAlertService.error(response);
-//       },
-//     });
-//   }
+    this.commonService.filterChanged$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.fetchData();
+    });
 
-//   getIconEmoji(icon: string): string {
-//     const iconMap: { [key: string]: string } = {
-//       'group': '👥',
-//       'thumbs-up': '👍',
-//       'pencil': '✏️',
-//       'adjust': '🚚',
-//       'ban': '🚫'
-//     };
-//     return iconMap[icon] || '📌';
-//   }
+    this.fetchData();
+  }
 
-//   formatDate = (dateStr: string) => {
-//     const [day, month, year] = dateStr.split('/');
-//     const date = new Date(+year, +month - 1, +day);
-//     return date.toLocaleDateString('en-GB', {
-//       day: '2-digit',
-//       month: 'short',
-//       year: 'numeric'
-//     }).replace(',', '').toLowerCase();
-//   };
+  ngOnDestroy(): void {
+    if (this.complaintSubscription) {
+      this.complaintSubscription.unsubscribe();
+    }
+    this.fetchSubject.complete();
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
-//   getCardColor(color: string): string {
-//     switch (color) {
-//       case 'Newblue':
-//         return '#f50bc2ff';
+  refreshData() {
+    this.fetchData();
+  }
 
-//       case 'Newblue1':
-//         return '#f59e0b';
+  fetchData() {
+    this.config.page = 1;
+    this.fetchSubject.next();
+  }
 
-//       case 'Newblue3':
-//         return '#096411ff';
+  onDateRangeSelected(event: { fromDate: Date; toDate: Date; rangeType: string }) {
+    this.config.fromDateStr = event.fromDate;
+    this.config.toDateStr = event.toDate;
+    this.fetchData();
+  }
 
-//       case 'Newblue4':
-//         return '#2563eb';
+  onPageSizeChange() {
+    this.config.page = 1;
+    this.getComplaintList(1);
+  }
 
-//       case 'Newblue6':
-//         return '#dc2626';
+  setPage(p: number) {
+    if (this.config.page === p) return;
+    this.config.page = p;
+    this.getComplaintList(p);
+  }
 
-//       default:
-//         return '#ccc';
-//     }
-//   }
+  onSearchChange() {
+    this.config.page = 1;
+    this.fetchSubject.next();
+  }
+
+  filterByStatus(status: string) {
+    this.config.statusFilter = status;
+    this.fetchData();
+  }
 
 
-//   getComplaintList(page: number = this.commonService.globalFilters.Page) {
-//     this.commonService.globalFilters.Page = page;
-//     const data = {
-//       Page: this.commonService.globalFilters.Page.toString(),
-//       PageSize: this.commonService.globalFilters.PageSize.toString(),
-//       SearchFilter: this.commonService.globalFilters.searchText,
-//       startDate: this.commonService.globalFilters.startDate,
-//       endDate: this.commonService.globalFilters.endDate,
-//       userId: this.commonService.globalFilters.UserID.toString(),
-//       export: false,
-//       complaintStatus: this.selectedStatus,
-//       AssignFilter: this.selectedTab
-//     }
-//     if (this.complaintSubscription) { this.complaintSubscription.unsubscribe(); }
-//     this.isLoading = true;
-//     this.complaintSubscription = this.complaintService.getComplaintList(data).subscribe({
-//       next: (response: any) => {
-//         if (response) {
-//           this.complaints = response.data;
-//           this.totalItems = Number(response.totalCount) || 0;
-//         }
-//         this.isLoading = false;
-//       },
-//       error: (response: any) => {
-//         this.sweetAlertService.error(response?.error?.Error?.Message);
-//         this.isLoading = false;
-//       },
-//     });
-//   }
+  formatDateDDMMYYYY(dateVal: any): string {
+    if (!dateVal) return '';
+    const d = new Date(dateVal);
+    if (isNaN(d.getTime())) return String(dateVal);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
 
-//   openAddTicketModal(type: string, id?: string) {
-//     if (id) {
-//       // For Edit/Close/Escalation - set complaint type and fetch data
-//       this.AddTicket.complaint = type; // Default to Update, can be changed based on button context
-//       this.AddTicket.showPopupAddTicket(() => {
-//         return this.complaintService.getComplaintDetails(id, this.commonService.globalFilters.UserID.toString());
-//       });
-//     } else {
-//       // For New Ticket - set as Add mode with no API call
-//       this.AddTicket.complaint = type;
-//       this.AddTicket.showPopupAddTicket();
-//     }
-//   }
+  private getUserId(): string {
+    return (this.commonService.globalFilters.UserID || this.docketService.loginUserList?.UserId || '').toString();
+  }
 
-//   viewModal(id: any) {
-//     this.ComplaintDetail.showPopupWithLoading(() => {
-//       return this.complaintService.getComplaintDetails(id, this.commonService.globalFilters.UserID.toString());
-//     });
-//   }
+  getComplaintList(page: number = this.config.page) {
+    this.config.page = page;
+    const data = {
+      Page: this.config.page.toString(),
+      PageSize: this.config.pageSize.toString(),
+      SearchFilter: this.config.searchText || '',
+      startDate: this.formatDateDDMMYYYY(this.config.fromDateStr),
+      endDate: this.formatDateDDMMYYYY(this.config.toDateStr),
+      userId: this.getUserId(),
+      export: false,
+      complaintStatus: this.config.statusFilter || '',
+      AssignFilter: this.selectedTab
+    };
 
-//   exportComplaints() {
-//     const startDate = this.commonService.globalFilters.startDate;
-//     const endDate = this.commonService.globalFilters.endDate;
-//     const filters: any = {
-//       complaintStatus: this.selectedStatus
-//     };
-//     this.isExportLoading = true;
-//     this.complaintService.getComplaintListexport(this.commonService.globalFilters.UserID.toString(), startDate, endDate, filters).subscribe({
-//       next: (response) => {
-//         if (response) {
-//           this.exportService.exportToExcel(response.data);
-//         }
-//         this.isExportLoading = false;
-//       }
-//     });
-//   }
+    if (this.complaintSubscription) {
+      this.complaintSubscription.unsubscribe();
+    }
+    this.isLoading = true;
+    this.complaintSubscription = this.complaintService.getComplaintList(data).subscribe({
+      next: (response: any) => {
+        if (response) {
+          this.complaints = response.data || [];
+          this.config.totalRecords = Number(response.totalCount) || this.complaints.length || 0;
+          this.config.totalPages = Math.ceil(this.config.totalRecords / this.config.pageSize) || 1;
+          this.updateSummaryCounts(response);
+        } else {
+          this.complaints = [];
+          this.config.totalRecords = 0;
+          this.config.totalPages = 1;
+        }
+        this.isLoading = false;
+      },
+      error: (response: any) => {
+        this.sweetAlertService.error(response?.error?.Error?.Message || 'Failed to load complaints.');
+        this.complaints = [];
+        this.config.totalRecords = 0;
+        this.config.totalPages = 1;
+        this.isLoading = false;
+      }
+    });
+  }
 
-//   onDataEmitter() {
-//     if (this.activeTab === 'enquiry' && this.enquiryListComp) {
-//       this.enquiryListComp.getEnquiryList();
-//     } else {
-//       this.getComplaintList();
-//     }
-//     this.getCompliantCard();
-//   }
+  private updateSummaryCounts(response: any) {
+    const summary = response?.summary;
+    if (summary) {
+      this.summaryData = {
+        total: Number(summary.total ?? response.totalCount ?? this.complaints.length) || 0,
+        newCount: Number(summary.newCount ?? summary.new ?? 0) || 0,
+        updatedCount: Number(summary.updatedCount ?? summary.updated ?? 0) || 0,
+        escalatedCount: Number(summary.escalatedCount ?? summary.escalated ?? 0) || 0,
+        closedCount: Number(summary.closedCount ?? summary.closed ?? 0) || 0
+      };
+      return;
+    }
 
-//   formatToGMT = (dateStr: string, isEndDate = false): string => {
-//     if (!dateStr) return '';
-//     let date: Date;
-//     if (dateStr.includes('/')) {
-//       const [day, month, year] = dateStr.split('/');
-//       // ✅ UTC ma directly banavo
-//       date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-//     } else {
-//       date = new Date(dateStr);
-//     }
-//     if (isNaN(date.getTime())) {
-//       console.error('Invalid date:', dateStr);
-//       return '';
-//     }
-//     if (isEndDate) {
-//       date.setUTCHours(23, 59, 59, 0);
-//     } else {
-//       date.setUTCHours(0, 0, 0, 0);
-//     }
-//     return date.toUTCString();
-//   };
+    const list = this.complaints || [];
+    this.summaryData = {
+      total: Number(response?.totalCount) || list.length,
+      newCount: list.filter(c => c.compaintStatus === 'New' || c.compaintStatus === 'Open').length,
+      updatedCount: list.filter(c => c.compaintStatus === 'Updated' || c.compaintStatus === 'In Progress').length,
+      escalatedCount: list.filter(c => c.compaintStatus === 'Escalated').length,
+      closedCount: list.filter(c => c.compaintStatus === 'Closed' || c.compaintStatus === 'Resolved').length
+    };
+  }
 
-//   getCompliantCard() {
-//     const params = {
-//       startDate: this.formatToGMT(this.commonService.globalFilters.startDate),
-//       endDate: this.formatToGMT(this.commonService.globalFilters.endDate),
-//       userId: this.commonService.globalFilters.UserID.toString(),
-//     }
+  getStatusClass(status: string): string {
+    switch (status) {
+      case 'New':
+      case 'Open':
+        return 's-new';
+      case 'Updated':
+      case 'In Progress':
+        return 's-updated';
+      case 'Escalated':
+        return 's-escalated';
+      case 'Closed':
+      case 'Resolved':
+        return 's-closed';
+      default:
+        return 's-default';
+    }
+  }
 
-//     this.complaintService.getCompalintCounteData(params).subscribe({
-//       next: (response) => {
-//         if (response.success) {
-//           this.compliantCard = response.data[0];
-//         }
-//         this.isCardsLoading = false;
-//         this.isExportLoading = false;
-//       },
-//       error: () => {
-//         this.isCardsLoading = false;
-//       }
-//     });
-//   }
+  openAddTicketModal(type: string, id?: string) {
+    // TODO: Uncomment when AddTicket component is added
+    console.warn('AddTicket component is not yet available.', { type, id });
+  }
 
-//     downloadSampleImport(event: any) {
-//     event.preventDefault();
-//     this.complaintService.downloadSampleComplaint(this.commonService.globalFilters.UserID.toString()).subscribe({
-//       next: (response: Blob) => {
-//         const blob = new Blob([response], {
-//           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-//         });
-//         const url = window.URL.createObjectURL(blob);
-//         const anchor = document.createElement('a');
-//         anchor.href = url;
-//         anchor.download = 'ComplaintImport.xlsx';
-//         anchor.click();
-//         window.URL.revokeObjectURL(url);
-//       },
-//       error: (response: any) => {
-//         this.sweetAlertService.error(response);
-//         this.commonService.updateLoader(false);
-//       },
-//     });
-//   }
+  viewModal(id: any) {
+    // TODO: Uncomment when ComplaintDetail component is added
+    console.warn('ComplaintDetail component is not yet available.', { id });
+  }
 
-//     triggerFileInput(event: Event, disappointed: void) {
-//     event.preventDefault();
-//     const fileInput = document.getElementById('fileInput') as HTMLInputElement;
-//     fileInput.click();
-//   }
+  exportComplaints() {
+    const startDate = this.formatDateDDMMYYYY(this.config.fromDateStr);
+    const endDate = this.formatDateDDMMYYYY(this.config.toDateStr);
+    const filters: any = {
+      complaintStatus: this.config.statusFilter || ''
+    };
+    this.isExportLoading = true;
+    this.complaintService.getComplaintListexport(this.getUserId(), startDate, endDate, filters).subscribe({
+      next: (response) => {
+        if (response && response.data) {
+          this.exportService.exportToExcel(response.data, 'Complaint_List');
+        }
+        this.isExportLoading = false;
+      },
+      error: () => {
+        this.isExportLoading = false;
+      }
+    });
+  }
 
-//   onFileChange(event: any) {
-//     const fileInput = event.target as HTMLInputElement;
-//     const file = fileInput.files?.[0];
+  onDataEmitter() {
+    this.fetchData();
+  }
 
+  downloadSampleImport(event: any) {
+    event.preventDefault();
+    this.complaintService.downloadSampleComplaint(this.getUserId()).subscribe({
+      next: (response: Blob) => {
+        const blob = new Blob([response], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        const url = window.URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'ComplaintImport.xlsx';
+        anchor.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: (response: any) => {
+        this.sweetAlertService.error(response);
+        this.commonService.updateLoader(false);
+      }
+    });
+  }
 
-//     if (file) {
-//       const validExcelTypes = [
-//         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // XLSX
-//         'application/vnd.ms-excel', // XLS
-//         'text/csv', // CSV
-//         'application/vnd.ms-excel.sheet.binary.macroEnabled.12', // XLSB
-//         'application/vnd.ms-excel.sheet.macroEnabled.12', // XLSM
-//         'application/vnd.openxmlformats-officedocument.spreadsheetml.template', // XLTX
-//         'application/vnd.ms-excel.template.macroEnabled.12', // XLTM
-//       ];
-//       if (validExcelTypes.includes(file.type)) {
-//         this.selectedFile = file;
-//         const formData = new FormData();
-//         formData.append('file', file);
-//         this.importComplaints(formData);
-//       } else {
-//         this.sweetAlertService.error(
-//           'Please upload a valid excel file (XLSX, XLS, or CSV).'
-//         );
-//         this.selectedFile = null;
-//       }
-//       fileInput.value = '';
-//     }
-//   }
-//   importComplaints(dataToSubmit: any): void {
-//   this.commonService.updateLoader(true);
-//   const params = {
-//     userID: this.commonService.globalFilters.UserID.toString(),
-//     FlagType: 'I'
-//   }
+  triggerFileInput(event: Event) {
+    event.preventDefault();
+    const fileInput = document.getElementById('fileInput') as HTMLInputElement | null;
+    fileInput?.click();
+  }
 
-//   this.complaintService.importComplaint(params, dataToSubmit)
-//     .subscribe({
-//       next: (response) => {
-//         this.commonService.updateLoader(false);
+  onFileChange(event: any) {
+    const fileInput = event.target as HTMLInputElement;
+    const file = fileInput.files?.[0];
 
-//         if (response.success) {
-//           const statusObj = response.data.find((item: any) => item.type === 'Status');
-//           const errorRecordObj = response.data.find((item: any) => item.type === 'ErrorRecords');
-//           if (statusObj?.data?.Message) {
-//             this.sweetAlertService.success(statusObj.data.Message);
-//           }
-//           if (errorRecordObj?.errorRecords?.length) {
+    if (file) {
+      const validExcelTypes = [
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-excel',
+        'text/csv',
+        'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+        'application/vnd.ms-excel.sheet.macroEnabled.12',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.template',
+        'application/vnd.ms-excel.template.macroEnabled.12'
+      ];
+      if (validExcelTypes.includes(file.type)) {
+        this.selectedFile = file;
+        const formData = new FormData();
+        formData.append('file', file);
+        this.importComplaints(formData);
+      } else {
+        this.sweetAlertService.error('Please upload a valid excel file (XLSX, XLS, or CSV).');
+        this.selectedFile = null;
+      }
+      fileInput.value = '';
+    }
+  }
 
-//             this.downloadInvalidComplaintExcel(errorRecordObj.errorRecords);
-//           }
+  importComplaints(dataToSubmit: any): void {
+    this.commonService.updateLoader(true);
+    const params = {
+      userID: this.getUserId(),
+      FlagType: 'I'
+    };
 
-//           this.getComplaintList();
-//         } else {
-//           this.sweetAlertService.error(response.error?.message || 'Import failed.');
-//         }
-//       },
-//       error: (error: any) => {
-//         this.sweetAlertService.error(error.message || 'An error occurred during import.');
-//         this.commonService.updateLoader(false);
-//       },
-//     });
-// }
+    this.complaintService.importComplaint(params, dataToSubmit).subscribe({
+      next: (response) => {
+        this.commonService.updateLoader(false);
 
-//  downloadInvalidComplaintExcel(invalidLeads: any[]): void {
-//   const cleanedData = invalidLeads.map(({ IsValid, ComStatus, ...rest }) => rest);
-//   const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(cleanedData);
-//   worksheet['!cols'] = Object.keys(cleanedData[0]).map(() => ({ wch: 20 }));
-//   const workbook: XLSX.WorkBook = {
-//     Sheets: { 'Invalid Complaints': worksheet },
-//     SheetNames: ['Invalid Complaints'],
-//   };
+        if (response.success) {
+          const statusObj = response.data.find((item: any) => item.type === 'Status');
+          const errorRecordObj = response.data.find((item: any) => item.type === 'ErrorRecords');
+          if (statusObj?.data?.Message) {
+            this.sweetAlertService.success(statusObj.data.Message);
+          }
+          if (errorRecordObj?.errorRecords?.length) {
+            this.downloadInvalidComplaintExcel(errorRecordObj.errorRecords);
+          }
+          this.fetchData();
+        } else {
+          this.sweetAlertService.error((response as any).error?.message || 'Import failed.');
+        }
+      },
+      error: (error: any) => {
+        this.sweetAlertService.error(error.message || 'An error occurred during import.');
+        this.commonService.updateLoader(false);
+      }
+    });
+  }
 
-//   const excelBuffer: any = XLSX.write(workbook, {
-//     bookType: 'xlsx',
-//     type: 'array',
-//     cellStyles: false,
-//   });
+  downloadInvalidComplaintExcel(invalidLeads: any[]): void {
+    if (!invalidLeads || invalidLeads.length === 0) return;
+    const cleanedData = invalidLeads.map(({ IsValid, ComStatus, ...rest }) => rest);
+    if (cleanedData.length === 0) return;
+    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(cleanedData);
+    worksheet['!cols'] = Object.keys(cleanedData[0]).map(() => ({ wch: 20 }));
+    const workbook: XLSX.WorkBook = {
+      Sheets: { 'Invalid Complaints': worksheet },
+      SheetNames: ['Invalid Complaints']
+    };
 
-//   const blob: Blob = new Blob([excelBuffer], {
-//     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-//   });
+    const excelBuffer: any = XLSX.write(workbook, {
+      bookType: 'xlsx',
+      type: 'array',
+      cellStyles: false
+    });
 
-//   FileSaver.saveAs(blob, `Invalid_Complaints_${new Date().toISOString().slice(0, 10)}.xlsx`);
-// } 
-// }
+    const blob: Blob = new Blob([excelBuffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+
+    saveAs(blob, `Invalid_Complaints_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  }
+}
