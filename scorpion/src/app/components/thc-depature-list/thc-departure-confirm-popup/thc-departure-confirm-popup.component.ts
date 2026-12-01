@@ -795,7 +795,7 @@ export class ThcDepartureConfirmPopupComponent {
           const rawList = res?.thcDepList || [];
           const mappedList = rawList.map((m: any) => ({
             ...m,
-            isChecked: this.isFromArrival ? true : false,
+            isChecked: false,
             parentThc: thc
           }));
 
@@ -1052,7 +1052,7 @@ export class ThcDepartureConfirmPopupComponent {
         atd: nowISO,
         deptime_flight: nowTime,
         sealno_in: this.getOutgoingSealForSubmit(thc.thcno),
-        isDirectDeparted: this.isFromArrival ? 'Y' : 'N',
+        isDirectDeparted: 'N',
         outRemarks: this.outgoingRemarks.trim(),
         tcList: manifests,
         incomingSeal: this.getIncomingSealForSubmit(thc.thcno),

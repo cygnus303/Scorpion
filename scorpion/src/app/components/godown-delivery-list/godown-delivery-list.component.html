@@ -91,7 +91,7 @@
                         <th class="text-center">LR NUMBER</th>
                         <th class="text-center">LR DATE</th>
                         <th class="text-center">ORG / DEST</th>
-                        <th class="text-center" style="white-space: normal; line-height: 1.2;">REASSIGNED<br>LOCATION</th>
+                        <th class="text-center" style="white-space: normal; line-height: 1.2;">CURRENT / REASSIGNED<br>LOCATION</th>
                         <th class="text-center" style="width: 190px; min-width: 170px; max-width: 210px;">BILLING PARTY</th>
                         <th class="text-center" style="white-space: normal; line-height: 1.2; width: 110px;">PICKUP /<br>DELIVERY TYPE</th>
                         <th class="text-center">GB NO.</th>
@@ -140,8 +140,9 @@
                             {{ item.OrgDest || (item.OrgCode + ' / ' + item.DestCode) }}
                         </td>
                         <td class="text-center">
-                            <span *ngIf="item.IsReassigned" class="reassigned-chip">{{ item.ReassignedLocation }}</span>
-                            <span *ngIf="!item.IsReassigned" class="fw-bold" style="color: #1e293b;">{{ item.ReassignedLocation || item.DestCode || '—' }}</span>
+                            <span [ngClass]="item.IsReassigned ? 'reassigned-chip' : 'fw-bold'" [style.color]="!item.IsReassigned ? '#1e293b' : null" style="white-space: nowrap;">
+                                {{ (item.CurrentLocation || item.ReassignedLocation) ? ((item.CurrentLocation || '—') + ' / ' + (item.ReassignedLocation || '—')) : '—' }}
+                            </span>
                         </td>
                         <td style="width: 190px; min-width: 170px; max-width: 210px;">
                             <div class="billing-party">

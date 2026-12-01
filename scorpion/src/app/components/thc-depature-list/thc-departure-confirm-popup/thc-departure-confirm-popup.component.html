@@ -28,7 +28,7 @@
           <button *ngFor="let thc of thcList; let idx = index" type="button" class="tab-btn"
             [class.active]="selectedThcIndex === idx" (click)="selectThcTab(idx)">
             <span>{{ thc.thcno }}</span>
-            <span class="badge ms-1" *ngIf="!isFromArrival"
+            <span class="badge ms-1" 
               [ngClass]="selectedThcIndex === idx ? 'bg-light text-dark' : 'bg-secondary text-white'">
               {{ getSelectedCountForThc(thc.thcno) }}/{{ getManifestCountForThc(thc.thcno) }} MFs
             </span>
@@ -71,7 +71,7 @@
         </div>
 
         <!-- Seal Form Group (Single / Multiple Seals Matching THC Arrival / Stock Update) -->
-        <div [formGroup]="sealForm" *ngIf="sealForm && !isFromArrival && shouldShowIncomingSeal">
+        <div [formGroup]="sealForm" *ngIf="sealForm && shouldShowIncomingSeal">
           <!-- Dynamic Multiple Seals Row (Visible when 2 or 3 Seals from Dynamic API) -->
           <div class="row g-3 mt-1 mb-3" *ngIf="expectedSealCount > 1">
             <div [ngClass]="expectedSealCount === 2 ? 'col-md-4' : 'col-md-3'">
@@ -293,7 +293,7 @@
           </div>
 
           <!-- Outgoing Remarks -->
-          <div [ngClass]="(!shouldShowOutgoingSeal || isFromArrival) ? 'col-12' : (sealCount === 1 ? 'col-md-6' : 'col-12')">
+          <div [ngClass]="(!shouldShowOutgoingSeal) ? 'col-12' : (sealCount === 1 ? 'col-md-6' : 'col-12')">
             <div class="form-group">
               <label class="form-label mb-1" style="font-size: 13px; font-weight: 600; color: #334155;">
                 Outgoing Remarks <span class="text-danger">*</span>
@@ -316,7 +316,7 @@
         </div>
 
         <!-- Manifest Table Header Info -->
-        <div class="d-flex justify-content-between align-items-center mb-2 mt-4" *ngIf="!isFromArrival">
+        <div class="d-flex justify-content-between align-items-center mb-2 mt-4">
           <div class="fw-bold text-dark d-flex align-items-center gap-2" style="font-size: 13.5px;">
             <i class="ti ti-list-check text-danger"></i>
             <span>MFs available for THC Departure</span>
@@ -330,7 +330,7 @@
         </div>
 
         <!-- Manifest Table -->
-        <div class="table-wrap-modal mb-3" *ngIf="!isFromArrival">
+        <div class="table-wrap-modal mb-3" >
           <table class="modal-table">
             <thead>
               <tr>
@@ -425,7 +425,7 @@
     <!-- ── Modal Footer ── -->
     <div class="modal-footer px-4 py-3 bg-light border-top d-flex justify-content-between align-items-center">
       <div>
-        <span class="text-muted small" *ngIf="!isLoading && !isFromArrival">
+        <span class="text-muted small" *ngIf="!isLoading">
           Total Selected: <strong class="text-dark">{{ getTotalSelectedCount() }}</strong> Manifest(s)
         </span>
       </div>
