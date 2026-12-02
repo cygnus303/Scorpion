@@ -9,6 +9,7 @@ import { ComplaintService } from 'app/shared/services/complaint.service';
 import { DocketService } from 'app/shared/services/docket.service';
 import { SweetAlertService } from 'app/shared/services/sweet-alert.service';
 import { THCMasterService } from 'app/shared/services/thc-master.service';
+import { DynamicDataService } from 'app/shared/services/dynamic-data.service';
 
 export interface ReassignUserOption {
   userId: string;
@@ -31,10 +32,8 @@ export class ReassignTicketComponent {
 
   private modalService = inject(BsModalService);
   private complaintService = inject(ComplaintService);
-  private thcMasterService = inject(THCMasterService);
   private docketService = inject(DocketService);
   private sweetAlertService = inject(SweetAlertService);
-  private datePipe = inject(DatePipe);
 
   public modalRef?: BsModalRef;
   public reassignForm!: FormGroup;
@@ -53,6 +52,9 @@ export class ReassignTicketComponent {
     showWeekNumbers: false
   };
 
+
+    constructor(private dynamicDataService: DynamicDataService) {}
+  
   get currentAssignedText(): string {
     if (!this.complaintData) return '—';
     const id = (this.complaintData.assignToId || this.complaintData.assignedToId || '').toString().trim();
@@ -86,7 +88,7 @@ export class ReassignTicketComponent {
       keyboard: false
     });
 
-    this.loadUsers();
+    this.getUsers();
   }
 
   closeModal() {
@@ -95,56 +97,34 @@ export class ReassignTicketComponent {
     this.isSubmitting = false;
   }
 
-  private loadUsers() {
+   getUsers() {
     this.isUsersLoading = true;
-    const locCode = this.complaintData?.ticketAddressToId || '';
-    this.complaintService.getAssignTo(locCode).subscribe({
-      next: (response: any) => {
-        const rows = Array.isArray(response?.data) ? response.data : (Array.isArray(response) ? response : []);
-        if (rows.length > 0) {
-          this.userList = this.mapUserOptions(rows);
-          this.isUsersLoading = false;
-        } else {
-          this.loadFallbackUsers();
+    const payload = {
+        "FilterJson": {
+          "ReportId": 401,
+          "LocCode": this.docketService.loginUserList.LocationCode
         }
-      },
-      error: () => {
-        this.loadFallbackUsers();
-      }
-    });
+      };
+      this.dynamicDataService.getDynamicData(payload).subscribe({
+        next: (res: any) => {
+          this.isUsersLoading = false;
+          if (res && res.Table1 && res.Table1.length > 0) {
+            this.userList = res.Table1.map((u: any) => ({
+              ...u,
+              displayLabel: `${u.UserId}: ${u.Name}`
+            }));
+          } else {
+            this.userList = [];
+          }
+        },
+        error: (err) => {
+          this.isUsersLoading = false;
+          console.error("Error checking bounced cheque", err);
+        }
+      });
   }
 
-  private loadFallbackUsers() {
-    this.thcMasterService.getUserList({ searchTerm: '' }).subscribe({
-      next: (res: any) => {
-        const rows = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
-        this.userList = this.mapUserOptions(rows);
-        this.isUsersLoading = false;
-      },
-      error: () => {
-        this.userList = [];
-        this.isUsersLoading = false;
-      }
-    });
-  }
 
-  private mapUserOptions(rows: any[]): ReassignUserOption[] {
-    return rows
-      .map((u: any) => {
-        const userId = (u.userId ?? u.value ?? u.id ?? '').toString().trim();
-        const userName = (u.userName ?? u.text ?? u.name ?? '').toString().trim();
-        const displayLabel = userId && userName && !userName.startsWith(userId)
-          ? `${userId} - ${userName}`
-          : (userName || userId);
-        return {
-          userId,
-          userName,
-          displayLabel,
-          emailId: u.emailId || ''
-        };
-      })
-      .filter(u => u.userId !== '');
-  }
 
   onSubmitReassign() {
     this.isSubmitted = true;
