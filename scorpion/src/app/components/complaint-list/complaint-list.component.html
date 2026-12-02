@@ -14,17 +14,9 @@
                 <span *ngIf="isExportLoading" class="spinner-border spinner-border-sm me-2"></span>
                 <span *ngIf="isExportLoading">Downloading...</span>
             </button>
-            <button type="button" class="btn btn-info text-white px-4 py-2 rounded fw-bold" [disabled]="isTemplateLoading" (click)="downloadSampleImport($event)">
-                <span *ngIf="!isTemplateLoading"><span class="fs-5 me-1">📄</span> Download Template</span>
-                <span *ngIf="isTemplateLoading" class="spinner-border spinner-border-sm me-2"></span>
-                <span *ngIf="isTemplateLoading">Downloading...</span>
+            <button type="button" class="btn btn-primary px-4 py-2 rounded fw-bold" (click)="openImportModal()">
+                <span class="fs-5 me-1">📤</span> Import
             </button>
-            <button type="button" class="btn btn-primary px-4 py-2 rounded fw-bold" [disabled]="isImportLoading" (click)="triggerFileInput($event)">
-                <span *ngIf="!isImportLoading"><span class="fs-5 me-1">📤</span> Import</span>
-                <span *ngIf="isImportLoading" class="spinner-border spinner-border-sm me-2"></span>
-                <span *ngIf="isImportLoading">Importing...</span>
-            </button>
-            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.xlsm,.xlsb" (change)="onFileChange($event)" class="d-none" />
         </div>
     </div>
 
@@ -234,3 +226,6 @@
 
 <!-- Complaint Detail View Modal -->
 <app-complaint-detail #ComplaintDetail></app-complaint-detail>
+
+<!-- Import Complaint Modal -->
+<app-import-complaint #ImportComplaint (dataEmitter)="onDataEmitter()"></app-import-complaint>
