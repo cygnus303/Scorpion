@@ -124,10 +124,6 @@ export class ComplaintService {
     return this.apiHandlerService.Get(`user/EscalatedHistory?Id=${Id}`);
   }
 
-  getReassignHistory(Id: string): Observable<IApiBaseResponse<ReassignHistory[]>> {
-    return this.apiHandlerService.Get(`User/ReassignHistory?Id=${Id}`);
-  }
-
   getTicketSubType(codeId: string): Observable<IApiBaseResponse<GeneralMasterResponse[]>> {
     return this.apiHandlerService.Get(`user/CodeSubType?codeId=${codeId}`);
   }
