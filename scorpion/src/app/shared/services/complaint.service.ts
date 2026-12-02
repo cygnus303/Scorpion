@@ -124,7 +124,7 @@ export class ComplaintService {
   }
 
   getTicketSubType(codeId: string): Observable<IApiBaseResponse<GeneralMasterResponse[]>> {
-    return this.apiHandlerService.Get(`external/CodeSubType?codeId=${codeId}`);
+    return this.apiHandlerService.Get(`user/CodeSubType?codeId=${codeId}`);
   }
 
   downloadSampleComplaint(userId: string): Observable<Blob> {
@@ -144,6 +144,6 @@ export class ComplaintService {
   }
 
   getEnquirySubType(codeId: string): Observable<IApiBaseResponse<GeneralMasterResponse[]>> {
-    return this.apiHandlerService.Get(`external/CodeEnquirySubType?codeId=${codeId}`);
+    return this.apiHandlerService.Get(`user/CodeEnquirySubType?codeId=${codeId}`);
   }
 }

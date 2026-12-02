@@ -5,7 +5,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { debounceTime, distinctUntilChanged, filter, Subject } from 'rxjs';
-import Swal from 'sweetalert2';
 
 import { EmailRegex } from 'app/shared/constants/common';
 import { AssignToList, ComplaintGetUser, TicketAddressToResponse } from 'app/shared/models/complaint.model';
@@ -27,10 +26,8 @@ import { THCMasterService } from 'app/shared/services/thc-master.service';
 export class AddTicket {
   public ticketTypes: generalMasterResponse[] = [];
   public ticketSubTypes: generalMasterResponse[] = [];
-  public enquirySubTypes: generalMasterResponse[] = [];
   public priorities: generalMasterResponse[] = [];
   public ticketSources: generalMasterResponse[] = [];
-  public enquiryCategories: generalMasterResponse[] = [];
   public users: any[] = [];
   public ticketForm!: FormGroup;
   public escalationForm!: FormGroup;
@@ -84,7 +81,6 @@ export class AddTicket {
 
     this.buildForm();
     this.getTicketTypes();
-    this.getEnquiryCategories();
     this.getticketSources();
     this.getPriorities();
     this.getUsers();
@@ -117,7 +113,7 @@ export class AddTicket {
 
             this.ticketForm.patchValue({
               userID: complaintRes.userID,
-              moduleType: complaintRes.moduleType,
+              moduleType: complaintRes.moduleType || 'C',
               docketNo: complaintRes.documentNo,
               complaintId: complaintRes.complaintID,
               source: complaintRes.source?.toString() ?? null,
@@ -159,6 +155,7 @@ export class AddTicket {
   }
 
   onClose() {
+    this.loading = false;
     this.emails = [];
     this.ticketForm.reset();
     this.buildForm();
@@ -216,41 +213,8 @@ export class AddTicket {
       customerID: new FormControl(''),
       closureDate: new FormControl(new Date()),
       currentLocation: new FormControl(''),
-      moduleType: new FormControl(null, this.complaint === 'Add' ? Validators.required : [])
+      moduleType: new FormControl('C', this.complaint === 'Add' ? Validators.required : [])
     });
-
-    this.ticketForm.get('complaintDate')?.valueChanges.subscribe(() => this.checkTicketCategory());
-    this.ticketForm.get('EDD')?.valueChanges.subscribe(() => this.checkTicketCategory());
-  }
-
-  moduleTypeChanges() {
-    this.ticketForm.patchValue({
-      subType: null,
-      type: null
-    });
-  }
-
-  checkTicketCategory() {
-    const eddStr = this.ticketForm.get('EDD')?.value;
-    const tktDate = this.ticketForm.get('complaintDate')?.value;
-
-    if (eddStr && tktDate) {
-      const edd = new Date(eddStr);
-      let ticketDate: Date;
-      if (tktDate instanceof Date) {
-        ticketDate = tktDate;
-      } else if (tktDate && typeof tktDate === 'object' && tktDate.year) {
-        ticketDate = new Date(tktDate.year, tktDate.month - 1, tktDate.day);
-      } else {
-        ticketDate = new Date(tktDate);
-      }
-
-      if (!isNaN(edd.getTime()) && !isNaN(ticketDate.getTime())) {
-        edd.setHours(0, 0, 0, 0);
-        ticketDate.setHours(0, 0, 0, 0);
-        this.ticketForm.get('moduleType')?.setValue(ticketDate > edd ? 'C' : 'E');
-      }
-    }
   }
 
   createEscalationForm(data?: any) {
@@ -430,13 +394,11 @@ export class AddTicket {
     });
   }
 
-  success(message: string, id: string): Promise<any> {
-    return Swal.fire({
-      title: `ID : ${id}`,
-      html: `<div>${message}</div>`,
-      icon: 'success',
-      iconColor: '#7066e0'
-    });
+  success(message: string, id: string = ''): Promise<any> {
+    const content = id
+      ? `<div class="fw-bold mb-1">ID : ${id}</div><div>${message}</div>`
+      : message;
+    return this.sweetAlertService.success(content);
   }
 
   onSubmitTicket() {
@@ -478,7 +440,7 @@ export class AddTicket {
       data.SubType = this.ticketForm.value.subType;
       data.Type = this.ticketForm.value.type;
       data.UserID = this.ticketForm.value.userID;
-      data.moduleType = this.ticketForm.getRawValue().moduleType;
+      data.moduleType = this.ticketForm.getRawValue().moduleType || 'C';
 
       const tktDate = this.ticketForm.value.complaintDate;
       let ticketDate: Date | null = null;
@@ -601,35 +563,12 @@ export class AddTicket {
     });
   }
 
-  getEnquiryCategories(searchText: string | null = null) {
-    this.basicDetailService.getGeneralMasterList('ENQCAT', searchText || '', '').subscribe({
-      next: (response: any) => {
-        if (response?.data) {
-          this.enquiryCategories = response.data;
-        }
-      },
-      error: () => {}
-    });
-  }
-
   getTicketSubTypes(event: any) {
     this.ticketForm.patchValue({ subType: null });
     this.complaintService.getTicketSubType(event).subscribe({
       next: (response: any) => {
         if (response?.data) {
           this.ticketSubTypes = response.data;
-        }
-      },
-      error: () => {}
-    });
-  }
-
-  getEnquirySubType(event: any) {
-    this.ticketForm.patchValue({ subType: null });
-    this.complaintService.getEnquirySubType(event).subscribe({
-      next: (response: any) => {
-        if (response?.data) {
-          this.enquirySubTypes = response.data;
         }
       },
       error: () => {}

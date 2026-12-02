@@ -169,10 +169,10 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
   
   getCompliantCard() {
     const params = {
-      startDate: this.formatToGMT(this.commonService.globalFilters.startDate),
-      endDate: this.formatToGMT(this.commonService.globalFilters.endDate),
-      userId: this.docketService.loginUserList.UserId
-    }
+      startDate: this.formatToGMT(this.formatDateDDMMYYYY(this.config.fromDateStr)),
+      endDate: this.formatToGMT(this.formatDateDDMMYYYY(this.config.toDateStr)),
+      userId: this.docketService.loginUserList?.UserId
+    };
 
     this.complaintService.getCompalintCounteData(params).subscribe({
       next: (response) => {
@@ -356,7 +356,6 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
       error: (response: any) => {
         this.isTemplateLoading = false;
         this.sweetAlertService.error(response);
-        this.commonService.updateLoader(false);
       }
     });
   }
@@ -397,7 +396,6 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
 
   importComplaints(dataToSubmit: any): void {
     this.isImportLoading = true;
-    this.commonService.updateLoader(true);
     const params = {
       userID: this.docketService.loginUserList?.UserId,
       FlagType: 'I'
@@ -406,7 +404,6 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
     this.complaintService.importComplaint(params, dataToSubmit).subscribe({
       next: (response) => {
         this.isImportLoading = false;
-        this.commonService.updateLoader(false);
 
         if (response.success) {
           const statusObj = response.data.find((item: any) => item.type === 'Status');
@@ -425,7 +422,6 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
       error: (error: any) => {
         this.isImportLoading = false;
         this.sweetAlertService.error(error.message || 'An error occurred during import.');
-        this.commonService.updateLoader(false);
       }
     });
   }
