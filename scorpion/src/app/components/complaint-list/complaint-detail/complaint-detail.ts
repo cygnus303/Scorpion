@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, TemplateRef, ViewChild } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { finalize, Observable } from 'rxjs';
 
 import { DocDataDetail, EscalatedHistory, ReassignHistory, UpdateHistory } from 'app/shared/models/complaint.model';
 import { ComplaintService } from 'app/shared/services/complaint.service';
@@ -18,6 +19,7 @@ export class ComplaintDetail {
   public modalRef?: BsModalRef;
   public historyModalRef?: BsModalRef;
   public escalationModalRef?: BsModalRef;
+  public reassignModalRef?: BsModalRef;
 
   public updateHistoryList: UpdateHistory[] = [];
   public escalatedHistory: EscalatedHistory[] = [];
@@ -25,7 +27,11 @@ export class ComplaintDetail {
   public complaintResponse: any = null;
   public docketNoList?: DocDataDetail;
   public isLoading: boolean = false;
-  public activeSectionTab: 'overview' | 'updates' | 'escalations' | 'reassigns' = 'overview';
+  public isDocketLoading: boolean = false;
+  public isUpdateHistoryLoading: boolean = false;
+  public isEscalationLoading: boolean = false;
+  public isReassignHistoryLoading: boolean = false;
+  private pendingRequests: number = 0;
 
   public modalService = inject(BsModalService);
   public complaintService = inject(ComplaintService);
@@ -34,40 +40,59 @@ export class ComplaintDetail {
   @ViewChild('Templatepod') Templatepod!: TemplateRef<any>;
   @ViewChild('historyModalTemplate') historyModalTemplate!: TemplateRef<any>;
   @ViewChild('escalationModalTemplate') escalationModalTemplate!: TemplateRef<any>;
+  @ViewChild('reassignModalTemplate') reassignModalTemplate!: TemplateRef<any>;
+
+  private trackLoading<T>(obs$: Observable<T>): Observable<T> {
+    this.pendingRequests++;
+    this.isLoading = true;
+    return obs$.pipe(
+      finalize(() => {
+        this.pendingRequests = Math.max(0, this.pendingRequests - 1);
+        if (this.pendingRequests === 0) {
+          this.isLoading = false;
+        }
+      })
+    );
+  }
 
   showPopupWithLoading(apiCall: () => any) {
+    this.pendingRequests = 0;
     this.isLoading = true;
+    this.isDocketLoading = false;
+    this.isUpdateHistoryLoading = false;
+    this.isEscalationLoading = false;
+    this.isReassignHistoryLoading = false;
     this.complaintResponse = null;
     this.docketNoList = undefined;
     this.updateHistoryList = [];
     this.escalatedHistory = [];
     this.reassignHistoryList = [];
-    this.activeSectionTab = 'overview';
 
     this.modalRef = this.modalService.show(this.Templatepod, {
-      class: 'modal-lg modal-dialog-centered custom-complaint-view-modal',
+      class: 'modal-xl modal-dialog-centered custom-complaint-view-modal',
       backdrop: true
     });
 
-    apiCall().subscribe({
+    this.trackLoading(apiCall()).subscribe({
       next: (response: any) => {
         const data = response?.data || response;
         if (data) {
-          this.isLoading = false;
           this.complaintResponse = data;
           const inlineReassigns = data?.reassignHistory || data?.reassignedHistory || data?.reassignList;
           if (Array.isArray(inlineReassigns)) {
-            this.reassignHistoryList = inlineReassigns;
+            this.reassignHistoryList = this.filterValidRows<ReassignHistory>(
+              inlineReassigns.map((row: any) => this.normalizeReassignRow(row)),
+              ['oldAssignedTo', 'newAssignedTo', 'reassignDate', 'entryBy', 'remarks']
+            );
           }
           this.updateHistory(data?.complaintID);
           if (data?.documentNo) {
             this.onDocketNo(data.documentNo);
           }
-        } else {
-          this.isLoading = false;
         }
       },
       error: () => {
+        this.pendingRequests = 0;
         this.isLoading = false;
         this.complaintResponse = null;
         this.onClose();
@@ -76,27 +101,55 @@ export class ComplaintDetail {
   }
 
   onClose() {
+    this.pendingRequests = 0;
+    this.isLoading = false;
     this.modalRef?.hide();
+  }
+
+  private filterValidRows<T>(rows: any, keys: string[]): T[] {
+    if (!Array.isArray(rows)) return [];
+    return rows.filter(row =>
+      row && keys.some(k => {
+        const val = row[k];
+        return val !== null && val !== undefined && String(val).trim() !== '';
+      })
+    );
   }
 
   updateHistory(complaintID: any) {
     if (!complaintID) return;
 
-    this.complaintService.getupdateHistory(complaintID).subscribe({
+    this.isUpdateHistoryLoading = true;
+    this.trackLoading(this.complaintService.getupdateHistory(complaintID)).subscribe({
       next: (res: any) => {
-        this.updateHistoryList = Array.isArray(res?.data) ? res.data : [];
+        this.updateHistoryList = this.filterValidRows<UpdateHistory>(res?.data, [
+          'updateBy',
+          'updateDate',
+          'updateRemark'
+        ]);
+        this.isUpdateHistoryLoading = false;
       },
       error: () => {
         this.updateHistoryList = [];
+        this.isUpdateHistoryLoading = false;
       }
     });
 
-    this.complaintService.getEscalatedHistory(complaintID).subscribe({
+    this.isEscalationLoading = true;
+    this.trackLoading(this.complaintService.getEscalatedHistory(complaintID)).subscribe({
       next: (res: any) => {
-        this.escalatedHistory = Array.isArray(res?.data) ? res.data : [];
+        this.escalatedHistory = this.filterValidRows<EscalatedHistory>(res?.data, [
+          'escalatedId',
+          'escalatedTo',
+          'escalatedEmail',
+          'escalatedDate',
+          'remark'
+        ]);
+        this.isEscalationLoading = false;
       },
       error: () => {
         this.escalatedHistory = [];
+        this.isEscalationLoading = false;
       }
     });
 
@@ -107,17 +160,27 @@ export class ComplaintDetail {
       }
     };
 
-    this.dynamicDataService.getDynamicData(reassignPayload).subscribe({
+    this.isReassignHistoryLoading = true;
+    this.trackLoading(this.dynamicDataService.getDynamicData(reassignPayload)).subscribe({
       next: (res: any) => {
         const list = Array.isArray(res?.Table1)
           ? res.Table1
           : (Array.isArray(res?.data?.Table1)
             ? res.data.Table1
             : (Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : [])));
-        this.reassignHistoryList = list.map((row: any) => this.normalizeReassignRow(row));
+        const normalized = list.map((row: any) => this.normalizeReassignRow(row));
+        this.reassignHistoryList = this.filterValidRows<ReassignHistory>(normalized, [
+          'oldAssignedTo',
+          'newAssignedTo',
+          'reassignDate',
+          'entryBy',
+          'remarks'
+        ]);
+        this.isReassignHistoryLoading = false;
       },
       error: () => {
         // Keep any inline reassign history from detail response
+        this.isReassignHistoryLoading = false;
       }
     });
   }
@@ -136,22 +199,25 @@ export class ComplaintDetail {
 
   onDocketNo(docketNo: any) {
     if (!docketNo) return;
-    this.complaintService.getDocDataDetail(docketNo).subscribe({
+    this.isDocketLoading = true;
+    this.trackLoading(this.complaintService.getDocDataDetail(docketNo)).subscribe({
       next: (response: any) => {
         const data = response?.data || response;
         if (data) {
           this.docketNoList = data;
         }
+        this.isDocketLoading = false;
       },
       error: () => {
         this.docketNoList = undefined;
+        this.isDocketLoading = false;
       }
     });
   }
 
   openHistoryPopup(): void {
     this.historyModalRef = this.modalService.show(this.historyModalTemplate, {
-      class: 'modal-xl modal-dialog-centered history-modal',
+      class: 'modal-lg modal-dialog-centered history-modal',
       backdrop: true,
       ignoreBackdropClick: false
     });
@@ -159,7 +225,15 @@ export class ComplaintDetail {
 
   openEscalation(): void {
     this.escalationModalRef = this.modalService.show(this.escalationModalTemplate, {
-      class: 'modal-xl modal-dialog-centered escalation-modal',
+      class: 'modal-lg modal-dialog-centered escalation-modal',
+      backdrop: true,
+      ignoreBackdropClick: false
+    });
+  }
+
+  openReassignHistory(): void {
+    this.reassignModalRef = this.modalService.show(this.reassignModalTemplate, {
+      class: 'modal-lg modal-dialog-centered history-modal',
       backdrop: true,
       ignoreBackdropClick: false
     });
