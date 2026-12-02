@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { saveAs } from 'file-saver';
@@ -13,6 +13,7 @@ import { ExportService } from 'app/shared/services/export.service';
 import { SweetAlertService } from 'app/shared/services/sweet-alert.service';
 import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
 import { PaginationComponent } from 'app/shared/components/pagination/pagination.component';
+import { AddTicket } from './add-ticket/add-ticket';
 
 @Component({
   selector: 'app-complaint-list',
@@ -22,7 +23,8 @@ import { PaginationComponent } from 'app/shared/components/pagination/pagination
     FormsModule,
     NgSelectModule,
     PaginationComponent,
-    DateRangePickerComponent
+    DateRangePickerComponent,
+    AddTicket
   ],
   templateUrl: './complaint-list.component.html',
   styleUrl: './complaint-list.component.scss'
@@ -65,8 +67,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
     searchText: ''
   };
 
-  // @ViewChild('ComplaintDetail') ComplaintDetail!: ComplaintDetail;
-  // @ViewChild('AddTicket') AddTicket!: AddTicket;
+  @ViewChild('AddTicket') AddTicket!: AddTicket;
 
   private sweetAlertService = inject(SweetAlertService);
   public complaintService = inject(ComplaintService);
@@ -86,17 +87,12 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
       this.docketService.Location = this.docketService.loginUserList.LocationCode;
       this.docketService.BaseUserCode = this.docketService.loginUserList.UserId;
       this.docketService.baseUsername = this.docketService.loginUserList.BaseUserName;
-      this.commonService.globalFilters.UserID = this.docketService.loginUserList.UserId || '';
     }
 
     this.fetchSubject.pipe(debounceTime(300), takeUntil(this.destroy$)).subscribe(() => {
       this.getComplaintList(this.config.page);
       this.getCompliantCard();
 
-    });
-
-    this.commonService.filterChanged$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-      this.fetchData();
     });
 
     this.fetchData();
@@ -195,10 +191,6 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
     return `${day}/${month}/${year}`;
   }
 
-  private getUserId(): string {
-    return (this.commonService.globalFilters.UserID || this.docketService.loginUserList?.UserId || '').toString();
-  }
-
   getComplaintList(page: number = this.config.page) {
     this.config.page = page;
     const data = {
@@ -207,7 +199,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
       SearchFilter: this.config.searchText || '',
       startDate: this.formatDateDDMMYYYY(this.config.fromDateStr),
       endDate: this.formatDateDDMMYYYY(this.config.toDateStr),
-      userId: this.getUserId(),
+      userId: this.docketService.loginUserList?.UserId,
       export: false,
       complaintStatus: this.config.statusFilter || '',
       AssignFilter: this.selectedTab
@@ -283,8 +275,18 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
   }
 
   openAddTicketModal(type: string, id?: string) {
-    // TODO: Uncomment when AddTicket component is added
-    console.warn('AddTicket component is not yet available.', { type, id });
+    if (!this.AddTicket) return;
+    if (id) {
+      // For Edit/Close/Escalation - set complaint type and fetch data
+      this.AddTicket.complaint = type;
+      this.AddTicket.showPopupAddTicket(() => {
+        return this.complaintService.getComplaintDetails(id, this.docketService.loginUserList?.UserId);
+      });
+    } else {
+      // For New Ticket - set as Add mode with no API call
+      this.AddTicket.complaint = type;
+      this.AddTicket.showPopupAddTicket();
+    }
   }
 
   viewModal(id: any) {
@@ -299,7 +301,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
       complaintStatus: this.config.statusFilter || ''
     };
     this.isExportLoading = true;
-    this.complaintService.getComplaintListexport(this.getUserId(), startDate, endDate, filters).subscribe({
+    this.complaintService.getComplaintListexport(this.docketService.loginUserList?.UserId, startDate, endDate, filters).subscribe({
       next: (response) => {
         if (response && response.data) {
           this.exportService.exportToExcel(response.data, 'Complaint_List');
@@ -319,8 +321,8 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
 
   downloadSampleImport(event: any) {
     event.preventDefault();
-    this.isTemplateLoading = true;
-    this.complaintService.downloadSampleComplaint(this.getUserId()).subscribe({
+       this.isTemplateLoading = true;
+    this.complaintService.downloadSampleComplaint(this.docketService.loginUserList?.UserId).subscribe({
       next: (response: Blob) => {
         this.isTemplateLoading = false;
         const blob = new Blob([response], {
@@ -379,7 +381,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
     this.isImportLoading = true;
     this.commonService.updateLoader(true);
     const params = {
-      userID: this.getUserId(),
+      userID: this.docketService.loginUserList?.UserId,
       FlagType: 'I'
     };
 

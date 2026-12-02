@@ -130,4 +130,16 @@ export class ComplaintService {
   importComplaint(params: any, formData: any): Observable<IApiBaseResponse<any>> {
     return this.apiHandlerService.Post(`Complaint/ImportExcelUplaodComp?userID=${params.userID}&FlagType=${params.FlagType}`, formData);
   }
+  
+  getGetEnquiryList(filters: any): Observable<IApiBaseResponse<ComplaintResponse[]>> {
+    return this.apiHandlerService.Get('Complaint/GetEnquiryList', filters);
+  }
+
+    GetEnquiryDetail(id: string, UserId: string): Observable<IApiBaseResponse<ComplaintDetailResponse>> {
+    return this.apiHandlerService.Get(`Complaint/GetEnquiryDetail/${id}?UserId=${UserId}`);
+  }
+
+  getEnquirySubType(codeId: string): Observable<IApiBaseResponse<GeneralMasterResponse[]>> {
+    return this.apiHandlerService.Get(`external/CodeEnquirySubType?codeId=${codeId}`);
+  }
 }
