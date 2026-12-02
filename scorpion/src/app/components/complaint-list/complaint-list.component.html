@@ -16,17 +16,17 @@
             </button>
             <div class="dropdown">
                 <button class="btn btn-outline-secondary px-3 py-2 rounded fw-bold" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Import / Template">
-                    <i class="ri-more-2-fill"></i>
+                    <i class="fas fa-ellipsis-v"></i>
                 </button>
                 <ul class="dropdown-menu shadow-lg border-0 dropdown-menu-end">
                     <li>
                         <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="javascript:void(0)" (click)="downloadSampleImport($event)">
-                            <i class="ri-download-line text-primary"></i> Download Template
+                            <i class="fas fa-download text-primary"></i> Download Template
                         </a>
                     </li>
                     <li>
                         <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="javascript:void(0)" (click)="triggerFileInput($event)">
-                            <i class="ri-upload-line text-success"></i> Import Excel
+                            <i class="fas fa-upload text-success"></i> Import Excel
                         </a>
                         <div class="file-upload">
                             <input type="file" id="fileInput" (change)="onFileChange($event)" class="file" />
@@ -244,6 +244,5 @@
     </div>
 </div>
 
-<!-- TODO: Uncomment when ComplaintDetail and AddTicket components are added -->
-<!-- <app-complaint-detail #ComplaintDetail></app-complaint-detail> -->
-<!-- <app-add-ticket #AddTicket (dataEmitter)="onDataEmitter()"></app-add-ticket> -->
+<!-- Add / Edit / Close / Escalate Ticket Modal -->
+<app-add-ticket #AddTicket (dataEmitter)="onDataEmitter()"></app-add-ticket>
