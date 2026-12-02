@@ -30,8 +30,12 @@ import { PaginationComponent } from 'app/shared/components/pagination/pagination
 export class ComplaintListComponent implements OnInit, OnDestroy {
   public complaints: ComplaintResponse[] = [];
   public isExportLoading: boolean = false;
+  public isTemplateLoading: boolean = false;
+  public isImportLoading: boolean = false;
   public isLoading: boolean = false;
   public selectedTab: number = 0;
+  public compliantCard: any;
+
   public selectedFile: File | null = null;
 
   public summaryData = {
@@ -48,14 +52,6 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
     { label: 'Updated', value: 'Updated' },
     { label: 'Escalated', value: 'Escalated' },
     { label: 'Closed', value: 'Closed' }
-  ];
-
-  public recordOptions = [
-    { label: '5', value: 5 },
-    { label: '10', value: 10 },
-    { label: '15', value: 15 },
-    { label: '20', value: 20 },
-    { label: 'All', value: 100000 }
   ];
 
   public config = {
@@ -95,6 +91,8 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
 
     this.fetchSubject.pipe(debounceTime(300), takeUntil(this.destroy$)).subscribe(() => {
       this.getComplaintList(this.config.page);
+      this.getCompliantCard();
+
     });
 
     this.commonService.filterChanged$.pipe(takeUntil(this.destroy$)).subscribe(() => {
@@ -103,6 +101,28 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
 
     this.fetchData();
   }
+
+   formatToGMT = (dateStr: string, isEndDate = false): string => {
+    if (!dateStr) return '';
+    let date: Date;
+    if (dateStr.includes('/')) {
+      const [day, month, year] = dateStr.split('/');
+      // ✅ UTC ma directly banavo
+      date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+    } else {
+      date = new Date(dateStr);
+    }
+    if (isNaN(date.getTime())) {
+      console.error('Invalid date:', dateStr);
+      return '';
+    }
+    if (isEndDate) {
+      date.setUTCHours(23, 59, 59, 0);
+    } else {
+      date.setUTCHours(0, 0, 0, 0);
+    }
+    return date.toUTCString();
+  };
 
   ngOnDestroy(): void {
     if (this.complaintSubscription) {
@@ -128,11 +148,6 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
     this.fetchData();
   }
 
-  onPageSizeChange() {
-    this.config.page = 1;
-    this.getComplaintList(1);
-  }
-
   setPage(p: number) {
     if (this.config.page === p) return;
     this.config.page = p;
@@ -147,6 +162,26 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
   filterByStatus(status: string) {
     this.config.statusFilter = status;
     this.fetchData();
+  }
+
+  
+  getCompliantCard() {
+    const params = {
+      startDate: this.formatToGMT(this.commonService.globalFilters.startDate),
+      endDate: this.formatToGMT(this.commonService.globalFilters.endDate),
+      userId: this.commonService.globalFilters.UserID.toString(),
+    }
+
+    this.complaintService.getCompalintCounteData(params).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.compliantCard = response.data[0];
+        }
+        this.isExportLoading = false;
+      },
+      error: () => {
+      }
+    });
   }
 
 
@@ -279,12 +314,15 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
 
   onDataEmitter() {
     this.fetchData();
+      this.getCompliantCard();
   }
 
   downloadSampleImport(event: any) {
     event.preventDefault();
+    this.isTemplateLoading = true;
     this.complaintService.downloadSampleComplaint(this.getUserId()).subscribe({
       next: (response: Blob) => {
+        this.isTemplateLoading = false;
         const blob = new Blob([response], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
         });
@@ -296,6 +334,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
         window.URL.revokeObjectURL(url);
       },
       error: (response: any) => {
+        this.isTemplateLoading = false;
         this.sweetAlertService.error(response);
         this.commonService.updateLoader(false);
       }
@@ -322,7 +361,8 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
         'application/vnd.openxmlformats-officedocument.spreadsheetml.template',
         'application/vnd.ms-excel.template.macroEnabled.12'
       ];
-      if (validExcelTypes.includes(file.type)) {
+      const hasValidExt = /\.(xlsx|xls|csv|xlsm|xlsb|xltx|xltm)$/i.test(file.name);
+      if (validExcelTypes.includes(file.type) || hasValidExt) {
         this.selectedFile = file;
         const formData = new FormData();
         formData.append('file', file);
@@ -336,6 +376,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
   }
 
   importComplaints(dataToSubmit: any): void {
+    this.isImportLoading = true;
     this.commonService.updateLoader(true);
     const params = {
       userID: this.getUserId(),
@@ -344,6 +385,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
 
     this.complaintService.importComplaint(params, dataToSubmit).subscribe({
       next: (response) => {
+        this.isImportLoading = false;
         this.commonService.updateLoader(false);
 
         if (response.success) {
@@ -361,6 +403,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
         }
       },
       error: (error: any) => {
+        this.isImportLoading = false;
         this.sweetAlertService.error(error.message || 'An error occurred during import.');
         this.commonService.updateLoader(false);
       }

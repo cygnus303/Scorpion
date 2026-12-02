@@ -5,35 +5,26 @@
             <span class="icon">🎫</span>
             Complaint Tickets
         </div>
-        <div class="d-flex align-items-center gap-2 ms-auto">
-            <button class="btn background-color fw-bold text-light px-4 py-2 rounded" (click)="openAddTicketModal('Add')">
+        <div class="btn-group gap-3 ms-auto">
+            <button type="button" class="btn background-color fw-bold text-light px-4 py-2 rounded" (click)="openAddTicketModal('Add')">
                 <span class="fs-5 me-1">➕</span> New Ticket
             </button>
-            <button class="btn btn-success px-4 py-2 rounded fw-bold" [disabled]="isExportLoading" (click)="exportComplaints()">
+            <button type="button" class="btn btn-success px-4 py-2 rounded fw-bold" [disabled]="isExportLoading" (click)="exportComplaints()">
                 <span *ngIf="!isExportLoading"><span class="fs-5 me-1">📥</span> Download XLS</span>
                 <span *ngIf="isExportLoading" class="spinner-border spinner-border-sm me-2"></span>
                 <span *ngIf="isExportLoading">Downloading...</span>
             </button>
-            <div class="dropdown">
-                <button class="btn btn-outline-secondary px-3 py-2 rounded fw-bold" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Import / Template">
-                    <i class="ri-more-2-fill"></i>
-                </button>
-                <ul class="dropdown-menu shadow-lg border-0 dropdown-menu-end">
-                    <li>
-                        <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="javascript:void(0)" (click)="downloadSampleImport($event)">
-                            <i class="ri-download-line text-primary"></i> Download Template
-                        </a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="javascript:void(0)" (click)="triggerFileInput($event)">
-                            <i class="ri-upload-line text-success"></i> Import Excel
-                        </a>
-                        <div class="file-upload">
-                            <input type="file" id="fileInput" (change)="onFileChange($event)" class="file" />
-                        </div>
-                    </li>
-                </ul>
-            </div>
+            <button type="button" class="btn btn-info text-white px-4 py-2 rounded fw-bold" [disabled]="isTemplateLoading" (click)="downloadSampleImport($event)">
+                <span *ngIf="!isTemplateLoading"><span class="fs-5 me-1">📄</span> Download Template</span>
+                <span *ngIf="isTemplateLoading" class="spinner-border spinner-border-sm me-2"></span>
+                <span *ngIf="isTemplateLoading">Downloading...</span>
+            </button>
+            <button type="button" class="btn btn-primary px-4 py-2 rounded fw-bold" [disabled]="isImportLoading" (click)="triggerFileInput($event)">
+                <span *ngIf="!isImportLoading"><span class="fs-5 me-1">📤</span> Import</span>
+                <span *ngIf="isImportLoading" class="spinner-border spinner-border-sm me-2"></span>
+                <span *ngIf="isImportLoading">Importing...</span>
+            </button>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.xlsm,.xlsb" (change)="onFileChange($event)" class="d-none" />
         </div>
     </div>
 
@@ -113,14 +104,6 @@
                         [(ngModel)]="config.statusFilter" (change)="fetchData()"
                         class="custom-status-select clear-icon"></ng-select>
                 </div>
-                <div class="d-flex align-items-center gap-1 ms-2">
-                    <ng-select class="clear-icon page-size-select" style="width: 80px;" [items]="recordOptions"
-                        bindLabel="label" bindValue="value" [(ngModel)]="config.pageSize"
-                        (change)="onPageSizeChange()" [searchable]="false" [clearable]="false">
-                    </ng-select>
-                    <span class="text-muted small fw-semibold">records</span>
-                </div>
-                <div class="divider-v"></div>
             </div>
             <div class="table-toolbar">
                 <div class="search-box d-flex align-items-center"><span class="text-muted">🔍</span>
@@ -186,7 +169,7 @@
                             <span *ngIf="!complaint.ticketType" class="text-muted">—</span>
                         </td>
                         <td class="text-center">{{ complaint.raisedBy || '—' }}</td>
-                        <td class="text-center">{{ complaint.assignedTo || '—' }}</td>
+                        <td class="text-center">{{complaint.assignToId}}:{{ complaint.assignedTo || '—' }}</td>
                         <td class="text-center">
                             <span class="badge rounded-pill px-3 py-1 border"
                                 [ngClass]="complaint.slaInHr === '-' ? 'text-secondary bg-light' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle'">
@@ -225,6 +208,12 @@
                                     [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
                                     (click)="openAddTicketModal('Escalation', complaint.complaintID)">
                                     ⚡ Escalate
+                                </button>
+                                <button type="button"
+                                    class="btn btn-sm bg-info-subtle border-info-subtle text-info-emphasis py-1 px-3"
+                                    [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
+                                    (click)="openAddTicketModal('Reassign', complaint.complaintID)">
+                                    🔄 Reassign
                                 </button>
                             </div>
                         </td>
