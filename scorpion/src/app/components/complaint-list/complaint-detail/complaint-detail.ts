@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, TemplateRef, ViewChild } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 
-import { DocDataDetail, EscalatedHistory, UpdateHistory } from 'app/shared/models/complaint.model';
+import { DocDataDetail, EscalatedHistory, ReassignHistory, UpdateHistory } from 'app/shared/models/complaint.model';
 import { ComplaintService } from 'app/shared/services/complaint.service';
 
 @Component({
@@ -20,10 +20,11 @@ export class ComplaintDetail {
 
   public updateHistoryList: UpdateHistory[] = [];
   public escalatedHistory: EscalatedHistory[] = [];
+  public reassignHistoryList: ReassignHistory[] = [];
   public complaintResponse: any = null;
   public docketNoList?: DocDataDetail;
   public isLoading: boolean = false;
-  public activeSectionTab: 'overview' | 'updates' | 'escalations' = 'overview';
+  public activeSectionTab: 'overview' | 'updates' | 'escalations' | 'reassigns' = 'overview';
 
   public modalService = inject(BsModalService);
   public complaintService = inject(ComplaintService);
@@ -38,6 +39,7 @@ export class ComplaintDetail {
     this.docketNoList = undefined;
     this.updateHistoryList = [];
     this.escalatedHistory = [];
+    this.reassignHistoryList = [];
     this.activeSectionTab = 'overview';
 
     this.modalRef = this.modalService.show(this.Templatepod, {
@@ -51,6 +53,10 @@ export class ComplaintDetail {
         if (data) {
           this.isLoading = false;
           this.complaintResponse = data;
+          const inlineReassigns = data?.reassignHistory || data?.reassignedHistory || data?.reassignList;
+          if (Array.isArray(inlineReassigns)) {
+            this.reassignHistoryList = inlineReassigns;
+          }
           this.updateHistory(data?.complaintID);
           if (data?.documentNo) {
             this.onDocketNo(data.documentNo);
@@ -89,6 +95,18 @@ export class ComplaintDetail {
       },
       error: () => {
         this.escalatedHistory = [];
+      }
+    });
+
+    this.complaintService.getReassignHistory(complaintID).subscribe({
+      next: (res: any) => {
+        const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+        if (list.length > 0 || this.reassignHistoryList.length === 0) {
+          this.reassignHistoryList = list;
+        }
+      },
+      error: () => {
+        // Keep any inline reassign history from detail response
       }
     });
   }

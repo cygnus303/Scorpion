@@ -10,6 +10,7 @@ import {
   ComplaintResponse,
   DocDataDetail,
   EscalatedHistory,
+  ReassignHistory,
   TicketAddressToResponse,
   UpdateHistory
 } from '../models/complaint.model';
@@ -78,7 +79,7 @@ export class ComplaintService {
   }
 
   reassignTicket(payload: any): Observable<IApiBaseResponse<CommonResponse>> {
-    return this.apiHandlerService.Post('user/Reassign', payload);
+    return this.apiHandlerService.Post('User/ReassignTicketSubmit', payload);
   }
 
   deleteComplaint(id: string): Observable<IApiBaseResponse<CommonResponse>> {
@@ -121,6 +122,10 @@ export class ComplaintService {
 
   getEscalatedHistory(Id: string): Observable<IApiBaseResponse<EscalatedHistory>> {
     return this.apiHandlerService.Get(`user/EscalatedHistory?Id=${Id}`);
+  }
+
+  getReassignHistory(Id: string): Observable<IApiBaseResponse<ReassignHistory[]>> {
+    return this.apiHandlerService.Get(`User/ReassignHistory?Id=${Id}`);
   }
 
   getTicketSubType(codeId: string): Observable<IApiBaseResponse<GeneralMasterResponse[]>> {

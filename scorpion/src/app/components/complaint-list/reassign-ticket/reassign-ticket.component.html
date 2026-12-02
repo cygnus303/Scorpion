@@ -60,21 +60,16 @@
                                 <span class="cal-icon" (click)="dpReassign.toggle()">
                                     <i class="far fa-calendar-alt"></i>
                                 </span>
-                                <input type="text"
-                                    class="form-control date-field"
-                                    placeholder="dd/mm/yyyy"
-                                    #dpReassign="bsDatepicker"
-                                    bsDatepicker
-                                    container="body"
-                                    [bsConfig]="datePickerConfig"
-                                    formControlName="reassignDate"
-                                    readonly>
+                                <input type="text" class="form-control date-field" placeholder="dd/mm/yyyy"
+                                    #dpReassign="bsDatepicker" bsDatepicker container="body"
+                                    [bsConfig]="datePickerConfig" formControlName="reassignDate" readonly>
                             </div>
                             <select class="form-select time-select" formControlName="reassignHour" aria-label="Hour">
                                 <option *ngFor="let h of hours" [value]="h">{{ h }}</option>
                             </select>
                             <span class="time-colon">:</span>
-                            <select class="form-select time-select" formControlName="reassignMinute" aria-label="Minute">
+                            <select class="form-select time-select" formControlName="reassignMinute"
+                                aria-label="Minute">
                                 <option *ngFor="let m of minutes" [value]="m">{{ m }}</option>
                             </select>
                         </div>
@@ -82,18 +77,11 @@
 
                     <div class="col-md-6">
                         <label class="field-label">USER NAME <span class="text-danger">*</span></label>
-                        <ng-select
-                            class="reassign-user-select"
+                        <ng-select class="reassign-user-select"
                             [class.is-invalid]="(isSubmitted || reassignForm.get('assignedToId')?.touched) && reassignForm.get('assignedToId')?.invalid"
-                            [items]="userList"
-                            bindLabel="displayLabel"
-                            bindValue="userId"
-                            formControlName="assignedToId"
-                            [loading]="isUsersLoading"
-                            [searchable]="true"
-                            [clearable]="true"
-                            appendTo="body"
-                            dropdownPosition="bottom"
+                            [items]="userList" bindLabel="displayLabel" bindValue="userId"
+                            formControlName="assignedToId" [loading]="isUsersLoading" [searchable]="true"
+                            [clearable]="true" appendTo="body" dropdownPosition="bottom"
                             placeholder="Search User by Name / Code...">
                         </ng-select>
                         <div class="error-text"
@@ -106,10 +94,7 @@
                 <!-- Remarks -->
                 <div>
                     <label class="field-label">REMARKS</label>
-                    <textarea
-                        rows="3"
-                        class="form-control reassign-textarea"
-                        formControlName="remarks"
+                    <textarea rows="3" class="form-control reassign-textarea" formControlName="remarks"
                         placeholder="Optional..."></textarea>
                 </div>
             </div>

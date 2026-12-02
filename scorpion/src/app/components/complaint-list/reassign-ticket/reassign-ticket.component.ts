@@ -154,31 +154,35 @@ export class ReassignTicketComponent {
     }
 
     const formVal = this.reassignForm.value;
-    const datePart = this.datePipe.transform(formVal.reassignDate, 'yyyy-MM-dd') || '';
-    const dateDisplayPart = this.datePipe.transform(formVal.reassignDate, 'dd/MM/yyyy') || '';
-    const timePart = `${formVal.reassignHour}:${formVal.reassignMinute}`;
-    const reassignDateTime = datePart ? `${datePart} ${timePart}:00` : '';
+    const baseDate = formVal.reassignDate ? new Date(formVal.reassignDate) : new Date();
+    const year = baseDate.getFullYear();
+    const month = String(baseDate.getMonth() + 1).padStart(2, '0');
+    const day = String(baseDate.getDate()).padStart(2, '0');
+    const reassignDateIso = `${year}-${month}-${day}T00:00:00.000Z`;
+    const reassignTime = `${formVal.reassignHour}:${formVal.reassignMinute}`;
 
-    const loggedUserId = (this.docketService.loginUserList?.UserId || this.docketService.BaseUserCode || '').toString();
+    const entryBy = (
+      this.docketService.loginUserList?.UserId ||
+      this.docketService.BaseUserCode ||
+      this.docketService.loginUserList?.BaseUserName ||
+      ''
+    ).toString();
 
     const payload = {
-      complaintID: this.complaintData?.complaintID || '',
-      complaintId: this.complaintData?.complaintID || '',
-      complaintDate: this.formattedComplaintDate,
-      reassignDate: dateDisplayPart,
-      reassignTime: timePart,
-      reassignDateTime,
-      assignedToId: formVal.assignedToId,
-      userId: loggedUserId,
-      remarks: (formVal.remarks || '').trim()
+      complaintId: (this.complaintData?.complaintID || this.complaintData?.complaintId || '').toString(),
+      newAssignedTo: (formVal.assignedToId || '').toString(),
+      reassignDate: reassignDateIso,
+      reassignTime: reassignTime,
+      remarks: (formVal.remarks || '').trim(),
+      entryBy: entryBy
     };
 
     this.isSubmitting = true;
     this.complaintService.reassignTicket(payload).subscribe({
       next: (response: any) => {
         this.isSubmitting = false;
-        if (response?.success !== false && !response?.isError) {
-          this.sweetAlertService.success(response?.data?.message || response?.message || 'Ticket reassigned successfully.');
+        if (response?.status === 1) {
+          this.sweetAlertService.success(response?.message || 'Ticket reassigned successfully.');
           this.dataEmitter.emit();
           this.closeModal();
         } else {

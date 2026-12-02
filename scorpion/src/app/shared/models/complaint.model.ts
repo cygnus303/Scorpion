@@ -176,6 +176,25 @@ export interface EscalatedHistory {
   escalatedId: string;
 }
 
+export interface ReassignHistory {
+  complaintId?: string;
+  complaintID?: string;
+  oldAssignedTo?: string;
+  previousAssignedTo?: string;
+  fromUser?: string;
+  newAssignedTo?: string;
+  assignedTo?: string;
+  toUser?: string;
+  reassignDate?: string;
+  reassignTime?: string;
+  remarks?: string;
+  remark?: string;
+  entryBy?: string;
+  reassignedBy?: string;
+  createdBy?: string;
+  entryDate?: string;
+}
+
 export interface CommonResponse {
   isError?: boolean;
   message?: string;
