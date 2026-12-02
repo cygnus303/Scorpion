@@ -14,6 +14,7 @@ import { SweetAlertService } from 'app/shared/services/sweet-alert.service';
 import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
 import { PaginationComponent } from 'app/shared/components/pagination/pagination.component';
 import { AddTicket } from './add-ticket/add-ticket';
+import { ComplaintDetail } from './complaint-detail/complaint-detail';
 
 @Component({
   selector: 'app-complaint-list',
@@ -24,7 +25,8 @@ import { AddTicket } from './add-ticket/add-ticket';
     NgSelectModule,
     PaginationComponent,
     DateRangePickerComponent,
-    AddTicket
+    AddTicket,
+    ComplaintDetail
   ],
   templateUrl: './complaint-list.component.html',
   styleUrl: './complaint-list.component.scss'
@@ -67,6 +69,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
     searchText: ''
   };
 
+  @ViewChild('ComplaintDetail') ComplaintDetail!: ComplaintDetail;
   @ViewChild('AddTicket') AddTicket!: AddTicket;
 
   private sweetAlertService = inject(SweetAlertService);
@@ -290,8 +293,10 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
   }
 
   viewModal(id: any) {
-    // TODO: Uncomment when ComplaintDetail component is added
-    console.warn('ComplaintDetail component is not yet available.', { id });
+    if (!this.ComplaintDetail || !id) return;
+    this.ComplaintDetail.showPopupWithLoading(() => {
+      return this.complaintService.getComplaintDetails(id, this.docketService.loginUserList?.UserId);
+    });
   }
 
   exportComplaints() {

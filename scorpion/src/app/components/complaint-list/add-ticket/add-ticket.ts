@@ -78,7 +78,8 @@ export class AddTicket {
     this.isLoading = true;
     this.modalRef = this.modalService.show(this.Templatepod, {
       class: 'modal-lg modal-dialog-centered modal-width',
-      backdrop: true
+      backdrop: 'static',
+      keyboard: false
     });
 
     this.buildForm();
