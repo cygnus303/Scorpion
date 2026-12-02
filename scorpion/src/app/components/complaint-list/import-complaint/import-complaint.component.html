@@ -1,0 +1,169 @@
+<ng-template #ImportTemplate>
+    <div class="import-modal-card">
+        <!-- Header -->
+        <div class="import-modal-header">
+            <div class="d-flex align-items-center gap-2">
+                <div class="header-icon-box">
+                    <i class="fas fa-file-import"></i>
+                </div>
+                <div>
+                    <div class="modal-title-text">Import Complaints — CCM</div>
+                    <div class="modal-subtitle-text">
+                        Select or drop Excel / CSV to import immediately
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn-template" [disabled]="isTemplateLoading || isImportLoading"
+                    (click)="downloadSampleImport()">
+                    <span *ngIf="isTemplateLoading" class="spinner-border spinner-border-sm me-1"></span>
+                    <i *ngIf="!isTemplateLoading" class="fas fa-download me-1"></i>
+                    Download Template
+                </button>
+                <button type="button" class="btn-close shadow-none" aria-label="Close" [disabled]="isImportLoading"
+                    (click)="closeModal()"></button>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="import-modal-body">
+            <!-- Instant Auto-Upload Dropzone -->
+            <div class="upload-section">
+                <input #importFileInput type="file" accept=".xlsx,.xls,.csv,.xlsm,.xlsb"
+                    (change)="onFileSelected($event)" class="d-none" />
+
+                <div class="dropzone-box" [class.drag-over]="isDragOver" [class.is-uploading]="isImportLoading"
+                    [class.has-file]="!!selectedFile && !isImportLoading"
+                    (click)="triggerBrowse(importFileInput)" (dragover)="onDragOver($event)"
+                    (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+
+                    <ng-container *ngIf="isImportLoading; else dropzoneIdle">
+                        <div class="dropzone-icon">
+                            <span class="spinner-border spinner-border-sm text-primary"></span>
+                        </div>
+                        <div class="dropzone-title">Importing {{ selectedFile?.name }}...</div>
+                        <div class="dropzone-hint">Please wait while records are validated and saved</div>
+                    </ng-container>
+
+                    <ng-template #dropzoneIdle>
+                        <ng-container *ngIf="!selectedFile; else selectedFileView">
+                            <div class="dropzone-icon">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                            </div>
+                            <div class="dropzone-title">
+                                Drop your Excel file here, or <span class="browse-link">browse</span> to import
+                            </div>
+                            <div class="format-chips">
+                                <span class="format-chip">.xlsx</span>
+                                <span class="format-chip">.xls</span>
+                                <span class="format-chip">.csv</span>
+                            </div>
+                        </ng-container>
+
+                        <ng-template #selectedFileView>
+                            <div class="selected-file-info">
+                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                    <div class="file-badge-icon">
+                                        <i class="fas fa-file-excel"></i>
+                                    </div>
+                                    <div class="file-meta">
+                                        <span class="file-name">{{ selectedFile?.name }}</span>
+                                        <span class="file-size">{{ formatFileSize(selectedFile?.size || 0) }} · Click or drop another file to re-import</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </ng-template>
+                    </ng-template>
+                </div>
+            </div>
+
+            <!-- API Error Banner -->
+            <div *ngIf="apiErrorMessage" class="status-banner status-error mt-3">
+                <div class="status-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="status-body">
+                    <div class="status-title">Import Failed</div>
+                    <div class="status-message">{{ apiErrorMessage }}</div>
+                </div>
+            </div>
+
+            <!-- Status / Created ID Result (No ComplaintCode) -->
+            <div *ngFor="let item of statusItems" class="status-banner mt-3"
+                [ngClass]="item?.success !== false && item?.data?.Status !== 0 ? 'status-success' : 'status-warning'">
+                <div class="status-icon">
+                    <i class="fas"
+                        [ngClass]="item?.success !== false && item?.data?.Status !== 0 ? 'fa-check-circle' : 'fa-info-circle'"></i>
+                </div>
+                <div class="status-body">
+                    <div class="status-message">
+                        {{ item?.data?.Message || 'Import processed.' }}
+                    </div>
+                    <div class="status-badges" *ngIf="item?.data?.Id || item?.data?.id">
+                        <span class="id-pill id-pill-primary">
+                            ID: {{ item?.data?.Id || item?.data?.id }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Records Table -->
+            <div *ngIf="errorRecordsTable.length > 0" class="error-table-section mt-3">
+                <div class="error-section-header">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="error-title">
+                            <i class="fas fa-exclamation-triangle me-1"></i>
+                            Error Records
+                        </span>
+                        <span class="error-count-badge">{{ totalErrorCount }} Error{{ totalErrorCount === 1 ? '' : 's' }}</span>
+                        <span class="auto-dl-note">
+                            <i class="fas fa-check me-1"></i>Excel auto-downloaded
+                        </span>
+                    </div>
+                    <button type="button" class="btn-download-errors" (click)="downloadInvalidComplaintExcel()">
+                        <i class="fas fa-file-download me-1"></i>
+                        Download Excel
+                    </button>
+                </div>
+
+                <div class="error-table-wrap">
+                    <table class="table table-sm import-error-table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="col-sr">#</th>
+                                <th *ngFor="let col of errorColumns"
+                                    [class.col-docket]="col === 'DocketNo'"
+                                    [class.col-error-msg]="col === 'ErrorMessage'">
+                                    {{ getColumnLabel(col) }}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let row of errorRecordsTable; let i = index">
+                                <td class="col-sr">{{ i + 1 }}</td>
+                                <td *ngFor="let col of errorColumns"
+                                    [class.col-docket]="col === 'DocketNo'"
+                                    [class.col-error-msg]="col === 'ErrorMessage'">
+                                    <ng-container *ngIf="col === 'ErrorMessage'; else normalCell">
+                                        <span class="error-msg-pill">{{ row[col] || '—' }}</span>
+                                    </ng-container>
+                                    <ng-template #normalCell>
+                                        {{ row[col] || '—' }}
+                                    </ng-template>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="import-modal-footer">
+            <span class="footer-note">Invalid rows auto-download as Excel with error reasons.</span>
+            <button type="button" class="btn-modal-close" [disabled]="isImportLoading" (click)="closeModal()">
+                Close
+            </button>
+        </div>
+    </div>
+</ng-template>

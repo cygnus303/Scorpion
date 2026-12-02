@@ -2,8 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { saveAs } from 'file-saver';
-import * as XLSX from 'xlsx';
 import { debounceTime, Subject, Subscription, takeUntil } from 'rxjs';
 import { ComplaintResponse } from 'app/shared/models/complaint.model';
 import { CommonService } from 'app/shared/services/common.service';
@@ -15,6 +13,7 @@ import { DateRangePickerComponent } from 'app/shared/components/date-range-picke
 import { PaginationComponent } from 'app/shared/components/pagination/pagination.component';
 import { AddTicket } from './add-ticket/add-ticket';
 import { ComplaintDetail } from './complaint-detail/complaint-detail';
+import { ImportComplaintComponent } from './import-complaint/import-complaint.component';
 import { ReassignTicketComponent } from './reassign-ticket/reassign-ticket.component';
 
 @Component({
@@ -28,6 +27,7 @@ import { ReassignTicketComponent } from './reassign-ticket/reassign-ticket.compo
     DateRangePickerComponent,
     AddTicket,
     ComplaintDetail,
+    ImportComplaintComponent,
     ReassignTicketComponent
   ],
   templateUrl: './complaint-list.component.html',
@@ -36,13 +36,9 @@ import { ReassignTicketComponent } from './reassign-ticket/reassign-ticket.compo
 export class ComplaintListComponent implements OnInit, OnDestroy {
   public complaints: ComplaintResponse[] = [];
   public isExportLoading: boolean = false;
-  public isTemplateLoading: boolean = false;
-  public isImportLoading: boolean = false;
   public isLoading: boolean = false;
   public selectedTab: number = 0;
   public compliantCard: any;
-
-  public selectedFile: File | null = null;
 
   public summaryData = {
     total: 0,
@@ -74,6 +70,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
   @ViewChild('ComplaintDetail') ComplaintDetail!: ComplaintDetail;
   @ViewChild('AddTicket') AddTicket!: AddTicket;
   @ViewChild('ReassignTicket') ReassignTicket!: ReassignTicketComponent;
+  @ViewChild('ImportComplaint') ImportComplaint!: ImportComplaintComponent;
 
   private sweetAlertService = inject(SweetAlertService);
   public complaintService = inject(ComplaintService);
@@ -169,10 +166,10 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
   
   getCompliantCard() {
     const params = {
-      startDate: this.formatToGMT(this.commonService.globalFilters.startDate),
-      endDate: this.formatToGMT(this.commonService.globalFilters.endDate),
-      userId: this.docketService.loginUserList.UserId
-    }
+      startDate: this.formatToGMT(this.formatDateDDMMYYYY(this.config.fromDateStr)),
+      endDate: this.formatToGMT(this.formatDateDDMMYYYY(this.config.toDateStr)),
+      userId: this.docketService.loginUserList?.UserId
+    };
 
     this.complaintService.getCompalintCounteData(params).subscribe({
       next: (response) => {
@@ -337,120 +334,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
       this.getCompliantCard();
   }
 
-  downloadSampleImport(event: any) {
-    event.preventDefault();
-       this.isTemplateLoading = true;
-    this.complaintService.downloadSampleComplaint(this.docketService.loginUserList?.UserId).subscribe({
-      next: (response: Blob) => {
-        this.isTemplateLoading = false;
-        const blob = new Blob([response], {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        });
-        const url = window.URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = 'ComplaintImport.xlsx';
-        anchor.click();
-        window.URL.revokeObjectURL(url);
-      },
-      error: (response: any) => {
-        this.isTemplateLoading = false;
-        this.sweetAlertService.error(response);
-        this.commonService.updateLoader(false);
-      }
-    });
-  }
-
-  triggerFileInput(event: Event) {
-    event.preventDefault();
-    const fileInput = document.getElementById('fileInput') as HTMLInputElement | null;
-    fileInput?.click();
-  }
-
-  onFileChange(event: any) {
-    const fileInput = event.target as HTMLInputElement;
-    const file = fileInput.files?.[0];
-
-    if (file) {
-      const validExcelTypes = [
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'application/vnd.ms-excel',
-        'text/csv',
-        'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
-        'application/vnd.ms-excel.sheet.macroEnabled.12',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.template',
-        'application/vnd.ms-excel.template.macroEnabled.12'
-      ];
-      const hasValidExt = /\.(xlsx|xls|csv|xlsm|xlsb|xltx|xltm)$/i.test(file.name);
-      if (validExcelTypes.includes(file.type) || hasValidExt) {
-        this.selectedFile = file;
-        const formData = new FormData();
-        formData.append('file', file);
-        this.importComplaints(formData);
-      } else {
-        this.sweetAlertService.error('Please upload a valid excel file (XLSX, XLS, or CSV).');
-        this.selectedFile = null;
-      }
-      fileInput.value = '';
-    }
-  }
-
-  importComplaints(dataToSubmit: any): void {
-    this.isImportLoading = true;
-    this.commonService.updateLoader(true);
-    const params = {
-      userID: this.docketService.loginUserList?.UserId,
-      FlagType: 'I'
-    };
-
-    this.complaintService.importComplaint(params, dataToSubmit).subscribe({
-      next: (response) => {
-        this.isImportLoading = false;
-        this.commonService.updateLoader(false);
-
-        if (response.success) {
-          const statusObj = response.data.find((item: any) => item.type === 'Status');
-          const errorRecordObj = response.data.find((item: any) => item.type === 'ErrorRecords');
-          if (statusObj?.data?.Message) {
-            this.sweetAlertService.success(statusObj.data.Message);
-          }
-          if (errorRecordObj?.errorRecords?.length) {
-            this.downloadInvalidComplaintExcel(errorRecordObj.errorRecords);
-          }
-          this.fetchData();
-        } else {
-          this.sweetAlertService.error((response as any).error?.message || 'Import failed.');
-        }
-      },
-      error: (error: any) => {
-        this.isImportLoading = false;
-        this.sweetAlertService.error(error.message || 'An error occurred during import.');
-        this.commonService.updateLoader(false);
-      }
-    });
-  }
-
-  downloadInvalidComplaintExcel(invalidLeads: any[]): void {
-    if (!invalidLeads || invalidLeads.length === 0) return;
-    const cleanedData = invalidLeads.map(({ IsValid, ComStatus, ...rest }) => rest);
-    if (cleanedData.length === 0) return;
-    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(cleanedData);
-    worksheet['!cols'] = Object.keys(cleanedData[0]).map(() => ({ wch: 20 }));
-    const workbook: XLSX.WorkBook = {
-      Sheets: { 'Invalid Complaints': worksheet },
-      SheetNames: ['Invalid Complaints']
-    };
-
-    const excelBuffer: any = XLSX.write(workbook, {
-      bookType: 'xlsx',
-      type: 'array',
-      cellStyles: false
-    });
-
-    const blob: Blob = new Blob([excelBuffer], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    });
-
-    saveAs(blob, `Invalid_Complaints_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  openImportModal() {
+    this.ImportComplaint?.openModal();
   }
 }
