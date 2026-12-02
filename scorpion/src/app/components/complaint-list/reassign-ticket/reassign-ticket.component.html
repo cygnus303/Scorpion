@@ -1,0 +1,118 @@
+<ng-template #ReassignTemplate>
+    <div class="reassign-modal-card">
+        <!-- Header (Matching CCM Theme) -->
+        <div class="reassign-modal-header">
+            <div class="d-flex align-items-center gap-3">
+                <div class="header-icon-box">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+                <div>
+                    <div class="modal-title-text">Reassign Complaint Ticket — CCM</div>
+                    <div class="modal-subtitle-text">
+                        Transfer ticket ownership · SLA &amp; assignee updated immediately
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-close shadow-none" aria-label="Close" (click)="closeModal()"></button>
+        </div>
+
+        <!-- Form -->
+        <form [formGroup]="reassignForm" (ngSubmit)="onSubmitReassign()" autocomplete="off">
+            <div class="reassign-modal-body">
+                <!-- Step Banner -->
+                <div class="step-header">
+                    <span class="step-num">1</span>
+                    <span>REASSIGN DETAILS</span>
+                </div>
+
+                <!-- Complaint ID & Date -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="field-label">COMPLAINT ID</label>
+                        <div class="readonly-pill-box">
+                            <i class="fas fa-ticket-alt text-muted"></i>
+                            <span class="fw-bold text-dark">{{ complaintData?.complaintID || '—' }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="field-label">COMPLAINT DATE</label>
+                        <div class="readonly-pill-box">
+                            <i class="far fa-calendar-alt text-muted"></i>
+                            <span class="fw-semibold text-dark">{{ formattedComplaintDate }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Currently Assigned To Strip -->
+                <div class="currently-assigned-strip mb-3">
+                    <i class="fas fa-user text-secondary"></i>
+                    <span class="text-secondary">Currently Assigned To:</span>
+                    <span class="assigned-highlight">{{ currentAssignedText }}</span>
+                </div>
+
+                <!-- Reassign Date & Time + User Name -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="field-label">REASSIGN DATE &amp; TIME <span class="text-danger">*</span></label>
+                        <div class="datetime-row">
+                            <div class="date-input-group"
+                                [class.is-invalid]="(isSubmitted || reassignForm.get('reassignDate')?.touched) && reassignForm.get('reassignDate')?.invalid">
+                                <span class="cal-icon" (click)="dpReassign.toggle()">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                                <input type="text" class="form-control date-field" placeholder="dd/mm/yyyy"
+                                    #dpReassign="bsDatepicker" bsDatepicker container="body"
+                                    [bsConfig]="datePickerConfig" formControlName="reassignDate" readonly>
+                            </div>
+                            <select class="form-select time-select" formControlName="reassignHour" aria-label="Hour">
+                                <option *ngFor="let h of hours" [value]="h">{{ h }}</option>
+                            </select>
+                            <span class="time-colon">:</span>
+                            <select class="form-select time-select" formControlName="reassignMinute"
+                                aria-label="Minute">
+                                <option *ngFor="let m of minutes" [value]="m">{{ m }}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="field-label">USER NAME <span class="text-danger">*</span></label>
+                        <ng-select class="reassign-user-select"
+                            [class.is-invalid]="(isSubmitted || reassignForm.get('assignedToId')?.touched) && reassignForm.get('assignedToId')?.invalid"
+                            [items]="userList" bindLabel="displayLabel" bindValue="userId"
+                            formControlName="assignedToId" [loading]="isUsersLoading" [searchable]="true"
+                            [clearable]="true" appendTo="body" dropdownPosition="bottom"
+                            placeholder="Search User by Name / Code...">
+                        </ng-select>
+                        <div class="error-text"
+                            *ngIf="(isSubmitted || reassignForm.get('assignedToId')?.touched) && reassignForm.get('assignedToId')?.invalid">
+                            Please select a user to reassign.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Remarks -->
+                <div>
+                    <label class="field-label">REMARKS</label>
+                    <textarea rows="3" class="form-control reassign-textarea" formControlName="remarks"
+                        placeholder="Optional..."></textarea>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="reassign-modal-footer">
+                <span class="footer-note">Reassignment is logged with timestamp.</span>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn-ccm-cancel" [disabled]="isSubmitting" (click)="closeModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-ccm-submit" [disabled]="isSubmitting">
+                        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+                        <i *ngIf="!isSubmitting" class="fas fa-user-check me-1"></i>
+                        Reassign Ticket
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</ng-template>

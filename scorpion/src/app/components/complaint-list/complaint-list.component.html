@@ -1,0 +1,231 @@
+<div style="background: var(--bg);" class="p-3">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center">
+        <div class="page-title">
+            <span class="icon">🎫</span>
+            Complaint Tickets
+        </div>
+        <div class="btn-group gap-3 ms-auto">
+            <button type="button" class="btn background-color fw-bold text-light px-4 py-2 rounded" (click)="openAddTicketModal('Add')">
+                <span class="fs-5 me-1">➕</span> New Ticket
+            </button>
+            <button type="button" class="btn btn-success px-4 py-2 rounded fw-bold" [disabled]="isExportLoading" (click)="exportComplaints()">
+                <span *ngIf="!isExportLoading"><span class="fs-5 me-1">📥</span> Download XLS</span>
+                <span *ngIf="isExportLoading" class="spinner-border spinner-border-sm me-2"></span>
+                <span *ngIf="isExportLoading">Downloading...</span>
+            </button>
+            <button type="button" class="btn btn-primary px-4 py-2 rounded fw-bold" (click)="openImportModal()">
+                <span class="fs-5 me-1">📤</span> Import
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Strip -->
+    <div class="summary-strip">
+        <div class="summary-card c-blue cursor-pointer px-3 py-3" [class.active-card]="config.statusFilter === ''"
+            (click)="filterByStatus('')">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="card-content">
+                    <div class="s-label">Total Tickets</div>
+                    <div class="s-val fs-2 fw-bold lh-1">{{ compliantCard?.totalComCount || 0 }}</div>
+                    <div class="small text-body-tertiary">All complaint records</div>
+                </div>
+                <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">🎫</div>
+            </div>
+        </div>  
+
+        <div class="summary-card px-3 py-3 c-teal cursor-pointer"
+            [class.active-card]="config.statusFilter === 'New'" (click)="filterByStatus('New')">
+            <div class="card-content">
+                <div class="s-label">New</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ compliantCard?.new || 0 }}</div>
+                <div class="small text-body-tertiary">Newly raised tickets</div>
+            </div>
+            <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">🆕</div>
+        </div>
+
+        <div class="summary-card px-3 py-3 c-purple cursor-pointer"
+            [class.active-card]="config.statusFilter === 'Updated'" (click)="filterByStatus('Updated')">
+            <div class="card-content">
+                <div class="s-label">Updated</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ compliantCard?.updated || 0 }}</div>
+                <div class="small text-body-tertiary">In progress / updated</div>
+            </div>
+            <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">✏️</div>
+        </div>
+
+        <div class="summary-card px-3 py-3 c-red cursor-pointer"
+            [class.active-card]="config.statusFilter === 'Escalated'" (click)="filterByStatus('Escalated')">
+            <div class="card-content">
+                <div class="s-label">Escalated</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ compliantCard?.escalated || 0 }}</div>
+                <div class="small text-body-tertiary">Escalated tickets</div>
+            </div>
+            <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">⚠️</div>
+        </div>
+
+        <div class="summary-card px-3 py-3 c-green cursor-pointer"
+            [class.active-card]="config.statusFilter === 'Closed'" (click)="filterByStatus('Closed')">
+            <div class="card-content">
+                <div class="s-label">Closed</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ compliantCard?.closed || 0 }}</div>
+                <div class="small text-body-tertiary">Resolved &amp; closed</div>
+            </div>
+            <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">✅</div>
+        </div>
+    </div>
+
+    <!-- Table Panel -->
+    <div>
+        <div class="table-panel rounded-top border-0 d-flex align-items-center justify-content-between gap-2 flex-wrap">
+            <div class="control-bar border-0 shadow-none mb-0">
+                <app-date-range-picker
+                    [initialFromDate]="config.fromDateStr"
+                    [initialToDate]="config.toDateStr"
+                    (onRangeSelect)="onDateRangeSelected($event)">
+                </app-date-range-picker>
+                <div class="divider-v"></div>
+                <div class="filter-group d-flex align-items-center gap-2 px-2">
+                    <span class="filter-label">Status</span>
+                    <ng-select type="text" placeholder="Status" [items]="statusList" bindLabel="label" bindValue="value"
+                        [(ngModel)]="config.statusFilter" (change)="fetchData()"
+                        class="custom-status-select clear-icon"></ng-select>
+                </div>
+            </div>
+            <div class="table-toolbar">
+                <div class="search-box d-flex align-items-center"><span class="text-muted">🔍</span>
+                    <input type="text" placeholder="Search..." class="form-control border-0 shadow-none"
+                        [(ngModel)]="config.searchText" (keyup)="onSearchChange()">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="table align-middle data-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="text-center">#</th>
+                        <th class="text-center">Ticket # / Raised</th>
+                        <th class="text-center">Docket No.</th>
+                        <th class="text-center">Customer</th>
+                        <th class="text-center">Category</th>
+                        <th class="text-center">Raised By</th>
+                        <th class="text-center">Assigned To</th>
+                        <th class="text-center">SLA</th>
+                        <th class="text-center">Ticket Status</th>
+                        <th class="text-center">Docket Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody *ngIf="isLoading">
+                    <tr>
+                        <td colspan="11" class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <div class="mt-2 text-muted fw-bold">Fetching Data...</div>
+                        </td>
+                    </tr>
+                </tbody>
+                <tbody *ngIf="!isLoading && complaints.length === 0">
+                    <tr>
+                        <td colspan="11" class="text-center py-4 text-muted fs-5">
+                            No records found.
+                        </td>
+                    </tr>
+                </tbody>
+                <tbody *ngIf="!isLoading && complaints.length > 0">
+                    <tr *ngFor="let complaint of complaints; let i = index">
+                        <td class="text-center text-muted fs-7">{{ (config.page - 1) * config.pageSize + i + 1 }}</td>
+                        <td>
+                            <div class="fw-bold text-primary cursor-pointer" style="text-decoration: underline;" (click)="viewModal(complaint.complaintID)">
+                                <a>{{ complaint.complaintID }}</a>
+                            </div>
+                            <div class="text-muted fs-7 mt-1">{{ complaint.ticketDate }}</div>
+                        </td>
+                        <td class="text-center fw-semibold text-dark">
+                            {{ complaint.documentNo || complaint.document || '—' }}
+                        </td>
+                        <td>
+                            <span class="fs-6 text-body-secondary">{{ complaint.customerName || '—' }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="d-inline-block rounded fw-bold py-1 px-2 vt-category" *ngIf="complaint.ticketType">
+                                {{ complaint.ticketType }}
+                            </span>
+                            <span *ngIf="!complaint.ticketType" class="text-muted">—</span>
+                        </td>
+                        <td class="text-center">{{ complaint.raisedBy || '—' }}</td>
+                        <td class="text-center">{{complaint.assignToId}}:{{ complaint.assignedTo || '—' }}</td>
+                        <td class="text-center">
+                            <span class="badge rounded-pill px-3 py-1 border"
+                                [ngClass]="complaint.slaInHr === '-' ? 'text-secondary bg-light' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle'">
+                                {{ complaint.slaInHr || '—' }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="pill-badge" [ngClass]="getStatusClass(complaint.compaintStatus)">
+                                {{ complaint.compaintStatus }}
+                            </span>
+                        </td>
+                        <td class="text-center fs-6 text-muted">
+                            {{ complaint.status || '—' }}
+                        </td>
+                        <td class="text-nowrap">
+                            <div class="d-flex flex-nowrap gap-1 justify-content-center align-items-center">
+                                <button type="button"
+                                    class="btn btn-sm bg-primary-subtle border-primary-subtle text-primary py-1 px-2 text-nowrap"
+                                    (click)="viewModal(complaint.complaintID)">
+                                    <i class="fa fa-eye"></i> View
+                                </button>
+                                <button type="button"
+                                    class="btn btn-sm bg-warning-subtle border-warning-subtle text-warning-emphasis py-1 px-2 text-nowrap"
+                                    [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
+                                    (click)="openAddTicketModal('Update', complaint.complaintID)">
+                                    <i class="fa fa-edit"></i> Update
+                                </button>
+                                <button type="button"
+                                    class="btn btn-sm bg-success-subtle border-success-subtle text-success-emphasis py-1 px-2 text-nowrap"
+                                    [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
+                                    (click)="openAddTicketModal('Close', complaint.complaintID)">
+                                    ✅ Close
+                                </button>
+                                <button type="button"
+                                    class="btn btn-sm bg-danger-subtle border-danger-subtle text-danger py-1 px-2 text-nowrap"
+                                    [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
+                                    (click)="openAddTicketModal('Escalation', complaint.complaintID)">
+                                    ⚡ Escalate
+                                </button>
+                                <button type="button"
+                                    class="btn btn-sm bg-info-subtle border-info-subtle text-info-emphasis py-1 px-2 text-nowrap"
+                                    [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
+                                    (click)="openReassignModal(complaint)">
+                                    🔄 Reassign
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <app-pagination
+            [page]="config.page"
+            [pageSize]="config.pageSize"
+            [totalRecords]="config.totalRecords"
+            [totalPages]="config.totalPages"
+            (pageChange)="setPage($event)">
+        </app-pagination>
+    </div>
+</div>
+
+<!-- Add / Edit / Close / Escalate Ticket Modal -->
+<app-add-ticket #AddTicket (dataEmitter)="onDataEmitter()"></app-add-ticket>
+<app-reassign-ticket #ReassignTicket (dataEmitter)="onDataEmitter()"></app-reassign-ticket>
+
+<!-- Complaint Detail View Modal -->
+<app-complaint-detail #ComplaintDetail></app-complaint-detail>
+
+<!-- Import Complaint Modal -->
+<app-import-complaint #ImportComplaint (dataEmitter)="onDataEmitter()"></app-import-complaint>

@@ -1,0 +1,170 @@
+.table-wrap {
+    background: #ffffff;
+    border: 1px solid #d0d7de;
+    border-top: none;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    thead th {
+        background: #f6f8fa;
+        color: #57606a;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 10px 12px;
+        border-bottom: 1px solid #d0d7de;
+        white-space: nowrap;
+    }
+
+    tbody td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #eaeef2;
+        vertical-align: middle;
+        font-size: 11.5px;
+        color: #334155;
+        background: #ffffff;
+    }
+
+    tbody tr:hover td {
+        background: #f6f8fa;
+    }
+}
+
+.pill-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-block;
+    white-space: nowrap;
+
+    &.s-new {
+        background: #e0f7fa;
+        color: #0e7490;
+        border: 1px dotted #67d2e8;
+    }
+
+    &.s-updated {
+        background: #f5f3ff;
+        color: #5b21b6;
+        border: 1px dotted #c4b5fd;
+    }
+
+    &.s-escalated {
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px dotted #fecaca;
+    }
+
+    &.s-closed {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px dotted #6ee7b7;
+    }
+
+    &.s-default {
+        background: #f8fafc;
+        color: #475569;
+        border: 1px dotted #cbd5e1;
+    }
+}
+
+.vt-category {
+    background: #ede7f6;
+    color: #6a1b9a;
+}
+
+.assign-tabs {
+    display: inline-flex;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+
+    .assign-tab {
+        padding: 5px 12px;
+        font-size: 11px;
+        font-weight: 600;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background: transparent;
+        color: #475569;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+
+        &.active {
+            background: #1e2b5c;
+            color: #ffffff;
+        }
+
+        &:hover:not(.active) {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+    }
+}
+
+.file-upload {
+    display: none;
+}
+
+::ng-deep .page-size-select {
+    .ng-select-container {
+        min-height: 28px !important;
+        height: 28px !important;
+        border-radius: 6px !important;
+        border: 1px solid #d0d7de !important;
+        background-color: #f6f8fa !important;
+        padding: 0 4px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: #57606a !important;
+
+        &:hover {
+            border-color: #0969da !important;
+        }
+    }
+
+    .ng-value-container {
+        padding: 0 6px !important;
+    }
+
+    .ng-arrow-wrapper {
+        bottom: 1px !important;
+    }
+}
+
+
+::ng-deep .page-size-select {
+    .ng-select-container {
+        min-height: 28px !important;
+        height: 28px !important;
+        border-radius: 6px !important;
+        border: 1px solid #d0d7de !important;
+        background-color: #f6f8fa !important;
+        padding: 0 4px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: #57606a !important;
+
+        &:hover {
+            border-color: #0969da !important;
+        }
+    }
+
+    .ng-value-container {
+        padding: 0 6px !important;
+    }
+
+    .ng-arrow-wrapper {
+        bottom: 1px !important;
+    }
+}

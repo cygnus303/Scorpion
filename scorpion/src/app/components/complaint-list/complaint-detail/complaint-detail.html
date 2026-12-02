@@ -1,0 +1,436 @@
+<ng-template #Templatepod>
+    <div class="cd-modal">
+        <!-- Simple Clean Header -->
+        <div class="cd-header">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <div class="cd-header-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h5 class="cd-title mb-0">Complaint Details</h5>
+                        <span class="cd-id-tag" *ngIf="complaintResponse?.complaintID">
+                            {{ complaintResponse.complaintID }}
+                        </span>
+                        <span class="cd-code-tag" *ngIf="complaintResponse?.complaintCode || complaintResponse?.ComplaintCode || complaintResponse?.code || complaintResponse?.Code">
+                            Code: {{ complaintResponse?.complaintCode || complaintResponse?.ComplaintCode || complaintResponse?.code || complaintResponse?.Code }}
+                        </span>
+                        <span class="cd-status-tag"
+                            *ngIf="complaintResponse?.compaintStatus || complaintResponse?.complaintStatus"
+                            [ngClass]="getStatusBadgeClass(complaintResponse?.compaintStatus || complaintResponse?.complaintStatus)">
+                            {{ complaintResponse?.compaintStatus || complaintResponse?.complaintStatus }}
+                        </span>
+                    </div>
+                    <div class="cd-subtitle" *ngIf="!isLoading && complaintResponse">
+                        <span *ngIf="complaintResponse?.documentNo">Docket: <strong>{{ complaintResponse.documentNo }}</strong></span>
+                        <span *ngIf="complaintResponse?.documentNo && complaintResponse?.compalaintDate" class="mx-1">·</span>
+                        <span *ngIf="complaintResponse?.compalaintDate">Date: {{ complaintResponse.compalaintDate }}</span>
+                        <span *ngIf="complaintResponse?.slaInHr && complaintResponse.slaInHr !== '-'" class="ms-2 cd-sla-tag">
+                            SLA: {{ complaintResponse.slaInHr }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-close shadow-none" aria-label="Close" (click)="onClose()"></button>
+        </div>
+
+        <!-- Body -->
+        <div class="cd-body">
+            <!-- Loading -->
+            <div *ngIf="isLoading" class="text-center py-5">
+                <span class="spinner-border spinner-border-sm text-primary"></span>
+                <div class="mt-2 text-muted small">Loading complaint details...</div>
+            </div>
+
+            <!-- Content -->
+            <div *ngIf="!isLoading && complaintResponse" class="d-flex flex-column gap-3">
+                <!-- History Links (Top) -->
+                <div class="cd-history-bar">
+                    <span class="cd-history-label">History Logs:</span>
+                    <button type="button" class="cd-link-btn" (click)="openHistoryPopup()">
+                        <i class="fas fa-history me-1"></i>
+                        Update History
+                        <span *ngIf="isUpdateHistoryLoading" class="spinner-border spinner-border-sm ms-1" style="width: 11px; height: 11px;"></span>
+                        <span *ngIf="!isUpdateHistoryLoading" class="cd-count-pill">{{ updateHistoryList.length }}</span>
+                    </button>
+                    <button type="button" class="cd-link-btn cd-link-danger" (click)="openEscalation()">
+                        <i class="fas fa-bolt me-1"></i>
+                        Escalation History
+                        <span *ngIf="isEscalationLoading" class="spinner-border spinner-border-sm ms-1" style="width: 11px; height: 11px;"></span>
+                        <span *ngIf="!isEscalationLoading" class="cd-count-pill">{{ escalatedHistory.length }}</span>
+                    </button>
+                    <button type="button" class="cd-link-btn cd-link-indigo" (click)="openReassignHistory()">
+                        <i class="fas fa-exchange-alt me-1"></i>
+                        Reassign History
+                        <span *ngIf="isReassignHistoryLoading" class="spinner-border spinner-border-sm ms-1" style="width: 11px; height: 11px;"></span>
+                        <span *ngIf="!isReassignHistoryLoading" class="cd-count-pill">{{ reassignHistoryList.length }}</span>
+                    </button>
+                </div>
+
+                <!-- 1. Ticket Information -->
+                <div class="cd-section cd-section-blue">
+                    <div class="cd-section-title">
+                        <i class="fas fa-ticket-alt me-2 text-primary"></i>Ticket Information
+                    </div>
+                    <div class="cd-grid cd-grid-4">
+                        <div class="cd-cell">
+                            <span class="cd-label">Complaint ID</span>
+                            <span class="cd-val text-primary fw-bold">{{ complaintResponse?.complaintID || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Complaint Date</span>
+                            <span class="cd-val">{{ complaintResponse?.compalaintDate || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Priority</span>
+                            <span class="cd-val">
+                                <span class="cd-priority" [ngClass]="getPriorityBadgeClass(complaintResponse?.ticketPriority)">
+                                    {{ complaintResponse?.ticketPriority || '--' }}
+                                </span>
+                            </span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Ticket Source</span>
+                            <span class="cd-val">{{ complaintResponse?.ticketSource || '--' }}</span>
+                        </div>
+
+                        <div class="cd-cell">
+                            <span class="cd-label">Ticket Type</span>
+                            <span class="cd-val">{{ complaintResponse?.ticketType || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Sub Type</span>
+                            <span class="cd-val">{{ complaintResponse?.ticketSubType || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Addressed To</span>
+                            <span class="cd-val">{{ complaintResponse?.ticketAddressTo || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Assigned To</span>
+                            <span class="cd-val">{{ complaintResponse?.assignedTo || '--' }}</span>
+                        </div>
+
+                        <div class="cd-cell">
+                            <span class="cd-label">Auto Closure</span>
+                            <span class="cd-val">{{ complaintResponse?.autoClosure || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Delivery Status</span>
+                            <span class="cd-val">{{ complaintResponse?.deliveryStatus || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">EDD</span>
+                            <span class="cd-val">{{ complaintResponse?.edd ? (complaintResponse.edd | date:'dd MMM yyyy') : '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">ADD</span>
+                            <span class="cd-val">{{ complaintResponse?.addDate ? (complaintResponse.addDate | date:'dd MMM yyyy') : '--' }}</span>
+                        </div>
+
+                        <div class="cd-cell cd-span-4">
+                            <span class="cd-label">Description</span>
+                            <span class="cd-val">{{ complaintResponse?.description || '--' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Docket & Shipment -->
+                <div class="cd-section cd-section-sky">
+                    <div class="cd-section-title d-flex align-items-center justify-content-between">
+                        <span><i class="fas fa-truck me-2 text-info"></i>Docket &amp; Shipment</span>
+                        <span *ngIf="isDocketLoading" class="d-inline-flex align-items-center gap-1 text-primary fw-semibold" style="font-size: 10.5px; text-transform: none;">
+                            <span class="spinner-border spinner-border-sm" style="width: 12px; height: 12px;"></span>
+                            Loading docket...
+                        </span>
+                    </div>
+                    <div class="cd-grid cd-grid-4">
+                        <div class="cd-cell">
+                            <span class="cd-label">Docket No</span>
+                            <span class="cd-val text-primary fw-bold">{{ complaintResponse?.documentNo || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Doc Date</span>
+                            <span class="cd-val">{{ docketNoList?.documentDate || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Origin</span>
+                            <span class="cd-val">{{ docketNoList?.origin || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Destination</span>
+                            <span class="cd-val">{{ docketNoList?.destination || '--' }}</span>
+                        </div>
+
+                        <div class="cd-cell">
+                            <span class="cd-label">Billing Party</span>
+                            <span class="cd-val">{{ docketNoList?.customerName || complaintResponse?.customerName || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Current Location</span>
+                            <span class="cd-val">{{ docketNoList?.currentLocation || '--' }}</span>
+                        </div>
+                        <div class="cd-cell cd-span-2">
+                            <span class="cd-label">Current Status</span>
+                            <span class="cd-val">{{ docketNoList?.currentStatus || '--' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Audit, Update & Closure -->
+                <div class="cd-section cd-section-emerald">
+                    <div class="cd-section-title">
+                        <i class="fas fa-clipboard-check me-2 text-success"></i>Audit, Update &amp; Closure
+                    </div>
+                    <div class="cd-grid cd-grid-3">
+                        <div class="cd-cell">
+                            <span class="cd-label">Added By</span>
+                            <span class="cd-val">{{ complaintResponse?.userID || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Added Date</span>
+                            <span class="cd-val">{{ complaintResponse?.createdDate ? (complaintResponse.createdDate | date:'dd/MM/yyyy') : '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Last Update Date</span>
+                            <span class="cd-val">{{ complaintResponse?.updateDate || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Closed By</span>
+                            <span class="cd-val">{{ complaintResponse?.closeBy || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Closure Date</span>
+                            <span class="cd-val">{{ complaintResponse?.closeDate || '--' }}</span>
+                        </div>
+                        <div class="cd-cell">
+                            <span class="cd-label">Update Remarks</span>
+                            <span class="cd-val">{{ complaintResponse?.updateRemark || '--' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simple Footer -->
+        <div class="cd-footer">
+            <button type="button" class="btn btn-sm btn-outline-secondary px-3" (click)="onClose()">
+                Close
+            </button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- UPDATE HISTORY MODAL -->
+<ng-template #historyModalTemplate>
+    <div class="cd-sub-modal sub-theme-blue">
+        <div class="cd-sub-header header-blue">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="sub-icon-badge">
+                    <i class="fas fa-history"></i>
+                </div>
+                <h6 class="mb-0 sub-title">Update History</h6>
+                <span class="sub-count-badge">{{ updateHistoryList.length }}</span>
+                <span class="sub-id-inline">· Complaint ID: <strong>{{ complaintResponse?.complaintID || '--' }}</strong></span>
+            </div>
+            <button type="button" class="btn-close btn-close-white shadow-none" aria-label="Close" (click)="historyModalRef?.hide()"></button>
+        </div>
+
+        <div class="cd-sub-body">
+            <div *ngIf="isUpdateHistoryLoading" class="text-center py-5">
+                <span class="spinner-border spinner-border-sm text-primary"></span>
+                <div class="mt-2 text-muted small">Loading update history...</div>
+            </div>
+            <ng-container *ngIf="!isUpdateHistoryLoading">
+                <div class="sub-table-card" *ngIf="updateHistoryList.length > 0; else emptyUpdateTpl">
+                    <div class="table-responsive">
+                        <table class="table mb-0 cd-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th style="width: 52px;" class="text-center">#</th>
+                                    <th>Update By</th>
+                                    <th>Update Date</th>
+                                    <th>Update Remark</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let history of updateHistoryList; let i = index">
+                                    <td class="text-center">
+                                        <span class="step-pill" [class.step-latest]="i === 0">{{ i + 1 }}</span>
+                                    </td>
+                                    <td class="fw-semibold text-dark">{{ history?.updateBy || '--' }}</td>
+                                    <td class="text-nowrap">
+                                        <span class="date-chip">{{ history?.updateDate || '--' }}</span>
+                                    </td>
+                                    <td>{{ history?.updateRemark || '--' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <ng-template #emptyUpdateTpl>
+                    <div class="sub-empty-state">
+                        <div class="sub-empty-icon"><i class="fas fa-history"></i></div>
+                        <div class="sub-empty-title">No Update History Found</div>
+                        <div class="sub-empty-sub">Updates logged on this ticket will appear here.</div>
+                    </div>
+                </ng-template>
+            </ng-container>
+        </div>
+
+        <div class="cd-sub-footer">
+            <span class="sub-footer-note">Total {{ updateHistoryList.length }} record{{ updateHistoryList.length === 1 ? '' : 's' }}</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary px-3" (click)="historyModalRef?.hide()">Close</button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- ESCALATION HISTORY MODAL -->
+<ng-template #escalationModalTemplate>
+    <div class="cd-sub-modal sub-theme-red">
+        <div class="cd-sub-header header-red">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="sub-icon-badge">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h6 class="mb-0 sub-title">Escalation History</h6>
+                <span class="sub-count-badge">{{ escalatedHistory.length }}</span>
+                <span class="sub-id-inline">· Complaint ID: <strong>{{ complaintResponse?.complaintID || '--' }}</strong></span>
+            </div>
+            <button type="button" class="btn-close btn-close-white shadow-none" aria-label="Close" (click)="escalationModalRef?.hide()"></button>
+        </div>
+
+        <div class="cd-sub-body">
+            <div *ngIf="isEscalationLoading" class="text-center py-5">
+                <span class="spinner-border spinner-border-sm text-danger"></span>
+                <div class="mt-2 text-muted small">Loading escalation history...</div>
+            </div>
+            <ng-container *ngIf="!isEscalationLoading">
+                <div class="sub-table-card" *ngIf="escalatedHistory.length > 0; else emptyEscTpl">
+                    <div class="table-responsive">
+                        <table class="table mb-0 cd-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th style="width: 52px;" class="text-center">#</th>
+                                    <th>Escalated Id</th>
+                                    <th>Escalated To</th>
+                                    <th>Email</th>
+                                    <th>Date</th>
+                                    <th>Remark</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let history of escalatedHistory; let i = index">
+                                    <td class="text-center">
+                                        <span class="step-pill" [class.step-latest]="i === 0">{{ i + 1 }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="esc-id-pill">{{ history?.escalatedId || '--' }}</span>
+                                    </td>
+                                    <td class="fw-semibold text-dark">{{ history?.escalatedTo || '--' }}</td>
+                                    <td class="text-muted">{{ history?.escalatedEmail || '--' }}</td>
+                                    <td class="text-nowrap">
+                                        <span class="date-chip">{{ history?.escalatedDate || '--' }}</span>
+                                    </td>
+                                    <td>{{ history?.remark || '--' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <ng-template #emptyEscTpl>
+                    <div class="sub-empty-state">
+                        <div class="sub-empty-icon icon-red"><i class="fas fa-bolt"></i></div>
+                        <div class="sub-empty-title">No Escalation History Found</div>
+                        <div class="sub-empty-sub">This complaint has not been escalated yet.</div>
+                    </div>
+                </ng-template>
+            </ng-container>
+        </div>
+
+        <div class="cd-sub-footer">
+            <span class="sub-footer-note">Total {{ escalatedHistory.length }} record{{ escalatedHistory.length === 1 ? '' : 's' }}</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary px-3" (click)="escalationModalRef?.hide()">Close</button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- REASSIGN HISTORY MODAL -->
+<ng-template #reassignModalTemplate>
+    <div class="cd-sub-modal sub-theme-indigo">
+        <div class="cd-sub-header header-indigo">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="sub-icon-badge">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <h6 class="mb-0 sub-title">Reassign History</h6>
+                <span class="sub-count-badge">{{ reassignHistoryList.length }}</span>
+                <span class="sub-id-inline">· Complaint ID: <strong>{{ complaintResponse?.complaintID || '--' }}</strong></span>
+            </div>
+            <button type="button" class="btn-close btn-close-white shadow-none" aria-label="Close" (click)="reassignModalRef?.hide()"></button>
+        </div>
+
+        <div class="cd-sub-body">
+            <div *ngIf="isReassignHistoryLoading" class="text-center py-5">
+                <span class="spinner-border spinner-border-sm text-primary"></span>
+                <div class="mt-2 text-muted small">Loading reassign history...</div>
+            </div>
+            <ng-container *ngIf="!isReassignHistoryLoading">
+                <div class="sub-table-card" *ngIf="reassignHistoryList.length > 0; else emptyReassignTpl">
+                    <div class="table-responsive">
+                        <table class="table mb-0 cd-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th style="width: 52px;" class="text-center">#</th>
+                                    <th>From User</th>
+                                    <th>Reassigned To</th>
+                                    <th>Date &amp; Time</th>
+                                    <th>Reassigned By</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let history of reassignHistoryList; let i = index">
+                                    <td class="text-center">
+                                        <span class="step-pill" [class.step-latest]="i === 0">{{ i + 1 }}</span>
+                                    </td>
+                                    <td class="text-secondary">
+                                        {{ history?.oldAssignedTo || history?.previousAssignedTo || history?.fromUser || '--' }}
+                                    </td>
+                                    <td>
+                                        <span class="reassign-to-pill">
+                                            <i class="fas fa-arrow-right me-1" style="font-size: 9.5px;"></i>
+                                            {{ history?.newAssignedTo || history?.assignedTo || history?.toUser || '--' }}
+                                        </span>
+                                    </td>
+                                    <td class="text-nowrap">
+                                        <span class="date-chip">{{ history?.reassignDate || history?.entryDate || '--' }}</span>
+                                        <span *ngIf="history?.reassignTime" class="time-chip ms-1">{{ history.reassignTime }}</span>
+                                    </td>
+                                    <td class="fw-semibold text-dark">
+                                        {{ history?.entryBy || history?.reassignedBy || history?.createdBy || '--' }}
+                                    </td>
+                                    <td>
+                                        <span class="remark-text">{{ history?.remarks || history?.remark || '--' }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <ng-template #emptyReassignTpl>
+                    <div class="sub-empty-state">
+                        <div class="sub-empty-icon"><i class="fas fa-exchange-alt"></i></div>
+                        <div class="sub-empty-title">No Reassign History Found</div>
+                        <div class="sub-empty-sub">Ticket ownership transfers will appear here.</div>
+                    </div>
+                </ng-template>
+            </ng-container>
+        </div>
+
+        <div class="cd-sub-footer">
+            <span class="sub-footer-note">Showing {{ reassignHistoryList.length }} transfer{{ reassignHistoryList.length === 1 ? '' : 's' }} · Latest first</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary px-3" (click)="reassignModalRef?.hide()">Close</button>
+        </div>
+    </div>
+</ng-template>

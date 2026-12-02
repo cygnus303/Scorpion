@@ -219,13 +219,11 @@
                                     (click)="openThcArrival(data)" [disabled]="data.status==='Arrival Completed'">
                                     🏷 THC Arrival
                                 </button>
-                                <button *ngIf="!isHQTR && data.iSdirectDepart === 'Y'" class="action-btn btn-depart" 
+                                <!-- <button *ngIf="!isHQTR && data.iSdirectDepart === 'Y'" class="action-btn btn-depart" 
                                  (click)="openConfirmPopup(data)">
                                     <i class="ti ti-send"></i> Depart THC
-                                </button>
-                                <!-- <button *ngIf="!isHQTR && data.departureStatus === 'Departed'" class="action-btn btn-departed-done" disabled>
-                                    <i class="ti ti-check"></i> Departed
                                 </button> -->
+                               
                             </div>
                         </td>
                     </tr>
@@ -242,4 +240,3 @@
 <app-thc-arrival-popup #ThcArrivalPopupComponent (dataEmitter)="onDataUpdate()"></app-thc-arrival-popup>
 <app-mf-view #MfViewComponent></app-mf-view>
 <app-hcc-view #HccViewComponent></app-hcc-view>
-<app-thc-departure-confirm-popup #departureConfirmPopup (departSuccess)="onDataUpdate()"></app-thc-departure-confirm-popup>
