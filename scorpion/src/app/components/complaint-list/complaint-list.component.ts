@@ -165,7 +165,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
     const params = {
       startDate: this.formatToGMT(this.commonService.globalFilters.startDate),
       endDate: this.formatToGMT(this.commonService.globalFilters.endDate),
-      userId: this.commonService.globalFilters.UserID.toString(),
+      userId: this.docketService.loginUserList.UserId
     }
 
     this.complaintService.getCompalintCounteData(params).subscribe({

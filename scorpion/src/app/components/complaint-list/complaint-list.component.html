@@ -30,58 +30,53 @@
 
     <!-- Summary Strip -->
     <div class="summary-strip">
-        <!-- TOTAL TICKETS -->
         <div class="summary-card c-blue cursor-pointer px-3 py-3" [class.active-card]="config.statusFilter === ''"
             (click)="filterByStatus('')">
             <div class="d-flex justify-content-between align-items-center">
                 <div class="card-content">
                     <div class="s-label">Total Tickets</div>
-                    <div class="s-val fs-2 fw-bold lh-1">{{ summaryData.total || 0 }}</div>
+                    <div class="s-val fs-2 fw-bold lh-1">{{ compliantCard?.totalComCount || 0 }}</div>
                     <div class="small text-body-tertiary">All complaint records</div>
                 </div>
                 <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">🎫</div>
             </div>
-        </div>
+        </div>  
 
-        <!-- NEW -->
         <div class="summary-card px-3 py-3 c-teal cursor-pointer"
             [class.active-card]="config.statusFilter === 'New'" (click)="filterByStatus('New')">
             <div class="card-content">
                 <div class="s-label">New</div>
-                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData.newCount || 0 }}</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ compliantCard?.new || 0 }}</div>
                 <div class="small text-body-tertiary">Newly raised tickets</div>
             </div>
             <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">🆕</div>
         </div>
 
-        <!-- UPDATED -->
         <div class="summary-card px-3 py-3 c-purple cursor-pointer"
             [class.active-card]="config.statusFilter === 'Updated'" (click)="filterByStatus('Updated')">
             <div class="card-content">
                 <div class="s-label">Updated</div>
-                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData.updatedCount || 0 }}</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ compliantCard?.updated || 0 }}</div>
                 <div class="small text-body-tertiary">In progress / updated</div>
             </div>
             <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">✏️</div>
         </div>
 
-        <!-- ESCALATED -->
         <div class="summary-card px-3 py-3 c-red cursor-pointer"
             [class.active-card]="config.statusFilter === 'Escalated'" (click)="filterByStatus('Escalated')">
             <div class="card-content">
                 <div class="s-label">Escalated</div>
-                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData.escalatedCount || 0 }}</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ compliantCard?.escalated || 0 }}</div>
                 <div class="small text-body-tertiary">Escalated tickets</div>
             </div>
             <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">⚠️</div>
         </div>
 
-        <!-- CLOSED -->
         <div class="summary-card px-3 py-3 c-green cursor-pointer"
             [class.active-card]="config.statusFilter === 'Closed'" (click)="filterByStatus('Closed')">
             <div class="card-content">
                 <div class="s-label">Closed</div>
-                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData.closedCount || 0 }}</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ compliantCard?.closed || 0 }}</div>
                 <div class="small text-body-tertiary">Resolved &amp; closed</div>
             </div>
             <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">✅</div>
@@ -184,33 +179,33 @@
                         <td class="text-center fs-6 text-muted">
                             {{ complaint.status || '—' }}
                         </td>
-                        <td>
-                            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                        <td class="text-nowrap">
+                            <div class="d-flex flex-nowrap gap-1 justify-content-center align-items-center">
                                 <button type="button"
-                                    class="btn btn-sm bg-primary-subtle border-primary-subtle text-primary py-1 px-3"
+                                    class="btn btn-sm bg-primary-subtle border-primary-subtle text-primary py-1 px-2 text-nowrap"
                                     (click)="viewModal(complaint.complaintID)">
                                     <i class="fa fa-eye"></i> View
                                 </button>
                                 <button type="button"
-                                    class="btn btn-sm bg-warning-subtle border-warning-subtle text-warning-emphasis py-1 px-3"
+                                    class="btn btn-sm bg-warning-subtle border-warning-subtle text-warning-emphasis py-1 px-2 text-nowrap"
                                     [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
                                     (click)="openAddTicketModal('Update', complaint.complaintID)">
                                     ✏️ Edit
                                 </button>
                                 <button type="button"
-                                    class="btn btn-sm bg-success-subtle border-success-subtle text-success-emphasis py-1 px-3"
+                                    class="btn btn-sm bg-success-subtle border-success-subtle text-success-emphasis py-1 px-2 text-nowrap"
                                     [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
                                     (click)="openAddTicketModal('Close', complaint.complaintID)">
                                     ✅ Close
                                 </button>
                                 <button type="button"
-                                    class="btn btn-sm bg-danger-subtle border-danger-subtle text-danger py-1 px-3"
+                                    class="btn btn-sm bg-danger-subtle border-danger-subtle text-danger py-1 px-2 text-nowrap"
                                     [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
                                     (click)="openAddTicketModal('Escalation', complaint.complaintID)">
                                     ⚡ Escalate
                                 </button>
                                 <button type="button"
-                                    class="btn btn-sm bg-info-subtle border-info-subtle text-info-emphasis py-1 px-3"
+                                    class="btn btn-sm bg-info-subtle border-info-subtle text-info-emphasis py-1 px-2 text-nowrap"
                                     [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
                                     (click)="openAddTicketModal('Reassign', complaint.complaintID)">
                                     🔄 Reassign
