@@ -77,6 +77,10 @@ export class ComplaintService {
     return this.apiHandlerService.Post('user/Update/' + id, addComplaintRequest);
   }
 
+  reassignTicket(payload: any): Observable<IApiBaseResponse<CommonResponse>> {
+    return this.apiHandlerService.Post('user/Reassign', payload);
+  }
+
   deleteComplaint(id: string): Observable<IApiBaseResponse<CommonResponse>> {
     return this.apiHandlerService.Patch('user/' + id, null);
   }

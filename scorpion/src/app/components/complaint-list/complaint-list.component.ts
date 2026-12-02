@@ -15,6 +15,7 @@ import { DateRangePickerComponent } from 'app/shared/components/date-range-picke
 import { PaginationComponent } from 'app/shared/components/pagination/pagination.component';
 import { AddTicket } from './add-ticket/add-ticket';
 import { ComplaintDetail } from './complaint-detail/complaint-detail';
+import { ReassignTicketComponent } from './reassign-ticket/reassign-ticket.component';
 
 @Component({
   selector: 'app-complaint-list',
@@ -26,7 +27,8 @@ import { ComplaintDetail } from './complaint-detail/complaint-detail';
     PaginationComponent,
     DateRangePickerComponent,
     AddTicket,
-    ComplaintDetail
+    ComplaintDetail,
+    ReassignTicketComponent
   ],
   templateUrl: './complaint-list.component.html',
   styleUrl: './complaint-list.component.scss'
@@ -71,6 +73,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
 
   @ViewChild('ComplaintDetail') ComplaintDetail!: ComplaintDetail;
   @ViewChild('AddTicket') AddTicket!: AddTicket;
+  @ViewChild('ReassignTicket') ReassignTicket!: ReassignTicketComponent;
 
   private sweetAlertService = inject(SweetAlertService);
   public complaintService = inject(ComplaintService);
@@ -278,6 +281,11 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
   }
 
   openAddTicketModal(type: string, id?: string) {
+    if (type === 'Reassign' && id) {
+      const row = this.complaints.find(c => c.complaintID === id) || { complaintID: id };
+      this.openReassignModal(row);
+      return;
+    }
     if (!this.AddTicket) return;
     if (id) {
       // For Edit/Close/Escalation - set complaint type and fetch data
@@ -290,6 +298,11 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
       this.AddTicket.complaint = type;
       this.AddTicket.showPopupAddTicket();
     }
+  }
+
+  openReassignModal(complaint: any) {
+    if (!this.ReassignTicket || !complaint) return;
+    this.ReassignTicket.openModal(complaint);
   }
 
   viewModal(id: any) {
