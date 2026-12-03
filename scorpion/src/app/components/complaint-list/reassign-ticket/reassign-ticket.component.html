@@ -60,17 +60,17 @@
                                 <span class="cal-icon" (click)="dpReassign.toggle()">
                                     <i class="far fa-calendar-alt"></i>
                                 </span>
-                                <input type="text" class="form-control date-field" placeholder="dd/mm/yyyy"
-                                    #dpReassign="bsDatepicker" bsDatepicker container="body"
+                                <input type="text" class="form-control date-field" placeholder="dd MMM yyyy"
+                                    #dpReassign="bsDatepicker" bsDatepicker container="body" [minDate]="minDate"
                                     [bsConfig]="datePickerConfig" formControlName="reassignDate" readonly>
                             </div>
                             <select class="form-select time-select" formControlName="reassignHour" aria-label="Hour">
-                                <option *ngFor="let h of hours" [value]="h">{{ h }}</option>
+                                <option *ngFor="let h of hours" [value]="h" [disabled]="isHourDisabled(h)">{{ h }}</option>
                             </select>
                             <span class="time-colon">:</span>
                             <select class="form-select time-select" formControlName="reassignMinute"
                                 aria-label="Minute">
-                                <option *ngFor="let m of minutes" [value]="m">{{ m }}</option>
+                                <option *ngFor="let m of minutes" [value]="m" [disabled]="isMinuteDisabled(m)">{{ m }}</option>
                             </select>
                         </div>
                     </div>
