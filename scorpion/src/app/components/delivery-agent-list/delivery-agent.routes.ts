@@ -19,6 +19,7 @@ export const DeliveryRoutes: Routes = [
   {
     path: 'complaintList',
     component: ComplaintListComponent,
+    canActivate: [DocketGuard]
   },
   {
     path: 'MenuAccess',

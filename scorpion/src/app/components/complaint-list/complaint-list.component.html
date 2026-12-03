@@ -4,19 +4,20 @@
         <div class="page-title">
             <span class="icon">🎫</span>
             Complaint Tickets
+            
         </div>
         <div class="btn-group gap-3 ms-auto">
-            <button type="button" class="btn background-color fw-bold text-light px-4 py-2 rounded" (click)="openAddTicketModal('Add')">
+            <!-- <button type="button" class="btn background-color fw-bold text-light px-4 py-2 rounded" (click)="openAddTicketModal('Add')">
                 <span class="fs-5 me-1">➕</span> New Ticket
-            </button>
+            </button> -->
             <button type="button" class="btn btn-success px-4 py-2 rounded fw-bold" [disabled]="isExportLoading" (click)="exportComplaints()">
                 <span *ngIf="!isExportLoading"><span class="fs-5 me-1">📥</span> Download XLS</span>
                 <span *ngIf="isExportLoading" class="spinner-border spinner-border-sm me-2"></span>
                 <span *ngIf="isExportLoading">Downloading...</span>
             </button>
-            <button type="button" class="btn btn-primary px-4 py-2 rounded fw-bold" (click)="openImportModal()">
+            <!-- <button type="button" class="btn btn-primary px-4 py-2 rounded fw-bold" (click)="openImportModal()">
                 <span class="fs-5 me-1">📤</span> Import
-            </button>
+            </button> -->
         </div>
     </div>
 

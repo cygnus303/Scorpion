@@ -45,11 +45,13 @@ export class ReassignTicketComponent {
 
   public hours: string[] = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
   public minutes: string[] = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+  public minDate: Date = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
 
-  public datePickerConfig = {
-    containerClass: 'theme-dark-blue',
-    dateInputFormat: 'DD/MM/YYYY',
-    showWeekNumbers: false
+  public datePickerConfig: any = {
+    containerClass: 'theme-dark-blue reassign-dp',
+    dateInputFormat: 'DD MMM YYYY',
+    showWeekNumbers: false,
+    minDate: this.minDate
   };
 
 
@@ -74,6 +76,13 @@ export class ReassignTicketComponent {
     this.isSubmitting = false;
 
     const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    this.minDate = today;
+    this.datePickerConfig = {
+      ...this.datePickerConfig,
+      minDate: today
+    };
+
     this.reassignForm = new FormGroup({
       reassignDate: new FormControl(now, [Validators.required]),
       reassignHour: new FormControl(String(now.getHours()).padStart(2, '0'), [Validators.required]),
@@ -82,6 +91,18 @@ export class ReassignTicketComponent {
       remarks: new FormControl('')
     });
 
+    this.reassignForm.get('reassignDate')?.valueChanges.subscribe((val) => {
+      if (val) {
+        const picked = new Date(val);
+        const pickedDay = new Date(picked.getFullYear(), picked.getMonth(), picked.getDate());
+        if (!isNaN(pickedDay.getTime()) && pickedDay < this.minDate) {
+          this.reassignForm.patchValue({ reassignDate: new Date() }, { emitEvent: false });
+        }
+      }
+      this.clampTimeToNow();
+    });
+    this.reassignForm.get('reassignHour')?.valueChanges.subscribe(() => this.clampTimeToNow());
+
     this.modalRef = this.modalService.show(this.reassignTemplate, {
       class: 'modal-dialog-centered reassign-modal-dialog',
       backdrop: 'static',
@@ -89,6 +110,57 @@ export class ReassignTicketComponent {
     });
 
     this.getUsers();
+  }
+
+  private isSelectedDateToday(): boolean {
+    const val = this.reassignForm?.get('reassignDate')?.value;
+    if (!val) return false;
+    const selected = new Date(val);
+    if (isNaN(selected.getTime())) return false;
+    const now = new Date();
+    return (
+      selected.getFullYear() === now.getFullYear() &&
+      selected.getMonth() === now.getMonth() &&
+      selected.getDate() === now.getDate()
+    );
+  }
+
+  isHourDisabled(hourStr: string): boolean {
+    if (!this.isSelectedDateToday()) return false;
+    return Number(hourStr) < new Date().getHours();
+  }
+
+  isMinuteDisabled(minuteStr: string): boolean {
+    if (!this.isSelectedDateToday()) return false;
+    const now = new Date();
+    const selectedHour = Number(this.reassignForm?.get('reassignHour')?.value);
+    if (selectedHour > now.getHours()) return false;
+    if (selectedHour < now.getHours()) return true;
+    return Number(minuteStr) < now.getMinutes();
+  }
+
+  private clampTimeToNow(): void {
+    if (!this.reassignForm || !this.isSelectedDateToday()) return;
+    const now = new Date();
+    const curHour = now.getHours();
+    const curMinute = now.getMinutes();
+    const selHour = Number(this.reassignForm.get('reassignHour')?.value);
+    const selMinute = Number(this.reassignForm.get('reassignMinute')?.value);
+
+    if (isNaN(selHour) || selHour < curHour) {
+      this.reassignForm.patchValue(
+        {
+          reassignHour: String(curHour).padStart(2, '0'),
+          reassignMinute: String(curMinute).padStart(2, '0')
+        },
+        { emitEvent: false }
+      );
+    } else if (selHour === curHour && (isNaN(selMinute) || selMinute < curMinute)) {
+      this.reassignForm.patchValue(
+        { reassignMinute: String(curMinute).padStart(2, '0') },
+        { emitEvent: false }
+      );
+    }
   }
 
   closeModal() {
@@ -135,6 +207,22 @@ export class ReassignTicketComponent {
 
     const formVal = this.reassignForm.value;
     const baseDate = formVal.reassignDate ? new Date(formVal.reassignDate) : new Date();
+    const selectedDateTime = new Date(
+      baseDate.getFullYear(),
+      baseDate.getMonth(),
+      baseDate.getDate(),
+      Number(formVal.reassignHour),
+      Number(formVal.reassignMinute),
+      0,
+      0
+    );
+    const now = new Date();
+    const currentMinuteStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0, 0);
+    if (selectedDateTime < currentMinuteStart) {
+      this.clampTimeToNow();
+      this.sweetAlertService.warning('Past date and time cannot be selected.');
+      return;
+    }
     const year = baseDate.getFullYear();
     const month = String(baseDate.getMonth() + 1).padStart(2, '0');
     const day = String(baseDate.getDate()).padStart(2, '0');
