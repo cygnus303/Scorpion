@@ -79,7 +79,7 @@
                         <label class="field-label">USER NAME <span class="text-danger">*</span></label>
                         <ng-select class="reassign-user-select"
                             [class.is-invalid]="(isSubmitted || reassignForm.get('assignedToId')?.touched) && reassignForm.get('assignedToId')?.invalid"
-                            [items]="userList" bindLabel="displayLabel" bindValue="userId"
+                            [items]="userList" bindLabel="displayLabel" bindValue="UserId"
                             formControlName="assignedToId" [loading]="isUsersLoading" [searchable]="true"
                             [clearable]="true" appendTo="body" dropdownPosition="bottom"
                             placeholder="Search User by Name / Code...">
