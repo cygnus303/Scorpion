@@ -330,6 +330,18 @@
                                     [disabled]="data.status === 'Cancelled'|| data.status === 'Billed'|| data.status ==='Completed Journey'">
                                     🚫 Cancel
                                 </button>
+                                <button type="button"
+                                    class="btn btn-sm py-1 px-3"
+                                    style="background: #eef2ff; border-color: #c7d2fe; color: #4338ca;"
+                                    (click)="openHistoryModal(data, 'OPS')">
+                                    <i class="fas fa-history"></i> OPS History
+                                </button>
+                                <button type="button"
+                                    class="btn btn-sm py-1 px-3"
+                                    style="background: #ecfeff; border-color: #a5f3fc; color: #0e7490;"
+                                    (click)="openHistoryModal(data, 'FINANCE')">
+                                    <i class="fas fa-file-invoice-dollar"></i> Finance History
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -402,3 +414,4 @@
 <app-add-thc-popup #ThcPopupComponent (dataEmitter)="refreshData()"></app-add-thc-popup>
 <app-mf-view #MfViewComponent></app-mf-view>
 <app-hcc-view #HccViewComponent></app-hcc-view>
+<app-ops-finance-history-modal #OpsFinanceHistoryModal></app-ops-finance-history-modal>

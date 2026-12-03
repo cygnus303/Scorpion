@@ -21,11 +21,12 @@ import { MenuAccessService } from 'app/shared/services/menu-access.service';
 import { DepsEntryComponent } from './deps-entry/deps-entry.component';
 import { DepsDetailsComponent } from './deps-details/deps-details.component';
 import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
+import { HistoryCategory, OpsFinanceHistoryModalComponent } from 'app/shared/components/ops-finance-history-modal/ops-finance-history-modal.component';
 
 @Component({
   selector: 'app-drs-generation-list',
   standalone: true,
-  imports: [CommonModule, NgSelectModule, BsDatepickerModule, FormsModule, PaginationComponent, ReactiveFormsModule, DRSUpdateListComponent, PRSDRSEditComponent, SingleCnoteDrsUpdateComponent, HCCDetailsComponent, HccViewComponent, DepsEntryComponent, DepsDetailsComponent, DateRangePickerComponent],
+  imports: [CommonModule, NgSelectModule, BsDatepickerModule, FormsModule, PaginationComponent, ReactiveFormsModule, DRSUpdateListComponent, PRSDRSEditComponent, SingleCnoteDrsUpdateComponent, HCCDetailsComponent, HccViewComponent, DepsEntryComponent, DepsDetailsComponent, DateRangePickerComponent, OpsFinanceHistoryModalComponent],
   providers: [BsModalService],
   templateUrl: './drs-generation-list.component.html',
   styleUrl: './drs-generation-list.component.scss'
@@ -80,6 +81,7 @@ export class DrsGenerationListComponent {
   @ViewChild('HccViewComponent') HccViewComponent!: HccViewComponent;
   @ViewChild('DepsEntryComponent') depsEntryComponent!: DepsEntryComponent;
   @ViewChild('DepsDetailsComponent') depsDetailsComponent!: DepsDetailsComponent;
+  @ViewChild('OpsFinanceHistoryModal') opsFinanceHistoryModal!: OpsFinanceHistoryModalComponent;
 
 
   constructor(
@@ -380,5 +382,9 @@ formatDateToISO(dateVal: any): string | null {
     if (popup) {
       popup.location.href = url;
     }
+  }
+
+  openHistoryModal(data: any, historyType: HistoryCategory) {
+    this.opsFinanceHistoryModal.showPopup('DRS', historyType, data?.drsNo || '');
   }
 }

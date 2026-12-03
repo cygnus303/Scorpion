@@ -307,6 +307,18 @@
                                     [disabled]="data.totalDockets===data.deliveredCount|| data.ispdcUpdate||data.status==='Billed'||data.status==='Cancelled'||data.vendorType === 'BUSINESS ASSOCIATE' ">
                                     📝 Single C Note Update
                                 </button> -->
+                                <button type="button"
+                                    class="btn btn-sm py-1 px-3"
+                                    style="background: #eef2ff; border-color: #c7d2fe; color: #4338ca;"
+                                    (click)="openHistoryModal(data, 'OPS')">
+                                    <i class="fas fa-history"></i> OPS History
+                                </button>
+                                <button type="button"
+                                    class="btn btn-sm py-1 px-3"
+                                    style="background: #ecfeff; border-color: #a5f3fc; color: #0e7490;"
+                                    (click)="openHistoryModal(data, 'FINANCE')">
+                                    <i class="fas fa-file-invoice-dollar"></i> Finance History
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -339,3 +351,4 @@
 <app-hcc-view #HccViewComponent (dataEmitter)="refreshData()"></app-hcc-view>
 <app-deps-entry #DepsEntryComponent (dataEmitter)="refreshData()"></app-deps-entry>
 <app-deps-details #DepsDetailsComponent (dataEmitter)="refreshData()"></app-deps-details>
+<app-ops-finance-history-modal #OpsFinanceHistoryModal></app-ops-finance-history-modal>
