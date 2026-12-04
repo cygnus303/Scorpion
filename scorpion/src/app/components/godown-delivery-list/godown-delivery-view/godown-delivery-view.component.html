@@ -1,35 +1,30 @@
 <ng-template #gdViewTemplate>
     <div class="gd-view-dialog">
-        <!-- Single Compact Modal Header -->
-        <div class="godown-view-header">
-            <div class="header-left-col">
-                <div class="header-icon-box">
-                    <span>🚚</span>
-                </div>
+        <!-- Single Red Header with Transparent Scorpion Logo + Title Beside Logo + Print & Close -->
+        <div class="brand-header">
+            <div class="brand-left">
                 <div class="header-title-wrap">
                     <div class="header-title-row">
-                        <h5 class="modal-title-text mb-0">Godown Delivery Details</h5>
-                        <span class="header-doc-badge" *ngIf="headerDetails?.DocumentNo">
+                        <div class="banner-title">
+                            {{ isGB ? 'GODOWN BOOKING HCC DETAILS' : 'GODOWN DELIVERY HCC DETAILS' }}
+                        </div>
+                        <span class="banner-doc-pill" *ngIf="headerDetails?.DocumentNo">
                             {{ headerDetails.DocumentNo }}
                         </span>
                     </div>
-                    <div class="modal-subtitle-text" *ngIf="headerDetails?.DeliveryGodown">
-                        {{ headerDetails.DeliveryGodown }}
+                    <div class="branch-sub" *ngIf="headerDetails?.DeliveryGodown">
+                        Branch: {{ headerDetails.DeliveryGodown }}
                     </div>
                 </div>
             </div>
+
             <div class="header-actions no-print">
-                <button type="button" class="btn-header-print d-flex align-items-center gap-1" (click)="print()">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                        <rect x="6" y="14" width="12" height="8"></rect>
-                    </svg>
+                <button type="button" class="btn-header-print d-flex align-items-center gap-1" (click)="print()" [disabled]="isLoading">
+                    <i class="fas fa-print"></i>
                     <span>Print</span>
                 </button>
-                <button type="button" class="btn-header-close" (click)="closeModal()">
-                    ✕ Close
+                <button type="button" class="btn-header-close" (click)="closeModal()" title="Close" aria-label="Close">
+                    <i class="fas fa-times"></i>
                 </button>
             </div>
         </div>
@@ -38,120 +33,108 @@
         <div class="godown-view-body">
             <!-- Loading Spinner -->
             <div *ngIf="isLoading" class="d-flex flex-column align-items-center justify-content-center py-5 my-4">
-                <div class="spinner-border text-primary" style="width: 2.5rem; height: 2.5rem;" role="status">
+                <div class="spinner-border text-danger" style="width: 2.5rem; height: 2.5rem;" role="status">
                     <span class="visually-hidden">Loading...</span>
                 </div>
-                <div class="mt-3 text-muted fw-bold" style="font-size: 13px;">Loading Delivery Details...</div>
+                <div class="mt-3 text-muted fw-bold" style="font-size: 13px;">
+                    Loading Details...
+                </div>
             </div>
 
             <ng-container *ngIf="!isLoading">
-                <!-- Top Details Card -->
+                <!-- Top Summary Card -->
                 <div class="view-card">
                     <div class="fields-grid-3">
-                        <!-- Row 1: GD No, GB No, Godown Delivery Date -->
+                        <!-- Row 1 -->
                         <div class="field-item">
-                            <div class="field-label">GODOWN DELIVERY NO</div>
-                            <div class="field-value">{{ headerDetails?.GDNo || '—' }}</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">GB NO</div>
-                            <div class="field-value">{{ headerDetails?.GBNo || '—' }}</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">GODOWN DELIVERY DATE</div>
-                            <div class="field-value">{{ headerDetails?.DocumentDate ? (headerDetails.DocumentDate |
-                                date:'dd-MMM-yyyy') : '—' }}</div>
-                        </div>
-
-                        <!-- Row 2: Delivery Godown, Org / Dest, Reassigned Location -->
-                        <div class="field-item">
-                            <div class="field-label">DELIVERY GODOWN</div>
-                            <div class="field-value">{{ headerDetails?.DeliveryGodown || '—' }}</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">ORG / DEST</div>
-                            <div class="field-value">{{ headerDetails?.OrgDest || '—' }}</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">REASSIGNED LOCATION</div>
-                            <div class="field-value">{{ headerDetails?.ReassignedLocation || '—' }}</div>
-                        </div>
-
-                        <!-- Row 3: Delivery Type, Customer, Docket No -->
-                        <div class="field-item">
-                            <div class="field-label">DELIVERY TYPE</div>
-                            <div class="field-value">{{ headerDetails?.DeliveryType || '—' }}</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">CUSTOMER</div>
-                            <div class="field-value text-truncate" [title]="headerDetails?.Customer || ''">{{
-                                headerDetails?.Customer || '—' }}</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">DOCKET NO</div>
+                            <div class="field-label">{{ isGB ? 'GODOWN BOOKING NO' : 'GODOWN DELIVERY NO' }}</div>
                             <div class="field-value">
-                                <a class="docket-link" (click)="onDocketClick(headerDetails?.DocketNo)">
-                                    {{ headerDetails?.DocketNo || '—' }}
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Row 4: Docket Date, Pkgs / Weight, GD HCC Type -->
-                        <div class="field-item">
-                            <div class="field-label">DOCKET DATE</div>
-                            <div class="field-value">{{ headerDetails?.DocketDate ? (headerDetails.DocketDate |
-                                date:'dd-MMM-yyyy') : '—' }}</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">PKGS / WEIGHT</div>
-                            <div class="field-value">{{ headerDetails?.TotalPkgs || 0 }} pkgs, {{
-                                headerDetails?.TotalWeight || 0 }} kg</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">GD HCC TYPE</div>
-                            <div class="field-value">{{ headerDetails?.HCCType || '—' }}</div>
-                        </div>
-
-                        <!-- Row 5: GD HCC Status, Generated By -->
-                        <div class="field-item">
-                            <div class="field-label">GD HCC STATUS</div>
-                            <div class="field-value">
-                                <ng-container *ngIf="headerDetails?.HCNumber && headerDetails?.HCNumber !== 'N/A'">
-                                    <div class="text-success-custom">Generated ({{ headerDetails.HCNumber }})</div>
-                                    <span class="hcc-status-pill pending mt-1" *ngIf="headerDetails?.HCCStatus">{{
-                                        headerDetails.HCCStatus }}</span>
-                                </ng-container>
-                                <ng-container *ngIf="!headerDetails?.HCNumber || headerDetails?.HCNumber === 'N/A'">
-                                    <span class="text-warning-custom">{{ headerDetails?.HCCStatus || 'Not Generated'
-                                        }}</span>
-                                </ng-container>
+                                {{ (isGB ? (headerDetails?.GBNo || headerDetails?.DocumentNo) : (headerDetails?.GDNo || headerDetails?.DocumentNo)) || '-' }}
                             </div>
                         </div>
                         <div class="field-item">
-                            <div class="field-label">GENERATED BY</div>
-                            <div class="field-value">{{ headerDetails?.GeneratedBy || '—' }}</div>
+                            <div class="field-label">{{ isGB ? 'GB DATE' : 'GD DATE' }}</div>
+                            <div class="field-value">
+                                {{ headerDetails?.DocumentDate ? (headerDetails.DocumentDate | date:'dd-MMM-yyyy') : '-' }}
+                            </div>
                         </div>
-                        <div class="field-item"></div>
+                        <div class="field-item">
+                            <div class="field-label">{{ isGB ? 'ORIGIN LOCATION' : 'DEST. LOCATION' }}</div>
+                            <div class="field-value">{{ headerDetails?.DeliveryGodown || '-' }}</div>
+                        </div>
+
+                        <!-- Row 2 -->
+                        <div class="field-item">
+                            <div class="field-label">PICKUP / DELIVERY TYPE</div>
+                            <div class="field-value">{{ headerDetails?.DeliveryType || '-' }}</div>
+                        </div>
+                        <div class="field-item span-2">
+                            <div class="field-label">CUSTOMER NAME</div>
+                            <div class="field-value" [title]="headerDetails?.Customer || ''">
+                                {{ headerDetails?.Customer || '-' }}
+                            </div>
+                        </div>
+
+                        <!-- Row 3 -->
+                        <div class="field-item">
+                            <div class="field-label">TOTAL WT.</div>
+                            <div class="field-value">{{ headerDetails?.TotalWeight !== undefined && headerDetails?.TotalWeight !== null ? headerDetails.TotalWeight + ' Kg' : '-' }}</div>
+                        </div>
+                        <div class="field-item">
+                            <div class="field-label">TOTAL PKGS</div>
+                            <div class="field-value">{{ headerDetails?.TotalPkgs !== undefined && headerDetails?.TotalPkgs !== null ? headerDetails.TotalPkgs : '-' }}</div>
+                        </div>
+                        <div class="field-item">
+                            <div class="field-label">NO. OF DOCKETS</div>
+                            <div class="field-value">{{ headerDetails?.TotalDockets || docketList.length || '-' }}</div>
+                        </div>
+
+                        <!-- Row 4 -->
+                        <div class="field-item">
+                            <div class="field-label">{{ isGB ? 'GB HCC TYPE' : 'GD HCC TYPE' }}</div>
+                            <div class="field-value">{{ headerDetails?.HCCType || '-' }}</div>
+                        </div>
+                        <div class="field-item">
+                            <div class="field-label">{{ isGB ? 'GB HCC NO' : 'GD HCC NO' }}</div>
+                            <div class="field-value">
+                                <span *ngIf="headerDetails?.HCNumber && headerDetails?.HCNumber !== 'N/A'; else noHccNo" class="text-hcc-no">
+                                    {{ headerDetails.HCNumber }}
+                                </span>
+                                <ng-template #noHccNo>-</ng-template>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <div class="field-label">{{ isGB ? 'GB HCC STATUS' : 'GD HCC STATUS' }}</div>
+                            <div class="field-value">
+                                <span *ngIf="headerDetails?.HCCStatus; else noHccStatus" class="hcc-status-pill"
+                                    [ngClass]="headerDetails.HCCStatus.toLowerCase().includes('approve') || headerDetails.HCCStatus.toLowerCase().includes('generated') ? 'pill-green' : ''">
+                                    {{ headerDetails.HCCStatus }}
+                                </span>
+                                <ng-template #noHccStatus>-</ng-template>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Section: Dockets Under This GD -->
+                <!-- Section: Docket Details -->
                 <div class="section-title">
-                    DOCKETS UNDER THIS GD ({{ headerDetails?.TotalDockets || docketList.length }})
+                    <span class="heading-bar"></span>
+                    <span>DOCKET DETAILS</span>
                 </div>
 
                 <!-- Dockets Table -->
-                <div class="dockets-table-wrap mb-2" *ngIf="docketList.length > 0">
-                    <table class="table dockets-table mb-0 align-middle">
+                <div class="dockets-table-wrap mb-2">
+                    <table class="dockets-table">
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 48px;">#</th>
-                                <th class="text-start" style="width: 140px;">DOCKET NO</th>
-                                <th class="text-center">ORG / DEST</th>
-                                <th class="text-center">DELIVERED PKGS / WT</th>
-                                <th class="text-center">DELIVERED TO</th>
-                                <th class="text-center">DELIVERY DATE</th>
-                                <th class="text-center">POD</th>
+                                <th class="text-start">DOCKET NO</th>
+                                <th class="text-start">DOCKET DATE</th>
+                                <th class="text-start">ORG / DEST</th>
+                                <th class="text-start">CUSTOMER</th>
+                                <th class="text-end">{{ isGB ? 'BOOKING PKGS' : 'DELIVERED PKGS' }}</th>
+                                <th class="text-end">{{ isGB ? 'BOOKING WT. (KG)' : 'DELIVERED WT. (KG)' }}</th>
+                                <th *ngIf="!isGB" class="text-start">DEPS</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -159,93 +142,84 @@
                                 <td class="text-center text-muted" style="width: 48px;">
                                     {{ doc.SrNo || (i + 1) }}
                                 </td>
-                                <td class="text-start" style="width: 140px;">
-                                    <a class="docket-link"
+                                <td class="text-start">
+                                    <a class="docket-link" *ngIf="doc.DocketNo; else noDocketLink"
                                         (click)="onDocketClick(doc.DocketNo); $event.stopPropagation()">
                                         {{ doc.DocketNo }}
                                     </a>
+                                    <ng-template #noDocketLink>-</ng-template>
                                 </td>
-                                <td class="text-center">{{ doc.OrgDest || '—' }}</td>
-                                <td class="text-center fw-bold" style="color: #0f172a;">
-                                    {{ (doc.DelPkgs !== undefined && doc.DelPkgs !== null ? doc.DelPkgs : doc.Pkgs) || 0
-                                    }} / {{ (doc.DelWeight !== undefined && doc.DelWeight !== null ? doc.DelWeight :
-                                    doc.Weight) || 0 }} Kg
+                                <td class="text-start">
+                                    {{ doc.DocketDate ? (doc.DocketDate | date:'dd-MMM-yyyy') : '-' }}
                                 </td>
-                                <td class="text-center text-secondary">{{ doc.DeliveredTo || '—' }}</td>
-                                <td class="text-center">{{ doc.DeliveryDate ? (doc.DeliveryDate | date:'dd-MMM-yyyy') :
-                                    '—' }}</td>
-                                <td class="text-center">
-                                    <span *ngIf="doc.POD" class="badge-pod"
-                                        [ngClass]="doc.POD.toLowerCase().includes('good') || doc.POD.toLowerCase().includes('yes') ? 'badge-pod-good' : 'badge-pod-bad'">{{
-                                        doc.POD }}</span>
-                                    <span *ngIf="!doc.POD" class="text-muted">—</span>
+                                <td class="text-start">{{ doc.OrgDest || '-' }}</td>
+                                <td class="text-start">{{ doc.Customer || doc.DeliveredTo || '-' }}</td>
+                                <td class="text-end">
+                                    {{ (doc.DelPkgs !== undefined && doc.DelPkgs !== null ? doc.DelPkgs : doc.Pkgs) ?? '-' }}
+                                </td>
+                                <td class="text-end">
+                                    {{ (doc.DelWeight !== undefined && doc.DelWeight !== null ? doc.DelWeight : doc.Weight) ?? '-' }}
+                                </td>
+                                <td *ngIf="!isGB" class="text-start">
+                                    {{ doc.DepsText || doc.Deps || '-' }}
+                                </td>
+                            </tr>
+                            <tr *ngIf="docketList.length === 0">
+                                <td [attr.colspan]="isGB ? 7 : 8" class="text-center text-muted py-3">
+                                    -
                                 </td>
                             </tr>
                         </tbody>
+                        <tfoot *ngIf="docketList.length > 0">
+                            <tr>
+                                <td colspan="5">TOTAL</td>
+                                <td class="text-end">{{ headerDetails?.TotalPkgs ?? '-' }}</td>
+                                <td class="text-end">{{ headerDetails?.TotalWeight ?? '-' }}</td>
+                                <td *ngIf="!isGB"></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
 
-                <!-- Section: Delivery Details -->
+                <!-- Section: Audit History -->
                 <div class="section-title">
-                    DELIVERY DETAILS — {{ selectedDocket?.DocketNo || headerDetails?.DocketNo || '' }}
+                    <span class="heading-bar"></span>
+                    <span>AUDIT HISTORY</span>
                 </div>
 
-                <!-- Bottom Delivery Details Card -->
-                <div class="view-card">
-                    <div class="fields-grid-3">
-                        <!-- Row 1 -->
-                        <div class="field-item">
-                            <div class="field-label">DELIVERED PKGS / WT</div>
-                            <div class="field-value">
-                                {{ (selectedDocket?.DelPkgs !== undefined ? selectedDocket.DelPkgs :
-                                (selectedDocket?.Pkgs !== undefined ? selectedDocket.Pkgs : headerDetails?.TotalPkgs))
-                                || 0 }} pkgs,
-                                {{ (selectedDocket?.DelWeight !== undefined ? selectedDocket.DelWeight :
-                                (selectedDocket?.Weight !== undefined ? selectedDocket.Weight :
-                                headerDetails?.TotalWeight)) || 0 }} kg
-                            </div>
+                <div class="audit-grid">
+                    <div class="audit-cell">
+                        <div class="audit-label">{{ isGB ? 'GB GENERATED BY' : 'GD GENERATED BY' }}</div>
+                        <div class="audit-value">{{ headerDetails?.GeneratedBy || '-' }}</div>
+                        <div class="audit-sub" *ngIf="headerDetails?.DocumentDate">
+                            {{ headerDetails.DocumentDate | date:'dd-MMM-yyyy' }}
                         </div>
-                        <div class="field-item">
-                            <div class="field-label">DELIVERY DATE</div>
-                            <div class="field-value">
-                                {{ (selectedDocket?.DeliveryDate || headerDetails?.DocumentDate) ?
-                                ((selectedDocket?.DeliveryDate || headerDetails?.DocumentDate) | date:'dd-MMM-yyyy') :
-                                '—' }}
-                            </div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">DELIVERED TO</div>
-                            <div class="field-value">{{ headerDetails?.Customer || '—' }}</div>
-                        </div>
-
-                        <!-- Row 2 -->
-                        <div class="field-item">
-                            <div class="field-label">PERSON NAME</div>
-                            <div class="field-value">{{ selectedDocket?.PersonName || selectedDocket?.ReceiverName ||
-                                '—' }}</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">CONTACT NO</div>
-                            <div class="field-value">{{ selectedDocket?.ContactNo || selectedDocket?.MobileNo || '—' }}
-                            </div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">POD RECEIVED / QUALITY</div>
-                            <div class="field-value">{{ selectedDocket?.POD || selectedDocket?.PodReceived || '—' }}
-                            </div>
-                        </div>
-
-                        <!-- Row 3 -->
-                        <div class="field-item">
-                            <div class="field-label">DEPS</div>
-                            <div class="field-value">{{ selectedDocket?.DepsText || selectedDocket?.Deps || 'No DEPS' }}
-                            </div>
-                        </div>
-                        <div class="field-item"></div>
-                        <div class="field-item"></div>
+                    </div>
+                    <div class="audit-cell">
+                        <div class="audit-label">{{ isGB ? 'GB HCC GENERATED BY' : 'GD HCC GENERATED BY' }}</div>
+                        <div class="audit-value">{{ headerDetails?.HCCGeneratedBy || '-' }}</div>
+                        <div class="audit-sub">{{ headerDetails?.HCCGeneratedDate || '-' }}</div>
+                    </div>
+                    <div class="audit-cell">
+                        <div class="audit-label">{{ isGB ? 'GB HCC CANCELLED BY' : 'GD HCC CANCELLED BY' }}</div>
+                        <div class="audit-value">{{ headerDetails?.HCCCancelledBy || '-' }}</div>
+                    </div>
+                    <div class="audit-cell">
+                        <div class="audit-label">{{ isGB ? 'GB HCC CANCELLED DATE' : 'GD HCC CANCELLED DATE' }}</div>
+                        <div class="audit-value">{{ headerDetails?.HCCCancelledDate || '-' }}</div>
                     </div>
                 </div>
             </ng-container>
+        </div>
+
+        <!-- Crimson Footer -->
+        <div class="voucher-footer">
+            <div class="footer-headoffice">
+                <strong>SCORPION EXPRESS PVT LTD</strong> — Head Office: 405, Shah and Nahar Industrial Estate, Dr. E Moses Road, Worli, Mumbai - 400 018
+            </div>
+            <div class="footer-contact">
+                info&#64;scorpiongroup.in · scorpiongroup.in · WhatsApp: 1800221945
+            </div>
         </div>
     </div>
 </ng-template>
