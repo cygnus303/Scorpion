@@ -25,68 +25,120 @@ export class OpsFinanceHistoryModalComponent {
   docType: HistoryDocType = 'PRS';
   activeTab: HistoryCategory = 'OPS';
   docNo = '';
-  historyRecords: { rows: any[]; remarks: string }[] = [];
-  isLoading = false;
 
-  showPopup(docType: HistoryDocType, historyType: HistoryCategory, docNo: string): void {
+  opsRecords: { rows: any[]; remarks: string }[] = [];
+  financeRecords: { rows: any[]; remarks: string }[] = [];
+  isOpsLoading = false;
+  isFinanceLoading = false;
+  private isOpsLoaded = false;
+  private isFinanceLoaded = false;
+
+  showPopup(docType: HistoryDocType, docNo: string, defaultTab: HistoryCategory = 'OPS'): void {
     this.docType = docType;
-    this.activeTab = historyType;
+    this.activeTab = defaultTab;
     this.docNo = docNo || '-';
-    this.historyRecords = [];
+
+    this.opsRecords = [];
+    this.financeRecords = [];
+    this.isOpsLoaded = false;
+    this.isFinanceLoaded = false;
 
     this.modalRef = this.modalService.show(this.historyModal, {
       class: 'modal-dialog-centered modal-lg history-modal-dialog',
       ignoreBackdropClick: false,
     });
 
-    this.getHistoryData(historyType, docNo);
+    this.getHistoryData(defaultTab, docNo);
+  }
+
+  switchTab(tab: HistoryCategory): void {
+    this.activeTab = tab;
+
+    if (tab === 'OPS' && !this.isOpsLoaded && !this.isOpsLoading) {
+      this.getHistoryData('OPS', this.docNo);
+    }
+    if (tab === 'FINANCE' && !this.isFinanceLoaded && !this.isFinanceLoading) {
+      this.getHistoryData('FINANCE', this.docNo);
+    }
+  }
+
+  get currentRecords(): { rows: any[]; remarks: string }[] {
+    return this.activeTab === 'FINANCE' ? this.financeRecords : this.opsRecords;
+  }
+
+  get isLoading(): boolean {
+    return this.activeTab === 'FINANCE' ? this.isFinanceLoading : this.isOpsLoading;
   }
 
   private getHistoryData(historyType: HistoryCategory, docNo: string): void {
     const payload = {
       FilterJson: {
         ReportId: 402,
-        DocumentNo: docNo || '',
+        DocumentNo: docNo === '-' ? '' : docNo || '',
         HistoryType: historyType === 'FINANCE' ? 'Finance' : 'Operation',
       },
     };
 
-    this.isLoading = true;
+    if (historyType === 'FINANCE') {
+      this.isFinanceLoading = true;
+    } else {
+      this.isOpsLoading = true;
+    }
+
     this.dynamicDataService
       .getDynamicData(payload)
-      .pipe(finalize(() => (this.isLoading = false)))
+      .pipe(
+        finalize(() => {
+          if (historyType === 'FINANCE') {
+            this.isFinanceLoading = false;
+            this.isFinanceLoaded = true;
+          } else {
+            this.isOpsLoading = false;
+            this.isOpsLoaded = true;
+          }
+        })
+      )
       .subscribe({
         next: (res: any) => {
-          if (res && res.Table1 && res.Table1.length > 0) {
-            this.historyRecords = res.Table1.map((row: any) => {
-              const keys = Object.keys(row).filter(
-                (k) => k !== 'Document Type' && k !== 'Document No' && k !== 'Remarks'
-              );
+          const parsed =
+            res && res.Table1 && res.Table1.length > 0
+              ? res.Table1.map((row: any) => {
+                  const keys = Object.keys(row).filter(
+                    (k) => k !== 'Document Type' && k !== 'Document No' && k !== 'Remarks'
+                  );
 
-              const rows: any[] = [];
-              for (let i = 0; i < keys.length; i += 2) {
-                const byKey = keys[i];
-                const dateKey = keys[i + 1];
-                rows.push({
-                  stage: byKey.endsWith(' By') ? byKey.slice(0, -3) : byKey,
-                  byLabel: byKey,
-                  byValue: row[byKey] || '-',
-                  dateLabel: dateKey || '-',
-                  dateValue: dateKey ? row[dateKey] || '-' : '-',
-                });
-              }
+                  const rows: any[] = [];
+                  for (let i = 0; i < keys.length; i += 2) {
+                    const byKey = keys[i];
+                    const dateKey = keys[i + 1];
+                    rows.push({
+                      stage: byKey.endsWith(' By') ? byKey.slice(0, -3) : byKey,
+                      byLabel: byKey,
+                      byValue: row[byKey] || '-',
+                      dateLabel: dateKey || '-',
+                      dateValue: dateKey ? row[dateKey] || '-' : '-',
+                    });
+                  }
 
-              return {
-                rows,
-                remarks: row['Remarks'] || '-',
-              };
-            });
+                  return {
+                    rows,
+                    remarks: row['Remarks'] || '-',
+                  };
+                })
+              : [];
+
+          if (historyType === 'FINANCE') {
+            this.financeRecords = parsed;
           } else {
-            this.historyRecords = [];
+            this.opsRecords = parsed;
           }
         },
         error: () => {
-          this.historyRecords = [];
+          if (historyType === 'FINANCE') {
+            this.financeRecords = [];
+          } else {
+            this.opsRecords = [];
+          }
         },
       });
   }

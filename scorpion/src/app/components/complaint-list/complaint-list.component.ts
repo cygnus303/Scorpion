@@ -94,7 +94,6 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
 
     this.fetchSubject.pipe(debounceTime(300), takeUntil(this.destroy$)).subscribe(() => {
       this.getComplaintList(this.config.page);
-      this.getCompliantCard();
 
     });
 
@@ -163,27 +162,6 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
     this.fetchData();
   }
 
-  
-  getCompliantCard() {
-    const params = {
-      startDate: this.formatToGMT(this.formatDateDDMMYYYY(this.config.fromDateStr)),
-      endDate: this.formatToGMT(this.formatDateDDMMYYYY(this.config.toDateStr)),
-      userId: this.docketService.loginUserList?.UserId
-    };
-
-    this.complaintService.getCompalintCounteData(params).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.compliantCard = response.data[0];
-        }
-        this.isExportLoading = false;
-      },
-      error: () => {
-      }
-    });
-  }
-
-
   formatDateDDMMYYYY(dateVal: any): string {
     if (!dateVal) return '';
     const d = new Date(dateVal);
@@ -212,13 +190,13 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
       this.complaintSubscription.unsubscribe();
     }
     this.isLoading = true;
-    this.complaintSubscription = this.complaintService.getComplaintList(data).subscribe({
+    this.complaintSubscription = this.complaintService.getComplaintList(data)?.subscribe({
       next: (response: any) => {
         if (response) {
-          this.complaints = response.data || [];
+          this.complaints = response.data?.data || [];
+          this.compliantCard=response.data?.summary;
           this.config.totalRecords = Number(response.totalCount) || this.complaints.length || 0;
           this.config.totalPages = Math.ceil(this.config.totalRecords / this.config.pageSize) || 1;
-          this.updateSummaryCounts(response);
         } else {
           this.complaints = [];
           this.config.totalRecords = 0;
@@ -234,29 +212,6 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
         this.isLoading = false;
       }
     });
-  }
-
-  private updateSummaryCounts(response: any) {
-    const summary = response?.summary;
-    if (summary) {
-      this.summaryData = {
-        total: Number(summary.total ?? response.totalCount ?? this.complaints.length) || 0,
-        newCount: Number(summary.newCount ?? summary.new ?? 0) || 0,
-        updatedCount: Number(summary.updatedCount ?? summary.updated ?? 0) || 0,
-        escalatedCount: Number(summary.escalatedCount ?? summary.escalated ?? 0) || 0,
-        closedCount: Number(summary.closedCount ?? summary.closed ?? 0) || 0
-      };
-      return;
-    }
-
-    const list = this.complaints || [];
-    this.summaryData = {
-      total: Number(response?.totalCount) || list.length,
-      newCount: list.filter(c => c.compaintStatus === 'New' || c.compaintStatus === 'Open').length,
-      updatedCount: list.filter(c => c.compaintStatus === 'Updated' || c.compaintStatus === 'In Progress').length,
-      escalatedCount: list.filter(c => c.compaintStatus === 'Escalated').length,
-      closedCount: list.filter(c => c.compaintStatus === 'Closed' || c.compaintStatus === 'Resolved').length
-    };
   }
 
   getStatusClass(status: string): string {
@@ -331,7 +286,6 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
 
   onDataEmitter() {
     this.fetchData();
-      this.getCompliantCard();
   }
 
   openImportModal() {

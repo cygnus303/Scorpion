@@ -21,7 +21,7 @@ import { HccViewComponent } from '../hcc-view/hcc-view.component';
 import { MenuAccessService } from 'app/shared/services/menu-access.service';
 import { DynamicDataService } from 'app/shared/services/dynamic-data.service';
 import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
-import { HistoryCategory, OpsFinanceHistoryModalComponent } from 'app/shared/components/ops-finance-history-modal/ops-finance-history-modal.component';
+import { OpsFinanceHistoryModalComponent } from 'app/shared/components/ops-finance-history-modal/ops-finance-history-modal.component';
 
 @Component({
   selector: 'app-prs-generation-list',
@@ -299,8 +299,8 @@ export class PRSGenerationListComponent implements OnInit, OnDestroy {
     this.PRSDRSEditComponent.showPopup(data, flag);
   }
 
-  openHistoryModal(row: any, historyType: HistoryCategory) {
-    this.opsFinanceHistoryModal.showPopup('PRS', historyType, row?.pdcno || '');
+  openHistoryModal(row: any) {
+    this.opsFinanceHistoryModal.showPopup('PRS', row?.pdcno || '');
   }
 
   onCancel(prsNo: string) {

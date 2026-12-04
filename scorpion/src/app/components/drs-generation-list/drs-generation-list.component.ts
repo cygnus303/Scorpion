@@ -21,7 +21,7 @@ import { MenuAccessService } from 'app/shared/services/menu-access.service';
 import { DepsEntryComponent } from './deps-entry/deps-entry.component';
 import { DepsDetailsComponent } from './deps-details/deps-details.component';
 import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
-import { HistoryCategory, OpsFinanceHistoryModalComponent } from 'app/shared/components/ops-finance-history-modal/ops-finance-history-modal.component';
+import { OpsFinanceHistoryModalComponent } from 'app/shared/components/ops-finance-history-modal/ops-finance-history-modal.component';
 
 @Component({
   selector: 'app-drs-generation-list',
@@ -384,7 +384,7 @@ formatDateToISO(dateVal: any): string | null {
     }
   }
 
-  openHistoryModal(data: any, historyType: HistoryCategory) {
-    this.opsFinanceHistoryModal.showPopup('DRS', historyType, data?.drsNo || '');
+  openHistoryModal(data: any) {
+    this.opsFinanceHistoryModal.showPopup('DRS', data?.drsNo || '');
   }
 }
