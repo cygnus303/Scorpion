@@ -48,7 +48,11 @@ export class GodownDeliveryListComponent {
     TotalLR: 0,
     PendingForGodownBooking: 0,
     PendingForDelivery: 0,
-    Delivered: 0
+    Delivered: 0,
+    GodownBooking: 0,
+    PendingGBHCC: 0,
+    GodownDelivery: 0,
+    PendingGDHCC: 0
   };
 
   public godownDeliveryList: any[] = [];
@@ -153,7 +157,16 @@ export class GodownDeliveryListComponent {
       }
     } else {
       this.godownDeliveryList = [];
-      this.summaryData = { TotalLR: 0, PendingForGodownBooking: 0, PendingForDelivery: 0, Delivered: 0 };
+      this.summaryData = {
+        TotalLR: 0,
+        PendingForGodownBooking: 0,
+        PendingForDelivery: 0,
+        Delivered: 0,
+        GodownBooking: 0,
+        PendingGBHCC: 0,
+        GodownDelivery: 0,
+        PendingGDHCC: 0
+      };
       this.config.totalRecords = 0;
       this.config.totalPages = 1;
     }
@@ -171,6 +184,7 @@ export class GodownDeliveryListComponent {
   }
 
   filterByStatus(status: string) {
+    this.clearSelection();
     this.config.statusFilter = status;
     this.fetchData();
   }
@@ -197,6 +211,16 @@ export class GodownDeliveryListComponent {
   // =========================================================================
   getActions(item: any) {
     if (!item) return { canUpdate: false, canGBHCC: false, canGDHCC: false, canUpdateGB: false };
+
+    if (this.isNumberListTab) {
+      const canHcc = !!item.DocNo && item.IsHCCPending === true;
+      return {
+        canUpdateGB: false,
+        canUpdate: false,
+        canGBHCC: this.isGBTab && canHcc,
+        canGDHCC: this.isGDTab && canHcc
+      };
+    }
 
     // Check existence of document numbers
     const hasGB = !!(item.GBNo && item.GBNo !== '—' && item.GBNo !== '-' && item.GBNo !== 'Not Generated' && item.GBNo !== 'N/A');
@@ -234,33 +258,80 @@ export class GodownDeliveryListComponent {
       // Update Godown Delivery: No GD No, Status is 'P', ReassignedLocation == Login Location, PkpDelTypeCode != '2'
       canUpdate: !hasGD && isPending && isLocationMatch && isNotCode2 && isallowDrs,
 
-      // Rule: GB HCC (GB No exists, GB HCC No is not yet generated, and OrgCode === Login LocationCode)
-      canGBHCC: hasGB && !hasGBHCC && isOrgMatch,
+      // Rule: GB HCC (GB No exists and GB HCC No is not yet generated)
+      canGBHCC: hasGB && !hasGBHCC && (this.isGBTab || isOrgMatch),
 
-      // Rule: GD HCC (GD No exists, GD HCC No is not yet generated, and DestCode === Login LocationCode)
-      canGDHCC: hasGD && !hasGDHCC && isDestMatch
+      // Rule: GD HCC (GD No exists and GD HCC No is not yet generated)
+      canGDHCC: hasGD && !hasGDHCC && (this.isGDTab || isDestMatch)
     };
+  }
+
+  get isGBTab(): boolean {
+    return this.config.statusFilter === 'GB';
+  }
+
+  get isGDTab(): boolean {
+    return this.config.statusFilter === 'GD';
+  }
+
+  get isNumberListTab(): boolean {
+    return this.isGBTab || this.isGDTab;
+  }
+
+  get isDeliveredTab(): boolean {
+    return this.config.statusFilter === 'D';
+  }
+
+  get activeTabTitle(): string {
+    switch (this.config.statusFilter) {
+      case 'B': return 'Pending for Godown Booking';
+      case 'P': return 'Pending for Delivery';
+      case 'D': return 'Delivered';
+      case 'GB': return 'Godown Booking';
+      case 'GD': return 'Godown Delivery';
+      default: return 'Total LR';
+    }
+  }
+
+  getNumberParties(item: any): { lines: string[]; extra: number } {
+    const raw = (item?.BillingParty || '').toString().trim();
+    if (!raw) return { lines: ['—'], extra: 0 };
+    const parts = raw.split(/\s*[,|\n]\s*/).filter((p: string) => p.length > 0);
+    if (parts.length <= 2) {
+      return { lines: parts, extra: 0 };
+    }
+    return { lines: parts.slice(0, 2), extra: parts.length - 2 };
+  }
+
+  getPickupTypes(item: any): string[] {
+    const raw = (item?.PkpDelType || '').toString().trim();
+    if (!raw) return [];
+    return raw.split(/\s*,\s*/).filter((p: string) => p.length > 0);
   }
 
   // =========================================================================
   // 2. Action buttons enable/disable logic based on selected dockets
   // =========================================================================
   get isUpdateGBEnabled(): boolean {
+    if (this.isNumberListTab || this.isDeliveredTab) return false;
     const selected = this.getSelectedItems();
     return selected.length > 0 && selected.every(item => this.getActions(item).canUpdateGB);
   }
 
   get isUpdateGDEnabled(): boolean {
+    if (this.isNumberListTab || this.isDeliveredTab) return false;
     const selected = this.getSelectedItems();
     return selected.length > 0 && selected.every(item => this.getActions(item).canUpdate);
   }
 
   get isGBHCCEnabled(): boolean {
+    if (!this.isGBTab) return false;
     const selected = this.getSelectedItems();
     return selected.length > 0 && selected.every(item => this.getActions(item).canGBHCC);
   }
 
   get isGDHCCEnabled(): boolean {
+    if (!this.isGDTab) return false;
     const selected = this.getSelectedItems();
     return selected.length > 0 && selected.every(item => this.getActions(item).canGDHCC);
   }
@@ -269,27 +340,30 @@ export class GodownDeliveryListComponent {
   // 3. Row checkbox disabled logic
   // =========================================================================
   isCheckboxDisabled(item: any): boolean {
+    if (this.isDeliveredTab) return true;
     const actions = this.getActions(item);
 
-    // If no action is pending for this row, disable the checkbox
-    if (!actions.canUpdate && !actions.canGBHCC && !actions.canGDHCC && !actions.canUpdateGB) {
+    if (this.isGBTab) {
+      return !actions.canGBHCC;
+    }
+    if (this.isGDTab) {
+      return !actions.canGDHCC;
+    }
+
+    // Docket list tabs (A, B, P): only Update GB & Update GD actions exist here
+    if (!actions.canUpdate && !actions.canUpdateGB) {
       return true;
     }
 
     const selected = this.getSelectedItems();
-    // If no docket is selected yet, or this row is already selected, keep it enabled
     if (selected.length === 0 || item.isSelected) {
       return false;
     }
 
-    // If dockets are selected, only rows sharing at least one common compatible action can be selected
     const matchGBUpd = this.isUpdateGBEnabled && actions.canUpdateGB;
     const matchUpdate = this.isUpdateGDEnabled && actions.canUpdate;
-    const matchGB = this.isGBHCCEnabled && actions.canGBHCC;
-    const matchGD = this.isGDHCCEnabled && actions.canGDHCC;
 
-    // Disable checkbox if no common action matches
-    return !(matchGBUpd || matchUpdate || matchGB || matchGD);
+    return !(matchGBUpd || matchUpdate);
   }
 
   // =========================================================================
@@ -351,7 +425,7 @@ export class GodownDeliveryListComponent {
   }
 
   get isHeaderCheckboxDisabled(): boolean {
-    return !this.godownDeliveryList || this.godownDeliveryList.length === 0;
+    return !this.godownDeliveryList || this.godownDeliveryList.length === 0 || !this.godownDeliveryList.some(item => !this.isCheckboxDisabled(item));
   }
 
   // Update Godown Booking Action
@@ -409,50 +483,39 @@ export class GodownDeliveryListComponent {
     }
   } 
 
+  private mapSelectedToHccDockets(selected: any[], type: 'GB' | 'GD') {
+    return selected.map(item => ({
+      ...item,
+      dockno: item.DocNo,
+      dockdt: item.DocDate,
+      LRDateText: item.DocDateText,
+      lrdate: item.DocDateText,
+      orgncd: item.LocationCode,
+      destcd: item.LocationCode,
+      pkgsno: item.Pkgs,
+      actuwt: item.Wt,
+      gbNo: type === 'GB' ? item.DocNo : '',
+      gdNo: type === 'GD' ? item.DocNo : '',
+      documentNo: item.DocNo
+    }));
+  }
+
   openSelectedGBHCC() {
     const selected = this.getSelectedItems();
     if (selected.length === 0) {
-      alert('Please select at least one docket.');
+      alert('Please select at least one GB No.');
       return;
     }
-    const dockets = selected.map(item => ({
-      ...item,
-      dockno: item.dockno || item.LRNumber,
-      dockdt: item.dockdt || item.LRDate,
-      LRDateText: item.LRDateText,
-      lrdate: item.LRDateText || item.LRDate,
-      orgncd: item.orgncd || item.OrgCode,
-      destcd: item.destcd || item.DestCode,
-      pkgsno: item.pkgsno !== undefined ? item.pkgsno : item.Pkgs,
-      actuwt: item.actuwt !== undefined ? item.actuwt : item.ActualWt,
-      gbNo: item.gbNo || item.GBNo,
-      gdNo: item.gdNo || item.GDNo,
-      documentNo: item.gbNo || item.GBNo
-    }));
-    this.openHCCModal(dockets);
+    this.openHCCModal(this.mapSelectedToHccDockets(selected, 'GB'));
   }
 
   openSelectedGDHCC() {
     const selected = this.getSelectedItems();
     if (selected.length === 0) {
-      alert('Please select at least one docket.');
+      alert('Please select at least one GD No.');
       return;
     }
-    const dockets = selected.map(item => ({
-      ...item,
-      dockno: item.dockno || item.LRNumber,
-      dockdt: item.dockdt || item.LRDate,
-      LRDateText: item.LRDateText,
-      lrdate: item.LRDateText || item.LRDate,
-      orgncd: item.orgncd || item.OrgCode,
-      destcd: item.destcd || item.DestCode,
-      pkgsno: item.pkgsno !== undefined ? item.pkgsno : item.Pkgs,
-      actuwt: item.actuwt !== undefined ? item.actuwt : item.ActualWt,
-      gbNo: item.gbNo || item.GBNo,
-      gdNo: item.gdNo || item.GDNo,
-      documentNo: item.gdNo || item.GDNo
-    }));
-    this.openGDHCCModal(dockets);
+    this.openGDHCCModal(this.mapSelectedToHccDockets(selected, 'GD'));
   }
 
 
