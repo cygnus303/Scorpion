@@ -19,7 +19,7 @@ import { MfViewComponent } from './mf-view/mf-view.component';
 import { HccViewComponent } from '../hcc-view/hcc-view.component';
 import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
 import { MenuAccessService } from 'app/shared/services/menu-access.service';
-import { HistoryCategory, OpsFinanceHistoryModalComponent } from 'app/shared/components/ops-finance-history-modal/ops-finance-history-modal.component';
+import { OpsFinanceHistoryModalComponent } from 'app/shared/components/ops-finance-history-modal/ops-finance-history-modal.component';
 
 
 @Component({
@@ -440,8 +440,8 @@ export class ThcListComponent {
     this.HccViewComponent.showPopup(data, chargeType, 'M', 'T');
   }
 
-  openHistoryModal(data: any, historyType: HistoryCategory) {
-    this.opsFinanceHistoryModal.showPopup('THC', historyType, data?.thcNo || '');
+  openHistoryModal(data: any) {
+    this.opsFinanceHistoryModal.showPopup('THC', data?.thcNo || '');
   }
 
   refreshData() {

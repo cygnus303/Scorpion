@@ -9,7 +9,7 @@
         <div>
           <div class="header-title-row">
             <h5 class="modal-title mb-0">
-              {{ docType }} {{ activeTab === 'OPS' ? 'OPS History' : 'Finance History' }}
+              {{ docType }} Audit History
             </h5>
             <span class="doc-badge">{{ docNo }}</span>
           </div>
@@ -27,17 +27,43 @@
       </div>
     </div>
 
+    <!-- Tabs Bar -->
+    <div class="history-tab-bar">
+      <div class="tab-pills">
+        <button
+          type="button"
+          class="tab-pill-btn"
+          [class.active]="activeTab === 'OPS'"
+          (click)="switchTab('OPS')"
+        >
+          <i class="fas fa-cogs me-1"></i>
+          OPS History
+        </button>
+        <button
+          type="button"
+          class="tab-pill-btn"
+          [class.active-finance]="activeTab === 'FINANCE'"
+          (click)="switchTab('FINANCE')"
+        >
+          <i class="fas fa-file-invoice-dollar me-1"></i>
+          Finance History
+        </button>
+      </div>
+    </div>
+
     <!-- Modal Body -->
     <div class="history-modal-body">
       <div class="history-section-header">
         <div class="d-flex align-items-center gap-2">
-          <span class="step-num" [class.step-num-finance]="activeTab === 'FINANCE'">1</span>
+          <span class="step-num" [class.step-num-finance]="activeTab === 'FINANCE'">
+            {{ activeTab === 'OPS' ? '1' : '2' }}
+          </span>
           <span class="step-title">
             {{ docType }} — {{ activeTab === 'OPS' ? 'OPERATIONS AUDIT TRAIL' : 'FINANCE AUDIT TRAIL' }}
           </span>
         </div>
-        <span class="count-pill" *ngIf="historyRecords.length === 1">
-          {{ historyRecords[0].rows.length }} Events
+        <span class="count-pill" *ngIf="!isLoading && currentRecords.length === 1">
+          {{ currentRecords[0].rows.length }} Events
         </span>
       </div>
 
@@ -47,9 +73,9 @@
       </div>
 
       <ng-container *ngIf="!isLoading">
-        <div *ngIf="historyRecords.length > 0; else noData" class="d-flex flex-column gap-3">
-          <div *ngFor="let record of historyRecords; let r = index">
-            <div *ngIf="historyRecords.length > 1" class="sub-record-header">
+        <div *ngIf="currentRecords.length > 0; else noData" class="d-flex flex-column gap-3">
+          <div *ngFor="let record of currentRecords; let r = index">
+            <div *ngIf="currentRecords.length > 1" class="sub-record-header">
               Record #{{ r + 1 }}
             </div>
 

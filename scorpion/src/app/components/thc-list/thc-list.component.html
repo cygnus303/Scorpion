@@ -188,7 +188,7 @@
                         <th class="text-center">Unloading HCC</th>
                         <th class="text-center">Vendor Bill No.</th>
                         <th class="text-center">Status</th>
-                        <th class="text-center" style="width: 250px !important;">Actions</th>
+                        <th class="text-center" style="white-space: nowrap;">Actions</th>
                     </tr>
                 </thead>
                 <thead *ngIf="!isThcListing">
@@ -313,8 +313,8 @@
                             <span class="pill-badge px-2 py-1 cursor-pointer" [ngClass]="getStatusClass(data.status)">{{
                                 data.status }}</span>
                         </td>
-                        <td style="width: 250px !important;">
-                            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                        <td style="white-space: nowrap;">
+                            <div class="d-flex flex-nowrap gap-2 justify-content-center align-items-center text-nowrap">
                                 <button *ngIf="menuAccessService.hasPermission('View')" (click)="onView(data)"
                                     class="btn btn-sm bg-primary-subtle border-primary-subtle text-primary py-1 px-3">
                                     <i class="fa fa-eye"></i> View
@@ -333,14 +333,8 @@
                                 <button type="button"
                                     class="btn btn-sm py-1 px-3"
                                     style="background: #eef2ff; border-color: #c7d2fe; color: #4338ca;"
-                                    (click)="openHistoryModal(data, 'OPS')">
-                                    <i class="fas fa-history"></i> OPS History
-                                </button>
-                                <button type="button"
-                                    class="btn btn-sm py-1 px-3"
-                                    style="background: #ecfeff; border-color: #a5f3fc; color: #0e7490;"
-                                    (click)="openHistoryModal(data, 'FINANCE')">
-                                    <i class="fas fa-file-invoice-dollar"></i> Finance History
+                                    (click)="openHistoryModal(data)">
+                                    <i class="fas fa-history"></i> History
                                 </button>
                             </div>
                         </td>
