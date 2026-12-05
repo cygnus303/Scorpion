@@ -31,7 +31,7 @@
                         Loading
                     </label>
                     <label class="radio-option d-flex align-items-center gap-2"
-                        *ngIf="isType !== 'GD'"
+                        *ngIf="isType !== 'GD' && !(documentType === 'D' && +selectedHccDetails?.deliveredCount === 0)"
                         style="cursor:pointer; font-size: 13px;">
                         <input type="radio" name="hccType" value="Unloading" [(ngModel)]="selectedHccType"
                             [disabled]="hasExistingHcc" (change)="onHccTypeChange()" style="width: 16px; height: 16px;">
