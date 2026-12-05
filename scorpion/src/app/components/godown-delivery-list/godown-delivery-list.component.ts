@@ -266,6 +266,18 @@ export class GodownDeliveryListComponent {
     };
   }
 
+  get isPendingGBTab(): boolean {
+    return this.config.statusFilter === 'B';
+  }
+
+  get isPendingGDTab(): boolean {
+    return this.config.statusFilter === 'P';
+  }
+
+  get isCompactDocketTab(): boolean {
+    return this.isPendingGBTab || this.isPendingGDTab;
+  }
+
   get isGBTab(): boolean {
     return this.config.statusFilter === 'GB';
   }
@@ -313,13 +325,13 @@ export class GodownDeliveryListComponent {
   // 2. Action buttons enable/disable logic based on selected dockets
   // =========================================================================
   get isUpdateGBEnabled(): boolean {
-    if (this.isNumberListTab || this.isDeliveredTab) return false;
+    if (this.isNumberListTab || this.isDeliveredTab || this.isPendingGDTab) return false;
     const selected = this.getSelectedItems();
     return selected.length > 0 && selected.every(item => this.getActions(item).canUpdateGB);
   }
 
   get isUpdateGDEnabled(): boolean {
-    if (this.isNumberListTab || this.isDeliveredTab) return false;
+    if (this.isNumberListTab || this.isDeliveredTab || this.isPendingGBTab) return false;
     const selected = this.getSelectedItems();
     return selected.length > 0 && selected.every(item => this.getActions(item).canUpdate);
   }
@@ -349,8 +361,14 @@ export class GodownDeliveryListComponent {
     if (this.isGDTab) {
       return !actions.canGDHCC;
     }
+    if (this.isPendingGBTab) {
+      return !actions.canUpdateGB;
+    }
+    if (this.isPendingGDTab) {
+      return !actions.canUpdate;
+    }
 
-    // Docket list tabs (A, B, P): only Update GB & Update GD actions exist here
+    // Total LR tab (A): Update GB & Update GD actions exist here
     if (!actions.canUpdate && !actions.canUpdateGB) {
       return true;
     }
