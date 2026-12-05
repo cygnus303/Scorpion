@@ -172,6 +172,10 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
     return `${day}/${month}/${year}`;
   }
 
+    get isHQTR(): boolean {
+    return this.docketService.loginUserList?.LocationCode === 'HQTR';
+  }
+
   getComplaintList(page: number = this.config.page) {
     this.config.page = page;
     const data = {
