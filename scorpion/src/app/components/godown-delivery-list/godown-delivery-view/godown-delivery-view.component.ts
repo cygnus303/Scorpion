@@ -27,6 +27,11 @@ export class GodownDeliveryViewComponent {
     private dynamicDataService: DynamicDataService
   ) {}
 
+  get isGB(): boolean {
+    const doc = String(this.gdNo || this.headerDetails?.DocumentNo || '').toUpperCase();
+    return doc.startsWith('GHB') || (!!this.headerDetails?.GBNo && !this.headerDetails?.GDNo);
+  }
+
   openModal(data: any) {
     this.gdNo = data;
     this.headerDetails = null;
@@ -35,7 +40,7 @@ export class GodownDeliveryViewComponent {
     this.isLoading = true;
 
     this.modalRef = this.modalService.show(this.gdViewTemplate, {
-      class: 'modal-lg modal-dialog-centered custom-gd-view-modal',
+      class: 'modal-xl modal-dialog-centered custom-gd-view-modal',
       backdrop: true
     });
 
@@ -79,21 +84,22 @@ export class GodownDeliveryViewComponent {
     doc.write(`
       <html>
         <head>
+          <base href="${document.baseURI}">
           <title>Godown Delivery Details</title>
           ${styles}
           <style>
-             @page { margin: 0; }
+             @page { margin: 8mm; size: portrait; }
              @media print {
                 body { 
-                  padding: 10mm; 
+                  padding: 0; 
                   margin: 0; 
                   background: white; 
                   -webkit-print-color-adjust: exact; 
                   print-color-adjust: exact; 
                 }
-                .gd-view-dialog { box-shadow: none !important; height: auto !important; max-height: none !important; overflow: visible !important; display: block !important; }
-                .godown-view-body { overflow: visible !important; }
-                .dockets-table-wrap { overflow: visible !important; }
+                .gd-view-dialog { box-shadow: none !important; height: auto !important; max-height: none !important; overflow: visible !important; display: block !important; border: 1px solid #e2e8f0 !important; }
+                .godown-view-body { overflow: visible !important; max-height: none !important; }
+                .dockets-table-wrap { overflow: visible !important; max-height: none !important; }
                 .no-print { display: none !important; }
              }
           </style>

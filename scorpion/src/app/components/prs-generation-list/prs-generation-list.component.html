@@ -212,8 +212,8 @@
                                 {{ row.status }}
                             </span>
                         </td>
-                        <td>
-                            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                        <td style="white-space: nowrap;">
+                            <div class="d-flex flex-nowrap gap-2 justify-content-center align-items-center text-nowrap">
                                 <button *ngIf="menuAccessService.hasPermission('View')"
                                     class="btn btn-sm bg-primary-subtle border-primary-subtle text-primary py-1 px-3"
                                     (click)="openView(row.pdcno)">
@@ -239,6 +239,12 @@
                                     (click)="openHHCDetails(row)" [disabled]="isHccOpen(row.loadingNoHCCCnt) && isHccOpen(row.unloadingNoHCCCnt)||row.status === 'Cancelled'">
                                     🏷 HCC
                                 </button>
+                                <button type="button"
+                                    class="btn btn-sm py-1 px-3"
+                                    style="background: #eef2ff; border-color: #c7d2fe; color: #4338ca;"
+                                    (click)="openHistoryModal(row)">
+                                    <i class="fas fa-history"></i> History
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -258,3 +264,4 @@
 <app-hcc-details #HCCDetailsComponent (dataEmitter)="refreshData()"></app-hcc-details>
 <app-prsdrs-edit #PRSDRSEditComponent (dataEmitter)="refreshData()"></app-prsdrs-edit>
 <app-hcc-view #HccViewComponent (dataEmitter)="refreshData()"></app-hcc-view>
+<app-ops-finance-history-modal #OpsFinanceHistoryModal></app-ops-finance-history-modal>

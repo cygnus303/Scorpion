@@ -1,0 +1,145 @@
+<ng-template #historyModal>
+  <div class="history-modal-container">
+    <!-- Modal Header -->
+    <div class="history-modal-header">
+      <div class="header-left">
+        <div class="header-icon-box" [class.finance-icon]="activeTab === 'FINANCE'">
+          <i class="fas" [ngClass]="activeTab === 'OPS' ? 'fa-cogs' : 'fa-file-invoice-dollar'"></i>
+        </div>
+        <div>
+          <div class="header-title-row">
+            <h5 class="modal-title mb-0">
+              {{ docType }} Audit History
+            </h5>
+            <span class="doc-badge">{{ docNo }}</span>
+          </div>
+          <p class="header-subtitle mb-0">
+            All events are tracked on Event Timestamp basis
+          </p>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span class="timestamp-chip">
+          <i class="fas fa-clock me-1"></i> Event Timestamp Basis
+        </span>
+        <button type="button" class="btn-close shadow-none ms-1" (click)="closeModal()" aria-label="Close"></button>
+      </div>
+    </div>
+
+    <!-- Tabs Bar -->
+    <div class="history-tab-bar">
+      <div class="tab-pills">
+        <button
+          type="button"
+          class="tab-pill-btn"
+          [class.active]="activeTab === 'OPS'"
+          (click)="switchTab('OPS')"
+        >
+          <i class="fas fa-cogs me-1"></i>
+          OPS History
+        </button>
+        <button
+          type="button"
+          class="tab-pill-btn"
+          [class.active-finance]="activeTab === 'FINANCE'"
+          (click)="switchTab('FINANCE')"
+        >
+          <i class="fas fa-file-invoice-dollar me-1"></i>
+          Finance History
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="history-modal-body">
+      <div class="history-section-header">
+        <div class="d-flex align-items-center gap-2">
+          <span class="step-num" [class.step-num-finance]="activeTab === 'FINANCE'">
+            {{ activeTab === 'OPS' ? '1' : '2' }}
+          </span>
+          <span class="step-title">
+            {{ docType }} — {{ activeTab === 'OPS' ? 'OPERATIONS AUDIT TRAIL' : 'FINANCE AUDIT TRAIL' }}
+          </span>
+        </div>
+        <span class="count-pill" *ngIf="!isLoading && currentRecords.length === 1">
+          {{ currentRecords[0].rows.length }} Events
+        </span>
+      </div>
+
+      <div *ngIf="isLoading" class="history-state-box">
+        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        <span class="ms-2">Loading history...</span>
+      </div>
+
+      <ng-container *ngIf="!isLoading">
+        <div *ngIf="currentRecords.length > 0; else noData" class="d-flex flex-column gap-3">
+          <div *ngFor="let record of currentRecords; let r = index">
+            <div *ngIf="currentRecords.length > 1" class="sub-record-header">
+              Record #{{ r + 1 }}
+            </div>
+
+            <div class="history-table-wrap">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th style="width: 44px;" class="text-center">#</th>
+                    <th style="width: 24%;">EVENT STAGE</th>
+                    <th>ACTION BY</th>
+                    <th>EVENT TIMESTAMP</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of record.rows; let i = index">
+                    <td class="text-center idx-cell">{{ i + 1 }}</td>
+                    <td>
+                      <div class="stage-name">{{ item.stage }}</div>
+                    </td>
+                    <td>
+                      <div class="field-pair">
+                        <span class="field-name-label">{{ item.byLabel }}</span>
+                        <span class="field-value-chip" [class.empty-dash]="item.byValue === '-'">
+                          {{ item.byValue }}
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="field-pair">
+                        <span class="field-name-label">{{ item.dateLabel }}</span>
+                        <span class="field-value-chip" [class.empty-dash]="item.dateValue === '-'">
+                          {{ item.dateValue }}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="remarks-card">
+              <span class="remarks-label">Remarks</span>
+              <span class="field-value-chip" [class.empty-dash]="record.remarks === '-'">
+                {{ record.remarks }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="history-state-box">No history records found.</div>
+        </ng-template>
+      </ng-container>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="history-modal-footer">
+      <div class="footer-hint">
+        <i class="fas fa-info-circle me-1"></i>
+        Document: <strong>{{ docNo }}</strong> ({{ docType }})
+      </div>
+      <button type="button" class="btn-history-close" (click)="closeModal()">
+        Close
+      </button>
+    </div>
+  </div>
+</ng-template>

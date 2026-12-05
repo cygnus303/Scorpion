@@ -19,12 +19,13 @@ import { MfViewComponent } from './mf-view/mf-view.component';
 import { HccViewComponent } from '../hcc-view/hcc-view.component';
 import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
 import { MenuAccessService } from 'app/shared/services/menu-access.service';
+import { OpsFinanceHistoryModalComponent } from 'app/shared/components/ops-finance-history-modal/ops-finance-history-modal.component';
 
 
 @Component({
   selector: 'app-thc-list',
   standalone: true,
-  imports: [NgSelectModule, CommonModule, ReactiveFormsModule, BsDatepickerModule, PaginationComponent, ThcEditComponent, ThcEmptyVehiclePopupComponent, AddThcPopupComponent, MfViewComponent, HccViewComponent, DateRangePickerComponent],
+  imports: [NgSelectModule, CommonModule, ReactiveFormsModule, BsDatepickerModule, PaginationComponent, ThcEditComponent, ThcEmptyVehiclePopupComponent, AddThcPopupComponent, MfViewComponent, HccViewComponent, DateRangePickerComponent, OpsFinanceHistoryModalComponent],
   providers: [BsModalService],
   templateUrl: './thc-list.component.html',
   styleUrl: './thc-list.component.scss'
@@ -43,6 +44,7 @@ export class ThcListComponent {
   @ViewChild('ThcPopupComponent') ThcPopupComponent!: AddThcPopupComponent;
   @ViewChild('MfViewComponent') MfViewComponent!: MfViewComponent;
   @ViewChild('ThcEmptyVehiclePopupComponent') ThcEmptyVehiclePopupComponent!: ThcEmptyVehiclePopupComponent;
+  @ViewChild('OpsFinanceHistoryModal') opsFinanceHistoryModal!: OpsFinanceHistoryModalComponent;
 
   public selectedMfs: any[] = [];
   public modeData = [
@@ -436,6 +438,10 @@ export class ThcListComponent {
 
   openHccPopup(data: any, chargeType: string) {
     this.HccViewComponent.showPopup(data, chargeType, 'M', 'T');
+  }
+
+  openHistoryModal(data: any) {
+    this.opsFinanceHistoryModal.showPopup('THC', data?.thcNo || '');
   }
 
   refreshData() {

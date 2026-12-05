@@ -6,7 +6,7 @@
                 Godown Booking - Delivery
             </div>
             <div class="text-muted" style="font-size: 12px; margin-top: 2px;">
-                Operations &gt; Delivery &gt; Godown Delivery <span class="mx-1 text-secondary">|</span> 
+                Operations &gt; Delivery &gt; Godown Delivery <span class="mx-1 text-secondary">|</span>
                 Pickup/Delivery Type: <strong>Godown-Door</strong>, <strong>Door-Godown</strong> and <strong>Godown to Godown</strong> — showing dockets where <strong>{{ docketService.Location || 'Origin/Delivery' }}</strong> is the origin or delivery branch
             </div>
         </div>
@@ -19,38 +19,33 @@
         </div>
     </div>
 
-    <!-- Summary Strip -->
-    <div class="summary-strip mt-3">
+    <!-- Summary Strip (6 Cards) -->
+    <div class="summary-strip gd-summary-strip mt-3">
         <div class="summary-card c-blue cursor-pointer px-3 py-3" [class.active-card]="config.statusFilter === 'A'"
             (click)="filterByStatus('A')">
-            <div class="d-flex justify-content-between align-items-center">
-                <div class="card-content">
-                    <div class="s-label">Total LR</div>
-                    <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.TotalLR || 0 }}</div>
-                    <div class="small text-body-tertiary">Godown-Door, Door-Godown & Godown to Godown</div>
-                </div>
-                <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">📋</div>
+            <div class="card-content">
+                <div class="s-label">Total LR</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.TotalLR || 0 }}</div>
+                <div class="small text-body-tertiary">Godown-Door, Door-Godown &amp; Godown to Godown</div>
             </div>
         </div>
 
         <div class="summary-card px-3 py-3 c-red cursor-pointer" [class.active-card]="config.statusFilter === 'B'"
             (click)="filterByStatus('B')">
             <div class="card-content">
-                <div class="s-label">PENDING FOR GODOWN BOOKING</div>
-                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.PendingForGodownBooking ?? summaryData?.PendingGodownBooking ?? summaryData?.PendingGB ?? summaryData?.GodownBookingPending ?? 0 }}</div>
+                <div class="s-label">Pending for Godown Booking</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.PendingForGodownBooking || 0 }}</div>
                 <div class="small text-body-tertiary">Godown-Door / Godown to Godown without GB No.</div>
             </div>
-            <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">📦</div>
         </div>
 
         <div class="summary-card px-3 py-3 c-orange cursor-pointer" [class.active-card]="config.statusFilter === 'P'"
-        (click)="filterByStatus('P')">
+            (click)="filterByStatus('P')">
             <div class="card-content">
                 <div class="s-label">Pending for Delivery</div>
                 <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.PendingForDelivery || 0 }}</div>
                 <div class="small text-body-tertiary">Yet to be delivered</div>
             </div>
-            <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">⏳</div>
         </div>
 
         <div class="summary-card px-3 py-3 c-green cursor-pointer" [class.active-card]="config.statusFilter === 'D'"
@@ -60,7 +55,24 @@
                 <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.Delivered || 0 }}</div>
                 <div class="small text-body-tertiary">Delivery updated</div>
             </div>
-            <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">✅</div>
+        </div>
+
+        <div class="summary-card px-3 py-3 c-purple cursor-pointer" [class.active-card]="config.statusFilter === 'GB'"
+            (click)="filterByStatus('GB')">
+            <div class="card-content">
+                <div class="s-label">Godown Booking</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.GodownBooking || 0 }}</div>
+                <div class="small text-body-tertiary">GB Nos. · {{ summaryData?.PendingGBHCC || 0 }} pending GB HCC</div>
+            </div>
+        </div>
+
+        <div class="summary-card px-3 py-3 c-green cursor-pointer" [class.active-card]="config.statusFilter === 'GD'"
+            (click)="filterByStatus('GD')">
+            <div class="card-content">
+                <div class="s-label">Godown Delivery</div>
+                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.GodownDelivery || 0 }}</div>
+                <div class="small text-body-tertiary">GD Nos. · {{ summaryData?.PendingGDHCC || 0 }} pending GD HCC</div>
+            </div>
         </div>
     </div>
 
@@ -81,7 +93,13 @@
         </div>
 
         <div class="table-wrap">
-            <table class="table align-middle data-table mb-0">
+            <div class="active-list-header">
+                <span class="active-list-title">{{ activeTabTitle }}</span>
+                <span class="active-list-count">{{ config.totalRecords }}</span>
+            </div>
+
+            <!-- Docket List Table (A, B, P, D) -->
+            <table class="table align-middle data-table mb-0" *ngIf="!isNumberListTab">
                 <thead>
                     <tr>
                         <th class="text-center" style="width: 40px;">
@@ -91,21 +109,21 @@
                         <th class="text-center">LR NUMBER</th>
                         <th class="text-center">LR DATE</th>
                         <th class="text-center">ORG / DEST</th>
-                        <th class="text-center" style="white-space: normal; line-height: 1.2;">CURRENT / REASSIGNED<br>LOCATION</th>
-                        <th class="text-center" style="width: 190px; min-width: 170px; max-width: 210px;">BILLING PARTY</th>
-                        <th class="text-center" style="white-space: normal; line-height: 1.2; width: 110px;">PICKUP /<br>DELIVERY TYPE</th>
-                        <th class="text-center">GB NO.</th>
-                        <th class="text-center">GD NO.</th>
-                        <th class="text-center" style="white-space: normal; line-height: 1.2;">GB HCC NO.</th>
-                        <th class="text-center" style="white-space: normal; line-height: 1.2;">GD HCC NO.</th>
-                        <th class="text-center">DEPS</th>
+                        <th class="text-center">REASSIGNED LOCATION</th>
+                        <th class="text-start billing-party-col">BILLING PARTY</th>
+                        <th class="text-center" style="white-space: normal; line-height: 1.2; width: 110px;">PICKUP /<br>DELI TYPE</th>
+                        <th class="text-center" *ngIf="!isCompactDocketTab">GB NO.</th>
+                        <th class="text-center" *ngIf="!isCompactDocketTab">GD NO.</th>
+                        <th class="text-center" *ngIf="!isCompactDocketTab" style="white-space: normal; line-height: 1.2;">GB HCC NO.</th>
+                        <th class="text-center" *ngIf="!isCompactDocketTab" style="white-space: normal; line-height: 1.2;">GD HCC NO.</th>
+                        <th class="text-center" *ngIf="!isCompactDocketTab">DEPS</th>
                         <th class="text-center">STATUS</th>
                     </tr>
                 </thead>
 
                 <tbody *ngIf="isLoading">
                     <tr>
-                        <td colspan="14" class="text-center py-5">
+                        <td [attr.colspan]="isCompactDocketTab ? 9 : 14" class="text-center py-5">
                             <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>
@@ -116,7 +134,7 @@
 
                 <tbody *ngIf="!isLoading && godownDeliveryList.length === 0">
                     <tr>
-                        <td colspan="14" class="text-center py-4 text-muted fs-5">
+                        <td [attr.colspan]="isCompactDocketTab ? 9 : 14" class="text-center py-4 text-muted fs-5">
                             No records found.
                         </td>
                     </tr>
@@ -141,11 +159,11 @@
                         </td>
                         <td class="text-center">
                             <span [ngClass]="item.IsReassigned ? 'reassigned-chip' : 'fw-bold'" [style.color]="!item.IsReassigned ? '#1e293b' : null" style="white-space: nowrap;">
-                                {{ (item.CurrentLocation || item.ReassignedLocation) ? ((item.CurrentLocation || '—') + ' / ' + (item.ReassignedLocation || '—')) : '—' }}
+                                {{ item.ReassignedLocation || '—' }}
                             </span>
                         </td>
-                        <td style="width: 190px; min-width: 170px; max-width: 210px;">
-                            <div class="billing-party">
+                        <td class="billing-party-col">
+                            <div class="billing-party" [title]="item.BillingParty || item.BillingPartyName || ''">
                                 <span class="party-code" *ngIf="item.BillingPartyCode">{{ item.BillingPartyCode }}</span>
                                 <span class="party-name" *ngIf="item.BillingPartyName">{{ item.BillingPartyName }}</span>
                                 <span *ngIf="!item.BillingPartyCode && !item.BillingPartyName" class="text-muted">{{ item.BillingParty || '—' }}</span>
@@ -157,16 +175,16 @@
                             </span>
                             <span *ngIf="!item.PkpDelType" class="text-muted">—</span>
                         </td>
-                        <td>
+                        <td *ngIf="!isCompactDocketTab">
                             <ng-container *ngIf="item.IsGBApplicable === false"><span class="text-muted">—</span></ng-container>
                             <ng-container *ngIf="item.IsGBApplicable !== false && item.GBNo">
-                                 <a class="gd-link"  (click)="onGBGDNoView(item.GBNo)">{{ item.GBNo }}</a>
+                                <a class="gd-link" (click)="onGBGDNoView(item.GBNo)">{{ item.GBNo }}</a>
                             </ng-container>
                             <ng-container *ngIf="item.IsGBApplicable !== false && !item.GBNo">
                                 <span class="gb-none">—</span>
                             </ng-container>
                         </td>
-                        <td>
+                        <td *ngIf="!isCompactDocketTab">
                             <ng-container *ngIf="item.IsGDApplicable === false"><span class="text-muted">—</span></ng-container>
                             <ng-container *ngIf="item.IsGDApplicable !== false && item.GDNo">
                                 <a class="gd-link" (click)="onGBGDNoView(item.GDNo)">{{ item.GDNo }}</a>
@@ -175,7 +193,7 @@
                                 <span class="gb-none">—</span>
                             </ng-container>
                         </td>
-                        <td>
+                        <td *ngIf="!isCompactDocketTab">
                             <ng-container *ngIf="item.IsGBApplicable === false"><span class="text-muted">—</span></ng-container>
                             <ng-container *ngIf="item.IsGBApplicable !== false && item.GBHCCNo">
                                 <div><a class="gb-link" (click)="onViewHCC(item.GBNo, item.GBHCCNo)">{{ item.GBHCCNo }}</a></div>
@@ -187,7 +205,7 @@
                                 <span class="gb-none">—</span>
                             </ng-container>
                         </td>
-                        <td>
+                        <td *ngIf="!isCompactDocketTab">
                             <ng-container *ngIf="item.IsGDApplicable === false"><span class="text-muted">—</span></ng-container>
                             <ng-container *ngIf="item.IsGDApplicable !== false && item.GDHCCNo">
                                 <div><a class="gd-link" (click)="onViewHCC(item.GDNo, item.GDHCCNo)">{{ item.GDHCCNo }}</a></div>
@@ -199,7 +217,7 @@
                                 <span class="gb-none">—</span>
                             </ng-container>
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" *ngIf="!isCompactDocketTab">
                             <ng-container *ngIf="item.DepsCount > 0">
                                 <a class="text-primary text-decoration-none fw-bold" style="font-size: 11px; cursor: pointer;" (click)="openDepsDetails(item)">
                                     {{ item.DepsText || 'DEPS View' }} <span class="badge bg-danger rounded-pill ms-1" style="font-size: 9px; padding: 2px 6px;">{{ item.DepsCount }}</span>
@@ -211,40 +229,176 @@
                         </td>
                         <td class="text-center">
                             <span class="status-chip" [ngClass]="getStatusClass(item.StatusCode)">
-                                {{ item.StatusText || item.StatusCode }}
+                                {{ isPendingGBTab ? (item.StatusText || 'Pending for Booking') : (item.StatusText || item.StatusCode) }}
                             </span>
                         </td>
-                       
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Number List Table (GB = Godown Booking, GD = Godown Delivery) -->
+            <table class="table align-middle data-table mb-0" *ngIf="isNumberListTab">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 40px;">
+                            <input type="checkbox" style="cursor: pointer;" [checked]="isAllSelected" [disabled]="isHeaderCheckboxDisabled" (change)="toggleSelectAll()">
+                        </th>
+                        <th class="text-center" style="width: 45px;">#</th>
+                        <th>{{ isGBTab ? 'GB NO.' : 'GD NO.' }}</th>
+                        <th>{{ isGBTab ? 'GB DATE' : 'GD DATE' }}</th>
+                        <th>{{ isGBTab ? 'GB HCC NO.' : 'GD HCC NO.' }}</th>
+                        <th>{{ isGBTab ? 'GB HCC DATE' : 'GD HCC DATE' }}</th>
+                        <th>{{ isGBTab ? 'ORIGIN LOCATION' : 'DESTINATION LOCATION' }}</th>
+                        <th>BILLING PARTY</th>
+                        <th>PICKUP / DELIVERY TYPE</th>
+                        <th class="text-center">LRS</th>
+                        <th class="text-end">{{ isGBTab ? 'BOOKING PKGS / WT' : 'DELIVERED PKGS / WT' }}</th>
+                    </tr>
+                </thead>
+
+                <tbody *ngIf="isLoading">
+                    <tr>
+                        <td colspan="11" class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <div class="mt-2 text-muted fw-bold">Fetching Data...</div>
+                        </td>
                     </tr>
                 </tbody>
 
-            </table>
+                <tbody *ngIf="!isLoading && godownDeliveryList.length === 0">
+                    <tr>
+                        <td colspan="11" class="text-center py-4 text-muted fs-5">
+                            No records found.
+                        </td>
+                    </tr>
+                </tbody>
 
+                <tbody *ngIf="!isLoading && godownDeliveryList.length > 0">
+                    <tr *ngFor="let item of godownDeliveryList; let i = index" [class.row-selected]="item.isSelected">
+                        <td class="text-center">
+                            <input type="checkbox" style="cursor: pointer;" [(ngModel)]="item.isSelected" [disabled]="isCheckboxDisabled(item)" (change)="checkIfAllSelected()">
+                        </td>
+                        <td style="color:#9e9e9e;text-align:center">
+                            {{ item.SrNo }}
+                        </td>
+                        <td>
+                            <a class="gd-link" (click)="onGBGDNoView(item.DocNo)">
+                                {{ item.DocNo || '—' }}
+                            </a>
+                        </td>
+                        <td class="text-nowrap">
+                            {{ item.DocDateText || '—' }}
+                        </td>
+                        <td>
+                            <ng-container *ngIf="item.HCCNo">
+                                <div>
+                                    <a class="gd-link" (click)="onViewHCC(item.DocNo, item.HCCNo)">
+                                        {{ item.HCCNo }}
+                                    </a>
+                                </div>
+                                <div *ngIf="item.HCCStatus">
+                                    <span class="hcc-status-badge" [ngClass]="getHccStatusClass(item.HCCStatus)">
+                                        {{ item.HCCStatus }}
+                                    </span>
+                                </div>
+                            </ng-container>
+                            <span *ngIf="!item.HCCNo" class="pending-italic">Pending</span>
+                        </td>
+                        <td class="text-nowrap">
+                            {{ item.HCCDateText || '—' }}
+                        </td>
+                        <td class="text-nowrap">
+                            <span class="fw-bold text-dark">{{ item.LocationCode }}</span>
+                            <span *ngIf="item.LocationCode && item.LocationName" class="text-muted"> : </span>
+                            <span class="text-secondary">{{ item.LocationName }}</span>
+                            <span *ngIf="!item.LocationCode && !item.LocationName" class="text-muted">—</span>
+                        </td>
+                        <td class="billing-party-col">
+                            <ng-container *ngIf="getNumberParties(item) as partyInfo">
+                                <div class="stacked-party-list">
+                                    <div *ngFor="let line of partyInfo.lines" class="party-line" [title]="line">{{ line }}</div>
+                                    <div *ngIf="partyInfo.extra > 0" class="party-extra">+{{ partyInfo.extra }} more</div>
+                                </div>
+                            </ng-container>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1" *ngIf="getPickupTypes(item).length > 0; else noType">
+                                <span *ngFor="let pType of getPickupTypes(item)" class="badge-pd" [ngClass]="getPickupDeliveryTypeClass(pType)">
+                                    {{ pType }}
+                                </span>
+                            </div>
+                            <ng-template #noType><span class="text-muted">—</span></ng-template>
+                        </td>
+                        <td class="text-center fw-semibold">
+                            {{ item.LRCount ?? 0 }}
+                        </td>
+                        <td class="text-end text-nowrap fw-semibold">
+                            {{ item.Pkgs ?? 0 }} / {{ (item.Wt ?? 0) | number:'1.2-2' }} Kg
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
-         <!-- Bottom Action Footer Toolbar -->
-                        <div class="table-action-footer d-flex justify-content-between align-items-center">
-                            <div class="action-note">
-                                <ng-container *ngIf="selectedCount === 0">
-                                    Select dockets, then choose an action — one GD No. / one HCC is generated for all selected LRs
-                                </ng-container>
-                                <ng-container *ngIf="selectedCount > 0">
-                                    <strong>{{ selectedCount }}</strong> docket(s) selected —
-                                    <span *ngIf="availableActionsList.length > 0">
-                                        available: <strong>{{ availableActionsText }}</strong>
-                                    </span>
-                                    <span *ngIf="availableActionsList.length === 0" class="text-danger fw-semibold">
-                                        no common action — select dockets of the same kind
-                                    </span>
-                                </ng-container>
-                            </div>
-                            <div class="d-flex align-items-center gap-2">
-                                <button type="button" class="btn btn-action-clear" [disabled]="selectedCount === 0" (click)="clearSelection()">Clear</button>
-                                <button type="button" class="btn btn-action-updategb" [disabled]="!isUpdateGBEnabled" (click)="openUpdateGodownBooking()">Update Godown Booking {{ isUpdateGBEnabled && selectedCount > 0 ? '(' + selectedCount + ')' : '' }}</button>
-                                <button type="button" class="btn btn-action-gbhcc" [disabled]="!isGBHCCEnabled" (click)="openSelectedGBHCC()">GB HCC {{ isGBHCCEnabled && selectedCount > 0 ? '(' + selectedCount + ')' : '' }}</button>
-                                <button type="button" class="btn btn-action-updategd" [disabled]="!isUpdateGDEnabled" (click)="openUpdateGodownDelivery()">Update Godown Delivery {{ isUpdateGDEnabled && selectedCount > 0 ? '(' + selectedCount + ')' : '' }}</button>
-                                <button type="button" class="btn btn-action-gdhcc" [disabled]="!isGDHCCEnabled" (click)="openSelectedGDHCC()">GD HCC {{ isGDHCCEnabled && selectedCount > 0 ? '(' + selectedCount + ')' : '' }}</button>
-                            </div>
-                        </div>
+
+        <!-- Bottom Action Footer Toolbar (Hidden on Delivered tab) -->
+        <div class="table-action-footer d-flex justify-content-between align-items-center" *ngIf="!isDeliveredTab">
+            <div class="action-note">
+                <ng-container *ngIf="selectedCount === 0">
+                    <ng-container *ngIf="isGBTab">
+                        Select one or more GB Nos. without an HCC, then click <strong>GB HCC</strong> — all selected GB Nos. go into one Unloading HCC.
+                    </ng-container>
+                    <ng-container *ngIf="isGDTab">
+                        Select one or more GD Nos. without an HCC, then click <strong>GD HCC</strong> — all selected GD Nos. go into one Loading HCC.
+                    </ng-container>
+                    <ng-container *ngIf="isPendingGBTab">
+                        Select dockets of the same delivery type, then click <strong>Update Godown Booking</strong> — one GB No. for all
+                    </ng-container>
+                    <ng-container *ngIf="isPendingGDTab">
+                        Select dockets, then click <strong>Update Godown Delivery</strong> — one GD No. for all
+                    </ng-container>
+                    <ng-container *ngIf="!isNumberListTab && !isCompactDocketTab">
+                        Select dockets, then choose an action — multiple LRs → 1 GB / 1 GD. HCCs are raised from the Godown Booking / Godown Delivery cards.
+                    </ng-container>
+                </ng-container>
+                <ng-container *ngIf="selectedCount > 0">
+                    <strong>{{ selectedCount }}</strong> {{ isNumberListTab ? (isGBTab ? 'GB No(s)' : 'GD No(s)') : 'docket(s)' }} selected —
+                    <span *ngIf="availableActionsList.length > 0">
+                        available: <strong>{{ availableActionsText }}</strong>
+                    </span>
+                    <span *ngIf="availableActionsList.length === 0" class="text-danger fw-semibold">
+                        no common action — select rows of the same kind
+                    </span>
+                </ng-container>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-action-clear" [disabled]="selectedCount === 0" (click)="clearSelection()">Clear</button>
+
+                <!-- Total LR tab (A): Update Godown Booking + Update Godown Delivery -->
+                <!-- Pending for Godown Booking tab (B): Update Godown Booking only -->
+                <!-- Pending for Delivery tab (P): Update Godown Delivery only -->
+                <ng-container *ngIf="!isNumberListTab">
+                    <button *ngIf="!isPendingGDTab" type="button" class="btn btn-action-updategb" [disabled]="!isUpdateGBEnabled" (click)="openUpdateGodownBooking()">
+                        Update Godown Booking {{ isUpdateGBEnabled && selectedCount > 0 ? '(' + selectedCount + ')' : '' }}
+                    </button>
+                    <button *ngIf="!isPendingGBTab" type="button" class="btn btn-action-updategd" [disabled]="!isUpdateGDEnabled" (click)="openUpdateGodownDelivery()">
+
+                        Update Godown Delivery {{ isUpdateGDEnabled && selectedCount > 0 ? '(' + selectedCount + ')' : '' }}
+                    </button>
+                </ng-container>
+
+                <!-- Godown Booking tab (GB): GB HCC only -->
+                <button *ngIf="isGBTab" type="button" class="btn btn-action-gbhcc" [disabled]="!isGBHCCEnabled" (click)="openSelectedGBHCC()">
+                    GB HCC {{ isGBHCCEnabled && selectedCount > 0 ? '(' + selectedCount + ')' : '' }}
+                </button>
+
+                <!-- Godown Delivery tab (GD): GD HCC only -->
+                <button *ngIf="isGDTab" type="button" class="btn btn-action-gdhcc" [disabled]="!isGDHCCEnabled" (click)="openSelectedGDHCC()">
+                    GD HCC {{ isGDHCCEnabled && selectedCount > 0 ? '(' + selectedCount + ')' : '' }}
+                </button>
+            </div>
+        </div>
 
         <!-- Pagination -->
         <app-pagination [page]="config.page" [pageSize]="config.pageSize" [totalRecords]="config.totalRecords"
