@@ -81,9 +81,11 @@ export class HCCDetailsComponent {
     } else if (type === 'S') {
       this.selectedHccType = 'Unloading';
     } else {
-      if (this.isHccValid(data.loadingNoHCCCnt) || this.isHccValid(data.loadingNoHCCCnt)) {
+      if (this.isHccValid(data.loadingNoHCCCnt)) {
         this.selectedHccType = 'Unloading';
-      } else if (this.isHccValid(data.unloadingNoHCCCnt) || this.isHccValid(data.unloadingNoHCCCnt)) {
+      } else if (this.isHccValid(data.unloadingNoHCCCnt)) {
+        this.selectedHccType = 'Loading';
+      } else if (this.documentType === 'D' && Number(data?.deliveredCount) === 0) {
         this.selectedHccType = 'Loading';
       } else {
         this.selectedHccType = '';

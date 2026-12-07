@@ -43,6 +43,7 @@ export class GodownDeliveryListComponent {
   private fetchSubject = new Subject<void>();
 
   public isAllSelected: boolean = false;
+  private selectedItemsMap = new Map<string, any>();
 
   public summaryData: any = {
     TotalLR: 0,
@@ -139,10 +140,17 @@ export class GodownDeliveryListComponent {
 
       // 2. Bind Table2 (LR Grid Data)
       if (response.Table2 && response.Table1.length > 0) {
-        this.godownDeliveryList = response.Table2.map((item: any) => ({
-          ...item,
-          isSelected: false
-        }));
+        this.godownDeliveryList = response.Table2.map((item: any) => {
+          const key = this.getItemSelectionKey(item);
+          const isSelected = !!(key && this.selectedItemsMap.has(key));
+          if (isSelected) {
+            this.selectedItemsMap.set(key, { ...item, isSelected: true });
+          }
+          return {
+            ...item,
+            isSelected
+          };
+        });
 
         if (this.godownDeliveryList.length > 0 && this.godownDeliveryList[0].TotalRecords !== undefined) {
           this.config.totalRecords = this.godownDeliveryList[0].TotalRecords;
@@ -171,7 +179,7 @@ export class GodownDeliveryListComponent {
       this.config.totalPages = 1;
     }
 
-    this.isAllSelected = false;
+    this.checkIfAllSelected();
   }
 
   formatDateToISO(dateVal: any): string | null {
@@ -385,35 +393,56 @@ export class GodownDeliveryListComponent {
   }
 
   // =========================================================================
-  // 4. Checkbox Selection Helpers
+  // 4. Checkbox Selection Helpers (Persisted across pagination)
   // =========================================================================
+  private getItemSelectionKey(item: any): string {
+    return (this.isNumberListTab ? (item?.DocNo || item?.GBNo || item?.GDNo) : item?.LRNumber || '').toString().trim();
+  }
+
+  onRowSelectionChange(item: any) {
+    const key = this.getItemSelectionKey(item);
+    if (key) {
+      if (item.isSelected) {
+        this.selectedItemsMap.set(key, { ...item, isSelected: true });
+      } else {
+        this.selectedItemsMap.delete(key);
+      }
+    }
+    this.checkIfAllSelected();
+  }
+
   toggleSelectAll() {
     if (this.isAllSelected) {
-      this.clearSelection();
+      this.godownDeliveryList.forEach(item => {
+        item.isSelected = false;
+        const key = this.getItemSelectionKey(item);
+        if (key) this.selectedItemsMap.delete(key);
+      });
+      this.checkIfAllSelected();
       return;
     }
     const eligible = this.godownDeliveryList.filter(item => !this.isCheckboxDisabled(item));
-    eligible.forEach(item => item.isSelected = true);
+    eligible.forEach(item => {
+      item.isSelected = true;
+      const key = this.getItemSelectionKey(item);
+      if (key) this.selectedItemsMap.set(key, { ...item, isSelected: true });
+    });
     this.checkIfAllSelected();
   }
 
   checkIfAllSelected() {
-    const selected = this.getSelectedItems();
-    if (selected.length === 0) {
-      this.isAllSelected = false;
-      return;
-    }
     const selectable = this.godownDeliveryList.filter(item => !this.isCheckboxDisabled(item) || item.isSelected);
     this.isAllSelected = selectable.length > 0 && selectable.every(item => item.isSelected);
   }
 
   clearSelection() {
     this.isAllSelected = false;
+    this.selectedItemsMap.clear();
     this.godownDeliveryList.forEach(item => item.isSelected = false);
   }
 
   getSelectedItems(): any[] {
-    return this.godownDeliveryList.filter(item => item.isSelected);
+    return Array.from(this.selectedItemsMap.values());
   }
 
   get selectedItem(): any {
@@ -492,6 +521,12 @@ export class GodownDeliveryListComponent {
 
   onDeliveryUpdated(updatedDockets: any) {
     console.log('Godown Delivery updated:', updatedDockets);
+    this.clearSelection();
+    this.fetchData();
+  }
+
+  onHccCompleted() {
+    this.clearSelection();
     this.fetchData();
   }
 

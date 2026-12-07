@@ -38,6 +38,42 @@
         font-size: 11px;
         font-weight: 700;
     }
+
+    .active-selected-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .active-selected-badge {
+        display: inline-flex;
+        align-items: center;
+        height: 22px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: #eef2ff;
+        border: 1px solid #c7d2fe;
+        color: #4338ca;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .btn-top-clear {
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        color: #be123c;
+        font-size: 10.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s ease;
+
+        &:hover {
+            background: #ffe4e6;
+        }
+    }
 }
 
 .pending-italic {

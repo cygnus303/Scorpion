@@ -96,6 +96,12 @@
             <div class="active-list-header">
                 <span class="active-list-title">{{ activeTabTitle }}</span>
                 <span class="active-list-count">{{ config.totalRecords }}</span>
+                <div class="active-selected-wrap ms-auto" *ngIf="selectedCount > 0">
+                    <span class="active-selected-badge">
+                        ✔ {{ selectedCount }} {{ isNumberListTab ? (isGBTab ? 'GB No(s)' : 'GD No(s)') : 'Docket(s)' }} Selected
+                    </span>
+                    <button type="button" class="btn-top-clear" (click)="clearSelection()">✕ Clear</button>
+                </div>
             </div>
 
             <!-- Docket List Table (A, B, P, D) -->
@@ -109,7 +115,7 @@
                         <th class="text-center">LR NUMBER</th>
                         <th class="text-center">LR DATE</th>
                         <th class="text-center">ORG / DEST</th>
-                        <th class="text-center">REASSIGNED LOCATION</th>
+                        <th class="text-center" style="white-space: normal; line-height: 1.2;">CURRENT / REASSIGNED<br>LOCATION</th>
                         <th class="text-start billing-party-col">BILLING PARTY</th>
                         <th class="text-center" style="white-space: normal; line-height: 1.2; width: 110px;">PICKUP /<br>DELI TYPE</th>
                         <th class="text-center" *ngIf="!isCompactDocketTab">GB NO.</th>
@@ -143,7 +149,7 @@
                 <tbody *ngIf="!isLoading && godownDeliveryList.length > 0">
                     <tr *ngFor="let item of godownDeliveryList; let i = index" [class.row-selected]="item.isSelected">
                         <td class="text-center">
-                            <input type="checkbox" style="cursor: pointer;" [(ngModel)]="item.isSelected" [disabled]="isCheckboxDisabled(item)" (change)="checkIfAllSelected()">
+                            <input type="checkbox" style="cursor: pointer;" [(ngModel)]="item.isSelected" [disabled]="isCheckboxDisabled(item)" (change)="onRowSelectionChange(item)">
                         </td>
                         <td style="color:#9e9e9e;text-align:center">
                             {{ item.SrNo || ((config.page - 1) * config.pageSize + i + 1) }}
@@ -159,7 +165,7 @@
                         </td>
                         <td class="text-center">
                             <span [ngClass]="item.IsReassigned ? 'reassigned-chip' : 'fw-bold'" [style.color]="!item.IsReassigned ? '#1e293b' : null" style="white-space: nowrap;">
-                                {{ item.ReassignedLocation || '—' }}
+                                {{ (item.CurrentLocation || item.ReassignedLocation) ? ((item.CurrentLocation || '—') + ' / ' + (item.ReassignedLocation || '—')) : '—' }}
                             </span>
                         </td>
                         <td class="billing-party-col">
@@ -278,7 +284,7 @@
                 <tbody *ngIf="!isLoading && godownDeliveryList.length > 0">
                     <tr *ngFor="let item of godownDeliveryList; let i = index" [class.row-selected]="item.isSelected">
                         <td class="text-center">
-                            <input type="checkbox" style="cursor: pointer;" [(ngModel)]="item.isSelected" [disabled]="isCheckboxDisabled(item)" (change)="checkIfAllSelected()">
+                            <input type="checkbox" style="cursor: pointer;" [(ngModel)]="item.isSelected" [disabled]="isCheckboxDisabled(item)" (change)="onRowSelectionChange(item)">
                         </td>
                         <td style="color:#9e9e9e;text-align:center">
                             {{ item.SrNo }}
@@ -412,5 +418,5 @@
 <app-godown-delivery-view #GodownDeliveryViewComponent (docketClick)="onView($event)"></app-godown-delivery-view>
 
 <app-lr-view #LrViewComponent></app-lr-view>
-<app-hcc-details #HCCDetailsComponent (dataEmitter)="fetchData()"></app-hcc-details>
+<app-hcc-details #HCCDetailsComponent (dataEmitter)="onHccCompleted()"></app-hcc-details>
 <app-deps-details #DepsDetailsComponent></app-deps-details>
