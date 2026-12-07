@@ -1,224 +1,248 @@
 <ng-template #gdViewTemplate>
     <div class="gd-view-dialog">
-        <!-- Single Red Header with Transparent Scorpion Logo + Title Beside Logo + Print & Close -->
-        <div class="brand-header">
-            <div class="brand-left">
-                <div class="header-title-wrap">
-                    <div class="header-title-row">
-                        <div class="banner-title">
-                            {{ isGB ? 'GODOWN BOOKING HCC DETAILS' : 'GODOWN DELIVERY HCC DETAILS' }}
-                        </div>
-                        <span class="banner-doc-pill" *ngIf="headerDetails?.DocumentNo">
-                            {{ headerDetails.DocumentNo }}
-                        </span>
-                    </div>
-                    <div class="branch-sub" *ngIf="headerDetails?.DeliveryGodown">
-                        Branch: {{ headerDetails.DeliveryGodown }}
-                    </div>
-                </div>
+        <!-- Dark Navy Modal Top Bar (matching reference modal chrome) -->
+        <div class="modal-chrome-bar no-print">
+            <div class="chrome-title">
+                {{ isGB ? 'Godown Booking HCC Details' : 'Godown Delivery HCC Details' }} — {{ documentNoValue }}
             </div>
-
-            <div class="header-actions no-print">
-                <button type="button" class="btn-header-print d-flex align-items-center gap-1" (click)="print()" [disabled]="isLoading">
+            <div class="header-actions">
+                <button type="button" class="btn-header-print" (click)="print()" [disabled]="isLoading">
                     <i class="fas fa-print"></i>
                     <span>Print</span>
                 </button>
                 <button type="button" class="btn-header-close" (click)="closeModal()" title="Close" aria-label="Close">
-                    <i class="fas fa-times"></i>
+                    ✕ Close
                 </button>
             </div>
         </div>
 
-        <!-- Modal Body -->
-        <div class="godown-view-body">
-            <!-- Loading Spinner -->
-            <div *ngIf="isLoading" class="d-flex flex-column align-items-center justify-content-center py-5 my-4">
-                <div class="spinner-border text-danger" style="width: 2.5rem; height: 2.5rem;" role="status">
-                    <span class="visually-hidden">Loading...</span>
+        <!-- Printable Scorpion Voucher Sheet -->
+        <div class="gd-print-sheet">
+            <!-- Brand & Branch Header -->
+            <div class="sheet-brand-header">
+                <div class="brand-left">
+                    <div class="brand-s-badge">S</div>
+                    <div class="brand-name-wrap">
+                        <div class="brand-title">Scorpion</div>
+                        <div class="brand-subtitle">EXPRESS PVT. LTD.</div>
+                    </div>
                 </div>
-                <div class="mt-3 text-muted fw-bold" style="font-size: 13px;">
-                    Loading Details...
+                <div class="brand-right">
+                    <span class="branch-type-pill">
+                        {{ isGB ? 'ORIGIN BRANCH' : 'DESTINATION BRANCH' }}
+                    </span>
+                    <div class="branch-name">{{ locationDisplay }}</div>
+                    <div class="branch-meta" *ngIf="headerDetails?.BranchAddress">{{ headerDetails.BranchAddress }}</div>
+                    <div class="branch-meta" *ngIf="headerDetails?.BranchPhone || headerDetails?.BranchGSTIN">
+                        <span *ngIf="headerDetails?.BranchPhone">Ph: {{ headerDetails.BranchPhone }}</span>
+                        <span *ngIf="headerDetails?.BranchPhone && headerDetails?.BranchGSTIN"> · </span>
+                        <span *ngIf="headerDetails?.BranchGSTIN">GSTIN: {{ headerDetails.BranchGSTIN }}</span>
+                    </div>
                 </div>
             </div>
 
-            <ng-container *ngIf="!isLoading">
-                <!-- Top Summary Card -->
-                <div class="view-card">
-                    <div class="fields-grid-3">
-                        <!-- Row 1 -->
-                        <div class="field-item">
-                            <div class="field-label">{{ isGB ? 'GODOWN BOOKING NO' : 'GODOWN DELIVERY NO' }}</div>
-                            <div class="field-value">
-                                {{ (isGB ? (headerDetails?.GBNo || headerDetails?.DocumentNo) : (headerDetails?.GDNo || headerDetails?.DocumentNo)) || '-' }}
-                            </div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">{{ isGB ? 'GB DATE' : 'GD DATE' }}</div>
-                            <div class="field-value">
-                                {{ headerDetails?.DocumentDate ? (headerDetails.DocumentDate | date:'dd-MMM-yyyy') : '-' }}
-                            </div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">{{ isGB ? 'ORIGIN LOCATION' : 'DEST. LOCATION' }}</div>
-                            <div class="field-value">{{ headerDetails?.DeliveryGodown || '-' }}</div>
-                        </div>
-
-                        <!-- Row 2 -->
-                        <div class="field-item">
-                            <div class="field-label">PICKUP / DELIVERY TYPE</div>
-                            <div class="field-value">{{ headerDetails?.DeliveryType || '-' }}</div>
-                        </div>
-                        <div class="field-item span-2">
-                            <div class="field-label">CUSTOMER NAME</div>
-                            <div class="field-value" [title]="headerDetails?.Customer || ''">
-                                {{ headerDetails?.Customer || '-' }}
-                            </div>
-                        </div>
-
-                        <!-- Row 3 -->
-                        <div class="field-item">
-                            <div class="field-label">TOTAL WT.</div>
-                            <div class="field-value">{{ headerDetails?.TotalWeight !== undefined && headerDetails?.TotalWeight !== null ? headerDetails.TotalWeight + ' Kg' : '-' }}</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">TOTAL PKGS</div>
-                            <div class="field-value">{{ headerDetails?.TotalPkgs !== undefined && headerDetails?.TotalPkgs !== null ? headerDetails.TotalPkgs : '-' }}</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">NO. OF DOCKETS</div>
-                            <div class="field-value">{{ headerDetails?.TotalDockets || docketList.length || '-' }}</div>
-                        </div>
-
-                        <!-- Row 4 -->
-                        <div class="field-item">
-                            <div class="field-label">{{ isGB ? 'GB HCC TYPE' : 'GD HCC TYPE' }}</div>
-                            <div class="field-value">{{ headerDetails?.HCCType || '-' }}</div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">{{ isGB ? 'GB HCC NO' : 'GD HCC NO' }}</div>
-                            <div class="field-value">
-                                <span *ngIf="headerDetails?.HCNumber && headerDetails?.HCNumber !== 'N/A'; else noHccNo" class="text-hcc-no">
-                                    {{ headerDetails.HCNumber }}
-                                </span>
-                                <ng-template #noHccNo>-</ng-template>
-                            </div>
-                        </div>
-                        <div class="field-item">
-                            <div class="field-label">{{ isGB ? 'GB HCC STATUS' : 'GD HCC STATUS' }}</div>
-                            <div class="field-value">
-                                <span *ngIf="headerDetails?.HCCStatus; else noHccStatus" class="hcc-status-pill"
-                                    [ngClass]="headerDetails.HCCStatus.toLowerCase().includes('approve') || headerDetails.HCCStatus.toLowerCase().includes('generated') ? 'pill-green' : ''">
-                                    {{ headerDetails.HCCStatus }}
-                                </span>
-                                <ng-template #noHccStatus>-</ng-template>
-                            </div>
-                        </div>
-                    </div>
+            <!-- Crimson Title Banner -->
+            <div class="sheet-crimson-banner">
+                <div class="banner-title">
+                    {{ isGB ? 'GODOWN BOOKING HCC DETAILS' : 'GODOWN DELIVERY HCC DETAILS' }}
                 </div>
-
-                <!-- Section: Docket Details -->
-                <div class="section-title">
-                    <span class="heading-bar"></span>
-                    <span>DOCKET DETAILS</span>
-                </div>
-
-                <!-- Dockets Table -->
-                <div class="dockets-table-wrap mb-2">
-                    <table class="dockets-table">
-                        <thead>
-                            <tr>
-                                <th class="text-center" style="width: 48px;">#</th>
-                                <th class="text-start">DOCKET NO</th>
-                                <th class="text-start">DOCKET DATE</th>
-                                <th class="text-start">ORG / DEST</th>
-                                <th class="text-start">CUSTOMER</th>
-                                <th class="text-end">{{ isGB ? 'BOOKING PKGS' : 'DELIVERED PKGS' }}</th>
-                                <th class="text-end">{{ isGB ? 'BOOKING WT. (KG)' : 'DELIVERED WT. (KG)' }}</th>
-                                <th *ngIf="!isGB" class="text-start">DEPS</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let doc of docketList; let i = index" (click)="selectDocket(doc)">
-                                <td class="text-center text-muted" style="width: 48px;">
-                                    {{ doc.SrNo || (i + 1) }}
-                                </td>
-                                <td class="text-start">
-                                    <a class="docket-link" *ngIf="doc.DocketNo; else noDocketLink"
-                                        (click)="onDocketClick(doc.DocketNo); $event.stopPropagation()">
-                                        {{ doc.DocketNo }}
-                                    </a>
-                                    <ng-template #noDocketLink>-</ng-template>
-                                </td>
-                                <td class="text-start">
-                                    {{ doc.DocketDate ? (doc.DocketDate | date:'dd-MMM-yyyy') : '-' }}
-                                </td>
-                                <td class="text-start">{{ doc.OrgDest || '-' }}</td>
-                                <td class="text-start">{{ doc.Customer || doc.DeliveredTo || '-' }}</td>
-                                <td class="text-end">
-                                    {{ (doc.DelPkgs !== undefined && doc.DelPkgs !== null ? doc.DelPkgs : doc.Pkgs) ?? '-' }}
-                                </td>
-                                <td class="text-end">
-                                    {{ (doc.DelWeight !== undefined && doc.DelWeight !== null ? doc.DelWeight : doc.Weight) ?? '-' }}
-                                </td>
-                                <td *ngIf="!isGB" class="text-start">
-                                    {{ doc.DepsText || doc.Deps || '-' }}
-                                </td>
-                            </tr>
-                            <tr *ngIf="docketList.length === 0">
-                                <td [attr.colspan]="isGB ? 7 : 8" class="text-center text-muted py-3">
-                                    -
-                                </td>
-                            </tr>
-                        </tbody>
-                        <tfoot *ngIf="docketList.length > 0">
-                            <tr>
-                                <td colspan="5">TOTAL</td>
-                                <td class="text-end">{{ headerDetails?.TotalPkgs ?? '-' }}</td>
-                                <td class="text-end">{{ headerDetails?.TotalWeight ?? '-' }}</td>
-                                <td *ngIf="!isGB"></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-
-                <!-- Section: Audit History -->
-                <div class="section-title">
-                    <span class="heading-bar"></span>
-                    <span>AUDIT HISTORY</span>
-                </div>
-
-                <div class="audit-grid">
-                    <div class="audit-cell">
-                        <div class="audit-label">{{ isGB ? 'GB GENERATED BY' : 'GD GENERATED BY' }}</div>
-                        <div class="audit-value">{{ headerDetails?.GeneratedBy || '-' }}</div>
-                        <div class="audit-sub" *ngIf="headerDetails?.DocumentDate">
-                            {{ headerDetails.DocumentDate | date:'dd-MMM-yyyy' }}
-                        </div>
-                    </div>
-                    <div class="audit-cell">
-                        <div class="audit-label">{{ isGB ? 'GB HCC GENERATED BY' : 'GD HCC GENERATED BY' }}</div>
-                        <div class="audit-value">{{ headerDetails?.HCCGeneratedBy || '-' }}</div>
-                        <div class="audit-sub">{{ headerDetails?.HCCGeneratedDate || '-' }}</div>
-                    </div>
-                    <div class="audit-cell">
-                        <div class="audit-label">{{ isGB ? 'GB HCC CANCELLED BY' : 'GD HCC CANCELLED BY' }}</div>
-                        <div class="audit-value">{{ headerDetails?.HCCCancelledBy || '-' }}</div>
-                    </div>
-                    <div class="audit-cell">
-                        <div class="audit-label">{{ isGB ? 'GB HCC CANCELLED DATE' : 'GD HCC CANCELLED DATE' }}</div>
-                        <div class="audit-value">{{ headerDetails?.HCCCancelledDate || '-' }}</div>
-                    </div>
-                </div>
-            </ng-container>
-        </div>
-
-        <!-- Crimson Footer -->
-        <div class="voucher-footer">
-            <div class="footer-headoffice">
-                <strong>SCORPION EXPRESS PVT LTD</strong> — Head Office: 405, Shah and Nahar Industrial Estate, Dr. E Moses Road, Worli, Mumbai - 400 018
+                <div class="banner-doc-pill">{{ documentNoValue }}</div>
             </div>
-            <div class="footer-contact">
-                info&#64;scorpiongroup.in · scorpiongroup.in · WhatsApp: 1800221945
+
+            <!-- Modal Body -->
+            <div class="godown-view-body">
+                <!-- Loading Spinner -->
+                <div *ngIf="isLoading" class="d-flex flex-column align-items-center justify-content-center py-5 my-4">
+                    <div class="spinner-border text-danger" style="width: 2.5rem; height: 2.5rem;" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <div class="mt-3 text-muted fw-bold" style="font-size: 13px;">
+                        {{ isGB ? 'Loading Godown Booking Details...' : 'Loading Godown Delivery Details...' }}
+                    </div>
+                </div>
+
+                <ng-container *ngIf="!isLoading">
+                    <!-- Top Summary Card -->
+                    <div class="view-card">
+                        <div class="fields-grid-3">
+                            <!-- Row 1 -->
+                            <div class="field-item">
+                                <div class="field-label">{{ isGB ? 'GODOWN BOOKING NO' : 'GODOWN DELIVERY NO' }}</div>
+                                <div class="field-value">{{ documentNoValue }}</div>
+                            </div>
+                            <div class="field-item">
+                                <div class="field-label">{{ isGB ? 'GB DATE' : 'GD DATE' }}</div>
+                                <div class="field-value">
+                                    {{ headerDetails?.DocDt ? (headerDetails.DocDt | date:'dd-MMM-yyyy') : '—' }}
+                                </div>
+                            </div>
+                            <div class="field-item">
+                                <div class="field-label">{{ isGB ? 'ORIGIN LOCATION' : 'DEST. LOCATION' }}</div>
+                                <div class="field-value">{{ locationDisplay }}</div>
+                            </div>
+
+                            <!-- Row 2 -->
+                            <div class="field-item">
+                                <div class="field-label">PICKUP / DELIVERY TYPE</div>
+                                <div class="field-value">{{ headerDetails?.DeliveryType || '—' }}</div>
+                            </div>
+
+                            <!-- Row 3 -->
+                            <div class="field-item">
+                                <div class="field-label">TOTAL WT.</div>
+                                <div class="field-value">
+                                    {{ headerDetails?.TotalWeight !== undefined && headerDetails?.TotalWeight !== null ? ((headerDetails.TotalWeight | number:'1.2-2') + ' Kg') : '—' }}
+                                </div>
+                            </div>
+                            <div class="field-item">
+                                <div class="field-label">TOTAL PKGS</div>
+                                <div class="field-value">{{ headerDetails?.TotalPkgs ?? '—' }}</div>
+                            </div>
+                            <div class="field-item">
+                                <div class="field-label">NO. OF DOCKETS</div>
+                                <div class="field-value">{{ headerDetails?.TotalDockets ?? docketList.length ?? 0 }}</div>
+                            </div>
+
+                            <!-- Row 4 -->
+                            <div class="field-item">
+                                <div class="field-label">{{ isGB ? 'GB HCC TYPE' : 'GD HCC TYPE' }}</div>
+                                <div class="field-value">{{ headerDetails?.HCCType || '—' }}</div>
+                            </div>
+                            <div class="field-item">
+                                <div class="field-label">{{ isGB ? 'GB HCC NO' : 'GD HCC NO' }}</div>
+                                <div class="field-value">
+                                    <span *ngIf="hasHCC; else noHccNo" class="text-hcc-no">
+                                        {{ headerDetails.HCNumber }}
+                                    </span>
+                                    <ng-template #noHccNo>
+                                        <span class="hcc-status-pill pill-neutral">NOT GENERATED</span>
+                                    </ng-template>
+                                </div>
+                            </div>
+                            <div class="field-item">
+                                <div class="field-label">{{ isGB ? 'GB HCC STATUS' : 'GD HCC STATUS' }}</div>
+                                <div class="field-value">
+                                    <span class="hcc-status-pill" [ngClass]="hccStatusBadgeClass">
+                                        {{ hasHCC ? (headerDetails?.HCCStatus || 'Generated') : (headerDetails?.HCCStatus || '—') }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Docket Details -->
+                    <div class="section-title">
+                        <span class="heading-bar"></span>
+                        <span>DOCKET DETAILS</span>
+                    </div>
+
+                    <!-- Dockets Table -->
+                    <div class="dockets-table-wrap mb-2">
+                        <table class="dockets-table">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width: 44px;">#</th>
+                                    <th class="text-start">DOCKET NO</th>
+                                    <th class="text-start">DOCKET DATE</th>
+                                    <th class="text-start">ORG / DEST</th>
+                                    <th class="text-start">CUSTOMER</th>
+                                    <th class="text-end">{{ isGB ? 'BOOKING PKGS' : 'DELIVERED PKGS' }}</th>
+                                    <th class="text-end">{{ isGB ? 'BOOKING WT. (KG)' : 'DELIVERED WT. (KG)' }}</th>
+                                    <th *ngIf="!isGB" class="text-start">DEPS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let doc of docketList; let i = index" (click)="selectDocket(doc)">
+                                    <td class="text-center text-muted" style="width: 44px;">
+                                        {{ doc.SrNo || (i + 1) }}
+                                    </td>
+                                    <td class="text-start">
+                                        <a class="docket-link" *ngIf="doc.DocketNo; else noDocketLink"
+                                            (click)="onDocketClick(doc.DocketNo); $event.stopPropagation()">
+                                            {{ doc.DocketNo }}
+                                        </a>
+                                        <ng-template #noDocketLink>—</ng-template>
+                                    </td>
+                                    <td class="text-start text-nowrap">
+                                        {{ doc.DocketDate ? (doc.DocketDate | date:'dd-MMM-yyyy') : '—' }}
+                                    </td>
+                                    <td class="text-start text-nowrap">{{ doc.OrgDest || '—' }}</td>
+                                    <td class="text-start customer-cell">{{ doc.Customer || doc.DeliveredTo || '—' }}</td>
+                                    <td class="text-end fw-semibold">
+                                        <ng-container *ngIf="isPartialDelivery(doc); else normalPkgs">
+                                            <span>{{ doc.DelPkgs }}</span>
+                                            <span class="partial-of"> of {{ doc.Pkgs }}</span>
+                                        </ng-container>
+                                        <ng-template #normalPkgs>{{ getDocPkgs(doc) }}</ng-template>
+                                    </td>
+                                    <td class="text-end fw-semibold">{{ getDocWeight(doc) | number:'1.0-2' }}</td>
+                                    <td *ngIf="!isGB" class="text-start">
+                                        {{ doc.DepsText || doc.Deps || '—' }}
+                                    </td>
+                                </tr>
+                                <tr *ngIf="docketList.length === 0">
+                                    <td [attr.colspan]="isGB ? 7 : 8" class="text-center text-muted py-3">
+                                        No docket records found.
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot *ngIf="docketList.length > 0">
+                                <tr>
+                                    <td colspan="5">TOTAL</td>
+                                    <td class="text-end">{{ headerDetails?.TotalPkgs ?? 0 }}</td>
+                                    <td class="text-end">
+                                        {{ headerDetails?.TotalWeight !== undefined && headerDetails?.TotalWeight !== null ? (headerDetails.TotalWeight | number:'1.2-2') : '0.00' }}
+                                    </td>
+                                    <td *ngIf="!isGB"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Section: Audit History -->
+                    <div class="section-title">
+                        <span class="heading-bar"></span>
+                        <span>AUDIT HISTORY</span>
+                    </div>
+
+                    <div class="audit-grid">
+                        <div class="audit-cell">
+                            <div class="audit-label">{{ isGB ? 'GB GENERATED BY' : 'GD GENERATED BY' }}</div>
+                            <div class="audit-value">{{ generatedByDisplay }}</div>
+                            <div class="audit-sub">
+                                {{ headerDetails?.DocDt ? (headerDetails.DocDt | date:'dd-MMM-yyyy') : '—' }}
+                            </div>
+                        </div>
+                        <div class="audit-cell">
+                            <div class="audit-label">{{ isGB ? 'GB HCC GENERATED BY' : 'GD HCC GENERATED BY' }}</div>
+                            <div class="audit-value">{{ headerDetails?.HCCGeneratedBy || '—' }}</div>
+                            <div class="audit-sub">
+                                {{ headerDetails?.DocumentDate ? headerDetails.DocumentDate : (hasHCC ? '—' : (isGB ? 'GB HCC not generated' : 'GD HCC not generated')) }}
+                            </div>
+                        </div>
+                        <div class="audit-cell">
+                            <div class="audit-label">{{ isGB ? 'GB HCC CANCELLED BY' : 'GD HCC CANCELLED BY' }}</div>
+                            <div class="audit-value">{{ headerDetails?.CancelledBy || '—' }}</div>
+                            <div class="audit-sub" *ngIf="!headerDetails?.CancelledBy">
+                                Not cancelled
+                            </div>
+                        </div>
+                        <div class="audit-cell">
+                            <div class="audit-label">{{ isGB ? 'GB HCC CANCELLED DATE' : 'GD HCC CANCELLED DATE' }}</div>
+                            <div class="audit-value">{{ headerDetails?.CancelledDt || '—' }}</div>
+                        </div>
+                    </div>
+                </ng-container>
+            </div>
+
+            <!-- Corporate Footer -->
+            <div class="voucher-footer">
+                <div class="footer-headoffice">
+                    <span class="footer-brand">SCORPION EXPRESS PVT LTD</span> — <strong>Head Office:</strong> 405, Shah and Nahar Industrial Estate, Dr. E Moses Road, Worli, Mumbai - 400 018
+                </div>
+                <div class="footer-contact">
+                    info&#64;scorpiongroup.in · scorpiongroup.in · WhatsApp: 1800221945 | System generated document
+                </div>
             </div>
         </div>
     </div>

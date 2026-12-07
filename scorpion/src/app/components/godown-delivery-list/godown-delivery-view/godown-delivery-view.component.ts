@@ -28,8 +28,65 @@ export class GodownDeliveryViewComponent {
   ) {}
 
   get isGB(): boolean {
+    if (this.headerDetails?.DocumentType) {
+      return String(this.headerDetails.DocumentType).trim().toUpperCase() === 'GB';
+    }
     const doc = String(this.gdNo || this.headerDetails?.DocumentNo || '').toUpperCase();
-    return doc.startsWith('GHB') || (!!this.headerDetails?.GBNo && !this.headerDetails?.GDNo);
+    return doc.startsWith('GHB') || doc.startsWith('GB') || (!!this.headerDetails?.GBNo && (!this.headerDetails?.GDNo || this.headerDetails.GDNo === 'N/A'));
+  }
+
+  get documentNoValue(): string {
+    if (this.isGB) {
+      return this.headerDetails?.GBNo || this.headerDetails?.DocumentNo || this.gdNo || '-';
+    }
+    return (this.headerDetails?.GDNo && this.headerDetails.GDNo !== 'N/A' ? this.headerDetails.GDNo : this.headerDetails?.DocumentNo) || this.gdNo || '-';
+  }
+
+  get locationDisplay(): string {
+    const parts = String(this.headerDetails?.OrgDest || '').split('-').map(p => p.trim());
+    if (this.isGB) {
+      const code = parts[0] || this.headerDetails?.OrgCode || '';
+      const name = this.headerDetails?.OrgName || '';
+      if (code && name) return `${code} : ${name}`;
+      return code || name || this.headerDetails?.DeliveryGodown || '-';
+    }
+    const code = this.headerDetails?.DeliveryGodown || this.headerDetails?.ReassignedLocation || parts[1] || '';
+    const name = this.headerDetails?.DestName || '';
+    if (code && name) return `${code} : ${name}`;
+    return code || name || '-';
+  }
+
+  get generatedByDisplay(): string {
+    const val = (this.headerDetails?.DocGeneratedBy || this.headerDetails?.GeneratedBy || '').toString().trim();
+    return val && val !== ':' && val !== '-' && val !== '—' ? val : '—';
+  }
+
+  get hasHCC(): boolean {
+    const hcNo = this.headerDetails?.HCNumber;
+    return !!(hcNo && hcNo !== 'N/A' && hcNo !== '-' && hcNo !== '—');
+  }
+
+  get hccStatusBadgeClass(): string {
+    const status = (this.headerDetails?.HCCStatus || '').toString().toLowerCase();
+    if (!status || status === 'not generated' || status === 'n/a') return 'pill-neutral';
+    if (status.includes('cancel') || status.includes('reject')) return 'pill-danger';
+    if (status.includes('approv') || status.includes('generat')) return 'pill-green';
+    return 'pill-warning';
+  }
+
+  isPartialDelivery(doc: any): boolean {
+    if (this.isGB) return false;
+    const total = Number(doc?.Pkgs) || 0;
+    const del = Number(doc?.DelPkgs);
+    return total > 0 && !isNaN(del) && del < total;
+  }
+
+  getDocPkgs(doc: any): number {
+    return this.isGB ? (Number(doc?.Pkgs) || 0) : (Number(doc?.DelPkgs ?? doc?.Pkgs) || 0);
+  }
+
+  getDocWeight(doc: any): number {
+    return this.isGB ? (Number(doc?.Weight) || 0) : (Number(doc?.DelWeight ?? doc?.Weight) || 0);
   }
 
   openModal(data: any) {
@@ -63,7 +120,7 @@ export class GodownDeliveryViewComponent {
   }
 
   print() {
-    const printContent = document.querySelector('.gd-view-dialog');
+    const printContent = document.querySelector('.gd-print-sheet');
     if (!printContent) return;
 
     const iframe = document.createElement('iframe');
@@ -85,19 +142,19 @@ export class GodownDeliveryViewComponent {
       <html>
         <head>
           <base href="${document.baseURI}">
-          <title>Godown Delivery Details</title>
+          <title>${this.isGB ? 'Godown Booking HCC Details' : 'Godown Delivery HCC Details'} — ${this.documentNoValue}</title>
           ${styles}
           <style>
              @page { margin: 8mm; size: portrait; }
              @media print {
-                body { 
-                  padding: 0; 
-                  margin: 0; 
-                  background: white; 
-                  -webkit-print-color-adjust: exact; 
-                  print-color-adjust: exact; 
+                body {
+                  padding: 0;
+                  margin: 0;
+                  background: #ffffff;
+                  -webkit-print-color-adjust: exact;
+                  print-color-adjust: exact;
                 }
-                .gd-view-dialog { box-shadow: none !important; height: auto !important; max-height: none !important; overflow: visible !important; display: block !important; border: 1px solid #e2e8f0 !important; }
+                .gd-print-sheet { box-shadow: none !important; height: auto !important; max-height: none !important; overflow: visible !important; display: block !important; border: none !important; }
                 .godown-view-body { overflow: visible !important; max-height: none !important; }
                 .dockets-table-wrap { overflow: visible !important; max-height: none !important; }
                 .no-print { display: none !important; }
