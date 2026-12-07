@@ -422,7 +422,7 @@ export class AddThcPopupComponent {
       const selectedRouteType = event?.target?.value;
       const paylaod = {
         routeType: selectedRouteType,
-        isEmpty: 'N',
+        isEmpty: this.ThcType === 'E' ? 'Y':'N',
         locationCode: this.docketService.loginUserList.LocationCode
       }
       this.THCService.getRoutesFromRouteType(paylaod).subscribe({

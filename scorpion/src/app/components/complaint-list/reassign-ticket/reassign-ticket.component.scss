@@ -12,17 +12,6 @@
   }
 }
 
-::ng-deep .reassign-dp {
-  .bs-datepicker-body table td.disabled span,
-  .bs-datepicker-body table td span.disabled {
-    color: #cbd5e1 !important;
-    opacity: 0.45 !important;
-    background: transparent !important;
-    cursor: not-allowed !important;
-    pointer-events: none !important;
-  }
-}
-
 .reassign-modal-card {
   display: flex;
   flex-direction: column;
@@ -132,66 +121,6 @@
   .assigned-highlight {
     color: #4f46e5;
     font-weight: 700;
-  }
-}
-
-.datetime-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-
-  .date-input-group {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    height: 36px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    background: #ffffff;
-    overflow: hidden;
-
-    &.is-invalid {
-      border-color: #dc2626 !important;
-    }
-
-    .cal-icon {
-      padding: 0 8px 0 10px;
-      color: #64748b;
-      cursor: pointer;
-      font-size: 12px !important;
-      display: flex;
-      align-items: center;
-    }
-
-    .date-field {
-      border: none !important;
-      background: transparent !important;
-      box-shadow: none !important;
-      padding: 0 8px 0 0 !important;
-      height: 34px !important;
-      font-size: 11.5px !important;
-      font-weight: 600;
-      color: #1e293b;
-      cursor: pointer;
-      text-transform: none !important;
-    }
-  }
-
-  .time-select {
-    width: 60px;
-    height: 36px;
-    font-size: 11.5px !important;
-    font-weight: 600;
-    color: #1e293b;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 0 22px 0 8px;
-    cursor: pointer;
-  }
-
-  .time-colon {
-    font-weight: 700;
-    color: #475569;
   }
 }
 
