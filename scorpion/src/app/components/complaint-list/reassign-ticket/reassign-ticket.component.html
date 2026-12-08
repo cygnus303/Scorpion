@@ -53,25 +53,10 @@
                 <!-- Reassign Date & Time + User Name -->
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label class="field-label">REASSIGN DATE &amp; TIME <span class="text-danger">*</span></label>
-                        <div class="datetime-row">
-                            <div class="date-input-group"
-                                [class.is-invalid]="(isSubmitted || reassignForm.get('reassignDate')?.touched) && reassignForm.get('reassignDate')?.invalid">
-                                <span class="cal-icon" (click)="dpReassign.toggle()">
-                                    <i class="far fa-calendar-alt"></i>
-                                </span>
-                                <input type="text" class="form-control date-field" placeholder="dd MMM yyyy"
-                                    #dpReassign="bsDatepicker" bsDatepicker container="body" [minDate]="minDate"
-                                    [bsConfig]="datePickerConfig" formControlName="reassignDate" readonly>
-                            </div>
-                            <select class="form-select time-select" formControlName="reassignHour" aria-label="Hour">
-                                <option *ngFor="let h of hours" [value]="h" [disabled]="isHourDisabled(h)">{{ h }}</option>
-                            </select>
-                            <span class="time-colon">:</span>
-                            <select class="form-select time-select" formControlName="reassignMinute"
-                                aria-label="Minute">
-                                <option *ngFor="let m of minutes" [value]="m" [disabled]="isMinuteDisabled(m)">{{ m }}</option>
-                            </select>
+                        <label class="field-label">REASSIGN DATE &amp; TIME</label>
+                        <div class="readonly-pill-box">
+                            <i class="fas fa-clock text-muted"></i>
+                            <span class="fw-semibold text-dark">{{ formattedReassignTimestamp }}</span>
                         </div>
                     </div>
 
