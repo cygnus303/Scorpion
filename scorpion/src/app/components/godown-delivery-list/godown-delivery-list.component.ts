@@ -364,10 +364,14 @@ export class GodownDeliveryListComponent {
     const actions = this.getActions(item);
 
     if (this.isGBTab) {
-      return !actions.canGBHCC;
+      if (!actions.canGBHCC) return true;
+      const selected = this.getSelectedItems();
+      return selected.length > 0 && !item.isSelected;
     }
     if (this.isGDTab) {
-      return !actions.canGDHCC;
+      if (!actions.canGDHCC) return true;
+      const selected = this.getSelectedItems();
+      return selected.length > 0 && !item.isSelected;
     }
     if (this.isPendingGBTab) {
       return !actions.canUpdateGB;
@@ -412,6 +416,7 @@ export class GodownDeliveryListComponent {
   }
 
   toggleSelectAll() {
+    if (this.isNumberListTab) return;
     if (this.isAllSelected) {
       this.godownDeliveryList.forEach(item => {
         item.isSelected = false;
@@ -472,6 +477,7 @@ export class GodownDeliveryListComponent {
   }
 
   get isHeaderCheckboxDisabled(): boolean {
+    if (this.isNumberListTab) return true;
     return !this.godownDeliveryList || this.godownDeliveryList.length === 0 || !this.godownDeliveryList.some(item => !this.isCheckboxDisabled(item));
   }
 
@@ -536,39 +542,22 @@ export class GodownDeliveryListComponent {
     }
   } 
 
-  private mapSelectedToHccDockets(selected: any[], type: 'GB' | 'GD') {
-    return selected.map(item => ({
-      ...item,
-      dockno: item.DocNo,
-      dockdt: item.DocDate,
-      LRDateText: item.DocDateText,
-      lrdate: item.DocDateText,
-      orgncd: item.LocationCode,
-      destcd: item.LocationCode,
-      pkgsno: item.Pkgs,
-      actuwt: item.Wt,
-      gbNo: type === 'GB' ? item.DocNo : '',
-      gdNo: type === 'GD' ? item.DocNo : '',
-      documentNo: item.DocNo
-    }));
-  }
-
   openSelectedGBHCC() {
     const selected = this.getSelectedItems();
     if (selected.length === 0) {
-      alert('Please select at least one GB No.');
+      alert('Please select one GB No.');
       return;
     }
-    this.openHCCModal(this.mapSelectedToHccDockets(selected, 'GB'));
+    this.openHCCModal(selected[0]);
   }
 
   openSelectedGDHCC() {
     const selected = this.getSelectedItems();
     if (selected.length === 0) {
-      alert('Please select at least one GD No.');
+      alert('Please select one GD No.');
       return;
     }
-    this.openGDHCCModal(this.mapSelectedToHccDockets(selected, 'GD'));
+    this.openGDHCCModal(selected[0]);
   }
 
 

@@ -24,7 +24,7 @@
                 <div class="radio-group d-flex align-items-center gap-4" *ngIf="!hasExistingHcc">
                     <label class="form-label fw-bold mb-0">Select HCC Type: </label>
                     <label class="radio-option d-flex align-items-center gap-2"
-                        *ngIf="isType !== 'GB' && isType !== 'S'"
+                        *ngIf="isType !== 'S' && isType !== 'GB'"
                         style="cursor:pointer; font-size: 13px;">
                         <input type="radio" name="hccType" value="Loading" [(ngModel)]="selectedHccType"
                             [disabled]="hasExistingHcc" (change)="onHccTypeChange()" style="width: 16px; height: 16px;">
@@ -76,7 +76,7 @@
                             <div class="detail-label">HCC DATE</div>
                             <input type="text" class="form-control hcc-readonly-input" readonly value="14 May 2026" />
                         </div> -->
-                        <div class="detail-item" *ngIf="isType !== 'GB' && isType !== 'GD'">
+                        <div class="detail-item">
                             <div class="detail-label">DOCUMENT NO.</div>
                             <input type="text" class="form-control hcc-readonly-input" readonly
                                 [value]="hccForm.get('documentNo')?.value || '—'" />
@@ -100,7 +100,6 @@
                             <thead>
                                 <tr>
                                     <th class="text-center" style="width: 50px;">#</th>
-                                    <th class="text-center" *ngIf="isType === 'GB' || isType === 'GD'">DOCUMENT NO.</th>
                                     <th class="text-center">LR No.</th>
                                     <th class="text-center">LR Date</th>
                                     <th class="text-center">Origin</th>
@@ -134,7 +133,7 @@
                             </thead>
                             <tbody *ngIf="isLoading">
                                 <tr>
-                                    <td [attr.colspan]="(isType === 'GB' || isType === 'GD') ? 13 : 12" class="text-center py-5">
+                                    <td colspan="12" class="text-center py-5">
                                         <div class="spinner-border text-primary" role="status">
                                             <span class="visually-hidden">Loading...</span>
                                         </div>
@@ -144,7 +143,7 @@
                             </tbody>
                             <tbody *ngIf="!isLoading && lrList.length === 0">
                                 <tr>
-                                    <td [attr.colspan]="(isType === 'GB' || isType === 'GD') ? 13 : 12" class="text-center py-4 text-muted fs-5">
+                                    <td colspan="12" class="text-center py-4 text-muted fs-5">
                                         No records found.
                                     </td>
                                 </tr>
@@ -152,9 +151,6 @@
                             <tbody formArrayName="lrList" *ngIf="!isLoading">
                                 <tr *ngFor="let row of lrList.controls; let i = index" [formGroupName]="i">
                                     <td class="text-center">{{ i + 1 }}</td>
-                                    <td class="text-center fw-bold" style="color: #0f2a4a; white-space: nowrap;" *ngIf="isType === 'GB' || isType === 'GD'">
-                                        {{ row.value.documentNo || '—' }}
-                                    </td>
                                     <td class="text-center">
                                         <a href="#" class="cnote-link" (click)="$event.preventDefault()">{{ row.value.lr
                                             }}</a>
