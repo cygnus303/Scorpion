@@ -28,7 +28,7 @@ export class HccViewComponent {
   }
 
   getHCCViewData(data: any, chargeType: string, flag: any, docNo?: any) {
-    const Type = docNo === 'T' ? data.thcNo : data.pdcno || data.drsNo || data.mfNo;
+    const Type = docNo === 'T' ? data.thcNo : data.pdcno || data.drsNo || data.mfNo || data.DocNo;
     const payload = {
       "FilterJson": {
         "ReportId": "364",

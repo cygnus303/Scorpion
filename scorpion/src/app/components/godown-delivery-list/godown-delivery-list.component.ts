@@ -17,12 +17,14 @@ import { DepsDetailsComponent } from '../drs-generation-list/deps-details/deps-d
 import { UpdateGodownDeliveryComponent } from './update-godown-delivery/update-godown-delivery.component';
 import { UpdateGodownBookingComponent } from './update-godown-booking/update-godown-booking.component';
 import { GodownDeliveryViewComponent } from './godown-delivery-view/godown-delivery-view.component';
+import { HccViewComponent } from '../hcc-view/hcc-view.component';
 
 @Component({
   selector: 'app-godown-delivery-list',
   standalone: true,
   imports: [CommonModule,NgSelectModule, BsDatepickerModule, FormsModule,PaginationComponent, LrViewComponent,HCCDetailsComponent,
-    DateRangePickerComponent,DepsDetailsComponent,UpdateGodownDeliveryComponent, UpdateGodownBookingComponent,GodownDeliveryViewComponent
+    DateRangePickerComponent,DepsDetailsComponent,UpdateGodownDeliveryComponent, UpdateGodownBookingComponent,GodownDeliveryViewComponent,
+    HccViewComponent
   ],
   templateUrl: './godown-delivery-list.component.html',
   styleUrl: './godown-delivery-list.component.scss',
@@ -31,6 +33,7 @@ import { GodownDeliveryViewComponent } from './godown-delivery-view/godown-deliv
 export class GodownDeliveryListComponent {
   @ViewChild('LrViewComponent') lrViewComponent!: LrViewComponent;
   @ViewChild('HCCDetailsComponent') HCCDetailsComponent!: HCCDetailsComponent;
+  @ViewChild('HccViewComponent') HccViewComponent!: HccViewComponent;
   @ViewChild('DepsDetailsComponent') depsDetailsComponent!: DepsDetailsComponent;
   @ViewChild('UpdateGodownDeliveryComponent') updateGodownDeliveryComponent!: UpdateGodownDeliveryComponent;
   @ViewChild('UpdateGodownBookingComponent') updateGodownBookingComponent!: UpdateGodownBookingComponent;
@@ -215,63 +218,10 @@ export class GodownDeliveryListComponent {
   }
 
   // =========================================================================
-  // 1. Action eligibility logic for an individual docket
+  // Tab Identifier Getters
   // =========================================================================
-  getActions(item: any) {
-    if (!item) return { canUpdate: false, canGBHCC: false, canGDHCC: false, canUpdateGB: false };
-
-    if (this.isNumberListTab) {
-      const canHcc = !!item.DocNo && item.IsHCCPending === true;
-      return {
-        canUpdateGB: false,
-        canUpdate: false,
-        canGBHCC: this.isGBTab && canHcc,
-        canGDHCC: this.isGDTab && canHcc
-      };
-    }
-
-    // Check existence of document numbers
-    const hasGB = !!(item.GBNo && item.GBNo !== '—' && item.GBNo !== '-' && item.GBNo !== 'Not Generated' && item.GBNo !== 'N/A');
-    const hasGD = !!(item.GDNo && item.GDNo !== '—' && item.GDNo !== '-');
-    const hasGBHCC = !!(item.GBHCCNo && item.GBHCCNo !== '—' && item.GBHCCNo !== '-');
-    const hasGDHCC = !!(item.GDHCCNo && item.GDHCCNo !== '—' && item.GDHCCNo !== '-');
-
-    // 1. Status must be Pending ('P')
-    const statusCode = (item.StatusCode || '').toString().trim().toUpperCase();
-    const isPending = statusCode === 'P';
-
-    // 2. ReassignedLocation and Login Location must match
-    const loginLoc = (this.docketService.loginUserList?.LocationCode || this.docketService.Location || '').toString().trim().toUpperCase();
-    const reassignedLoc = (item.ReassignedLocation || '').toString().trim().toUpperCase();
-    const isLocationMatch = !loginLoc || (reassignedLoc === loginLoc);
-    const isallowDrs= (item.IsAllowDelivery===true)
-
-    // 3. PkpDelTypeCode must NOT be "2" (and PkpDelType is not Godown-Door)
-    const pkpCode = (item.PkpDelTypeCode !== undefined ? item.PkpDelTypeCode : '').toString().trim();
-    const isNotCode2 = pkpCode !== '2' && item.PkpDelType !== 'Godown-Door';
-
-    // Godown Booking eligibility: Godown-Door or Godown to Godown without GB No.
-    const isGBType = item.PkpDelType === 'Godown-Door' || item.PkpDelType === 'Godown to Godown' || pkpCode === '1' || pkpCode === '2';
-    const orgCode = (item.OrgCode || item.orgncd || '').toString().trim().toUpperCase();
-    const isOrgMatch = !loginLoc || (orgCode === loginLoc) || (item.IsOriginBranch === true);
-
-    // Destination matching for GD HCC: DestCode / ReassignedLocation == Login Location
-    const destCode = (item.DestCode || item.destcd || '').toString().trim().toUpperCase();
-    const isDestMatch = !loginLoc || (destCode === loginLoc) || (reassignedLoc === loginLoc) || (item.IsDeliveryBranch === true);
-
-    return {
-      // Update Godown Booking: Godown-Door / Godown to Godown without GB No.
-      canUpdateGB: isGBType && !hasGB && isOrgMatch,
-
-      // Update Godown Delivery: No GD No, Status is 'P', ReassignedLocation == Login Location, PkpDelTypeCode != '2'
-      canUpdate: !hasGD && isPending && isLocationMatch && isNotCode2 && isallowDrs,
-
-      // Rule: GB HCC (GB No exists and GB HCC No is not yet generated)
-      canGBHCC: hasGB && !hasGBHCC && (this.isGBTab || isOrgMatch),
-
-      // Rule: GD HCC (GD No exists and GD HCC No is not yet generated)
-      canGDHCC: hasGD && !hasGDHCC && (this.isGDTab || isDestMatch)
-    };
+  get isTotalLRTab(): boolean {
+    return !this.config.statusFilter || this.config.statusFilter === 'A';
   }
 
   get isPendingGBTab(): boolean {
@@ -330,77 +280,141 @@ export class GodownDeliveryListComponent {
   }
 
   // =========================================================================
-  // 2. Action buttons enable/disable logic based on selected dockets
+  // Button & Checkbox Conditions (Tab-by-Tab)
   // =========================================================================
+  private hasGBNo(item: any): boolean {
+    const gb = (item?.GBNo || '').toString().trim();
+    return !!(gb && gb !== '—' && gb !== '-');
+  }
+
+  private isPendingGDEligible(item: any): boolean {
+    const loginLoc = this.getLoginLocation();
+    const reassignedLoc = (item?.ReassignedLocation || '').toString().trim().toUpperCase();
+    const pkpCode = (item?.PkpDelTypeCode ?? '').toString().trim();
+    return item?.IsAllowDelivery === true && !item?.GDNo && pkpCode !== '2' && !!loginLoc && reassignedLoc === loginLoc;
+  }
+
+  private getLoginLocation(): string {
+    return (this.docketService.loginUserList?.LocationCode || this.docketService.Location || '').toString().trim().toUpperCase();
+  }
+  
+  private isGBEligible(item: any): boolean {
+    const loginLoc = this.getLoginLocation();
+    const orgCode = (item?.OrgCode || '').toString().trim().toUpperCase();
+    const pkpCode = (item?.PkpDelTypeCode ?? '').toString().trim();
+    return !!loginLoc && orgCode === loginLoc && !this.hasGBNo(item) && (pkpCode === '1' || pkpCode === '2');
+  }
+
+  private getGBDisabledReason(item: any): string {
+    if (this.hasGBNo(item)) return 'GB No. already generated';
+    const pkpCode = (item?.PkpDelTypeCode ?? '').toString().trim();
+    if (pkpCode !== '1' && pkpCode !== '2') return 'Not applicable for this Pickup / Delivery Type';
+    return `Only origin branch (${item?.OrgCode || '—'}) can update Godown Booking`;
+  }
+
+  private getGDDisabledReason(item: any): string {
+    if (item?.GDNo) return 'GD No. already generated';
+    const pkpCode = (item?.PkpDelTypeCode ?? '').toString().trim();
+    if (pkpCode === '2') return 'Not applicable for Godown-Door (door delivery via DRS)';
+    const loginLoc = this.getLoginLocation();
+    const reassignedLoc = (item?.ReassignedLocation || '').toString().trim().toUpperCase();
+    if (!loginLoc || reassignedLoc !== loginLoc) {
+      return `Only delivery branch (${item?.ReassignedLocation || '—'}) can update Godown Delivery`;
+    }
+    if (item?.IsAllowDelivery !== true) return 'Delivery not allowed for this docket';
+    return '';
+  }
+
+  private isNumberHccEligible(item: any): boolean {
+    const loginLoc = this.getLoginLocation();
+    const itemLoc = (item?.LocationCode || '').toString().trim().toUpperCase();
+    return !!item?.DocNo && Number(item?.PendingHCCCount || 0) > 0 && !!loginLoc && itemLoc === loginLoc;
+  }
+
   get isUpdateGBEnabled(): boolean {
-    if (this.isNumberListTab || this.isDeliveredTab || this.isPendingGDTab) return false;
-    const selected = this.getSelectedItems();
-    return selected.length > 0 && selected.every(item => this.getActions(item).canUpdateGB);
+    if (this.isTotalLRTab || this.isPendingGBTab) {
+      const selected = this.getSelectedItems();
+      return selected.length > 0 && selected.every(item => this.isGBEligible(item));
+    }
+    return false;
   }
 
   get isUpdateGDEnabled(): boolean {
-    if (this.isNumberListTab || this.isDeliveredTab || this.isPendingGBTab) return false;
-    const selected = this.getSelectedItems();
-    return selected.length > 0 && selected.every(item => this.getActions(item).canUpdate);
+    if (this.isTotalLRTab || this.isPendingGDTab) {
+      const selected = this.getSelectedItems();
+      return selected.length > 0 && selected.every(item => this.isPendingGDEligible(item));
+    }
+    return false;
   }
 
   get isGBHCCEnabled(): boolean {
     if (!this.isGBTab) return false;
     const selected = this.getSelectedItems();
-    return selected.length > 0 && selected.every(item => this.getActions(item).canGBHCC);
+    return selected.length > 0 && selected.every(item => this.isNumberHccEligible(item));
   }
 
   get isGDHCCEnabled(): boolean {
     if (!this.isGDTab) return false;
     const selected = this.getSelectedItems();
-    return selected.length > 0 && selected.every(item => this.getActions(item).canGDHCC);
+    return selected.length > 0 && selected.every(item => this.isNumberHccEligible(item));
   }
 
-  // =========================================================================
-  // 3. Row checkbox disabled logic
-  // =========================================================================
   isCheckboxDisabled(item: any): boolean {
     if (this.isDeliveredTab) return true;
-    const actions = this.getActions(item);
+    if (this.isPendingGBTab) return !this.isGBEligible(item);
+    if (this.isPendingGDTab) return !this.isPendingGDEligible(item);
+    if (this.isTotalLRTab) {
+      const canGB = this.isGBEligible(item);
+      const canGD = this.isPendingGDEligible(item);
+      return !canGB && !canGD;
+    }
+    if (this.isGBTab || this.isGDTab) {
+      if (!this.isNumberHccEligible(item)) return true;
+      return this.getSelectedItems().length > 0 && !item.isSelected;
+    }
+    return false;
+  }
 
-    if (this.isGBTab) {
-      if (!actions.canGBHCC) return true;
-      const selected = this.getSelectedItems();
-      return selected.length > 0 && !item.isSelected;
+  getCheckboxTooltip(item: any): string {
+    if (this.isDeliveredTab) return 'Already Delivered';
+    if (this.isPendingGBTab && !this.isGBEligible(item)) {
+      return this.getGBDisabledReason(item);
     }
-    if (this.isGDTab) {
-      if (!actions.canGDHCC) return true;
-      const selected = this.getSelectedItems();
-      return selected.length > 0 && !item.isSelected;
+    if (this.isPendingGDTab && !this.isPendingGDEligible(item)) {
+      return this.getGDDisabledReason(item);
     }
-    if (this.isPendingGBTab) {
-      return !actions.canUpdateGB;
+    if (this.isTotalLRTab && !this.isGBEligible(item) && !this.isPendingGDEligible(item)) {
+      return this.hasGBNo(item) ? this.getGDDisabledReason(item) : this.getGBDisabledReason(item);
     }
-    if (this.isPendingGDTab) {
-      return !actions.canUpdate;
+    if (this.isGBTab || this.isGDTab) {
+      const label = this.isGBTab ? 'GB' : 'GD';
+      if (!item?.DocNo) return `${label} No. not generated`;
+      if (Number(item?.PendingHCCCount || 0) <= 0) return `${label} HCC already generated`;
+      const loginLoc = this.getLoginLocation();
+      const itemLoc = (item?.LocationCode || '').toString().trim().toUpperCase();
+      if (!loginLoc || itemLoc !== loginLoc) {
+        return `Only branch (${item?.LocationCode || '—'}) can update ${label} HCC`;
+      }
+      if (this.getSelectedItems().length > 0 && !item.isSelected) {
+        return `Only 1 ${label} No. can be selected at a time`;
+      }
     }
+    return '';
+  }
 
-    // Total LR tab (A): Update GB & Update GD actions exist here
-    if (!actions.canUpdate && !actions.canUpdateGB) {
-      return true;
+  get isHeaderCheckboxDisabled(): boolean {
+    if (this.isDeliveredTab || this.isGBTab || this.isGDTab) return true;
+    if (this.isTotalLRTab || this.isPendingGBTab || this.isPendingGDTab) {
+      return !this.godownDeliveryList || this.godownDeliveryList.length === 0 || !this.godownDeliveryList.some(item => !this.isCheckboxDisabled(item));
     }
-
-    const selected = this.getSelectedItems();
-    if (selected.length === 0 || item.isSelected) {
-      return false;
-    }
-
-    const matchGBUpd = this.isUpdateGBEnabled && actions.canUpdateGB;
-    const matchUpdate = this.isUpdateGDEnabled && actions.canUpdate;
-
-    return !(matchGBUpd || matchUpdate);
+    return false;
   }
 
   // =========================================================================
-  // 4. Checkbox Selection Helpers (Persisted across pagination)
+  // Selection Map & Checkbox Handlers
   // =========================================================================
   private getItemSelectionKey(item: any): string {
-    return (this.isNumberListTab ? (item?.DocNo || item?.GBNo || item?.GDNo) : item?.LRNumber || '').toString().trim();
+    return (this.isNumberListTab ? item?.DocNo : item?.LRNumber || '').toString().trim();
   }
 
   onRowSelectionChange(item: any) {
@@ -416,7 +430,6 @@ export class GodownDeliveryListComponent {
   }
 
   toggleSelectAll() {
-    if (this.isNumberListTab) return;
     if (this.isAllSelected) {
       this.godownDeliveryList.forEach(item => {
         item.isSelected = false;
@@ -463,36 +476,11 @@ export class GodownDeliveryListComponent {
     return this.getSelectedItems().length;
   }
 
-  get availableActionsList(): string[] {
-    const acts: string[] = [];
-    if (this.isUpdateGBEnabled) acts.push('Update Godown Booking');
-    if (this.isGBHCCEnabled) acts.push('GB HCC');
-    if (this.isUpdateGDEnabled) acts.push('Update Godown Delivery');
-    if (this.isGDHCCEnabled) acts.push('GD HCC');
-    return acts;
-  }
-
-  get availableActionsText(): string {
-    return this.availableActionsList.join(', ');
-  }
-
-  get isHeaderCheckboxDisabled(): boolean {
-    if (this.isNumberListTab) return true;
-    return !this.godownDeliveryList || this.godownDeliveryList.length === 0 || !this.godownDeliveryList.some(item => !this.isCheckboxDisabled(item));
-  }
-
   // Update Godown Booking Action
   openUpdateGodownBooking() {
     const selected = this.getSelectedItems();
     if (selected.length === 0) {
-      if (this.godownDeliveryList.length > 0) {
-        const eligible = this.godownDeliveryList.filter(item => this.getActions(item).canUpdateGB);
-        if (eligible.length > 0 && this.updateGodownBookingComponent) {
-          this.updateGodownBookingComponent.showPopup([eligible[0]]);
-          return;
-        }
-      }
-      alert('Please select at least one docket eligible for Godown Booking.');
+      alert('Please select at least one docket.');
       return;
     }
     if (this.updateGodownBookingComponent) {
@@ -510,18 +498,11 @@ export class GodownDeliveryListComponent {
   openUpdateGodownDelivery() {
     const selected = this.getSelectedItems();
     if (selected.length === 0) {
-      if (this.godownDeliveryList.length > 0) {
-        if (this.updateGodownDeliveryComponent) {
-          this.updateGodownDeliveryComponent.showPopup([this.godownDeliveryList[0]]);
-        }
-      } else {
-        alert('Please select at least one docket.');
-        return;
-      }
-    } else {
-      if (this.updateGodownDeliveryComponent) {
-        this.updateGodownDeliveryComponent.showPopup(selected);
-      }
+      alert('Please select at least one docket.');
+      return;
+    }
+    if (this.updateGodownDeliveryComponent) {
+      this.updateGodownDeliveryComponent.showPopup(selected);
     }
   }
 
@@ -565,6 +546,19 @@ export class GodownDeliveryListComponent {
   onView(dockno: string) {
     if (dockno && this.lrViewComponent) {
       this.lrViewComponent.showPopup(dockno);
+    }
+  }
+
+  isHccValid(hcc: any): boolean {
+    if (!hcc) return false;
+    if (hcc === 'NO HCC' || hcc === 'NOHCC' || hcc === '0' || hcc === 0) return false;
+    if (!isNaN(hcc) && Number(hcc) <= 0) return false;
+    return true;
+  }
+
+  openHccView(data: any, chargeType: string, docType: string) {
+    if (this.HccViewComponent) {
+      this.HccViewComponent.showPopup(data, chargeType, docType);
     }
   }
 
