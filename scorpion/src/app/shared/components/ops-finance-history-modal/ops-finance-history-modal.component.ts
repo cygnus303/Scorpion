@@ -114,9 +114,9 @@ export class OpsFinanceHistoryModalComponent {
                     rows.push({
                       stage: byKey.endsWith(' By') ? byKey.slice(0, -3) : byKey,
                       byLabel: byKey,
-                      byValue: row[byKey] || '-',
+                      byValues: this.splitValues(row[byKey]),
                       dateLabel: dateKey || '-',
-                      dateValue: dateKey ? row[dateKey] || '-' : '-',
+                      dateValues: dateKey ? this.splitValues(row[dateKey]) : ['-'],
                     });
                   }
 
@@ -141,6 +141,16 @@ export class OpsFinanceHistoryModalComponent {
           }
         },
       });
+  }
+
+  private splitValues(value: any): string[] {
+    if (!value) return ['-'];
+    const parts = value
+      .toString()
+      .split('|')
+      .map((v: string) => v.trim())
+      .filter((v: string) => v.length > 0);
+    return parts.length > 0 ? parts : ['-'];
   }
 
   closeModal(): void {
