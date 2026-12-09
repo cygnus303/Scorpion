@@ -98,17 +98,21 @@
                     <td>
                       <div class="field-pair">
                         <span class="field-name-label">{{ item.byLabel }}</span>
-                        <span class="field-value-chip" [class.empty-dash]="item.byValue === '-'">
-                          {{ item.byValue }}
-                        </span>
+                        <div class="value-stack">
+                          <span *ngFor="let val of item.byValues" class="field-value-chip" [class.empty-dash]="val === '-'">
+                            {{ val }}
+                          </span>
+                        </div>
                       </div>
                     </td>
                     <td>
                       <div class="field-pair">
                         <span class="field-name-label">{{ item.dateLabel }}</span>
-                        <span class="field-value-chip" [class.empty-dash]="item.dateValue === '-'">
-                          {{ item.dateValue }}
-                        </span>
+                        <div class="value-stack">
+                          <span *ngFor="let val of item.dateValues" class="field-value-chip" [class.empty-dash]="val === '-'">
+                            {{ val }}
+                          </span>
+                        </div>
                       </div>
                     </td>
                   </tr>
@@ -116,12 +120,12 @@
               </table>
             </div>
 
-            <div class="remarks-card">
+            <!-- <div class="remarks-card">
               <span class="remarks-label">Remarks</span>
               <span class="field-value-chip" [class.empty-dash]="record.remarks === '-'">
                 {{ record.remarks }}
               </span>
-            </div>
+            </div> -->
           </div>
         </div>
 

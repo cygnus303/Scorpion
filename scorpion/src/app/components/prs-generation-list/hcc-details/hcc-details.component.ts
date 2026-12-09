@@ -74,12 +74,10 @@ export class HCCDetailsComponent {
     // Auto-detect existing HCC type so radio shows pre-selected (disabled) state
     if (this.isType === 'E') {
       this.selectedHccType = data.ChargesType === 'U' ? 'Unloading' : 'Loading';
-    } else if (type === 'GB') {
+    } else if (type === 'S' || type === 'GB') {
       this.selectedHccType = 'Unloading';
     } else if (type === 'GD') {
       this.selectedHccType = 'Loading';
-    } else if (type === 'S') {
-      this.selectedHccType = 'Unloading';
     } else {
       if (this.isHccValid(data.loadingNoHCCCnt)) {
         this.selectedHccType = 'Unloading';
@@ -97,8 +95,6 @@ export class HCCDetailsComponent {
     this.getVendorType(this.documentType);
     if (this.isType === 'E') {
       this.getHCCEditDetail(data);
-    } else if (this.isType === 'GB' || this.isType === 'GD') {
-      this.populateFromLRData(data);
     } else {
       this.getHCCDetail(data);
     }
@@ -218,7 +214,7 @@ export class HCCDetailsComponent {
 
   getHCCDetail(data: any) {
     const payload = {
-      hhcNo: data.drsNo || data.pdcno || data.mfNo || data.thcNo,
+      hhcNo: data.drsNo || data.pdcno || data.mfNo || data.thcNo || data.DocNo,
       chargesType: this.selectedHccType || 'Loading',
       BRCD:this.docketService.loginUserList.LocationCode
     }
@@ -231,7 +227,7 @@ export class HCCDetailsComponent {
           this.hccForm.patchValue({
             hhcLocation: response.hhcLocation,
             hcNumber: response.hcNumber,
-            documentNo: this.selectedHccDetails?.pdcno||this.selectedHccDetails?.drsNo||this.selectedHccDetails?.mfNo||this.selectedHccDetails?.thcNo,
+            documentNo: this.selectedHccDetails?.pdcno || this.selectedHccDetails?.drsNo || this.selectedHccDetails?.mfNo || this.selectedHccDetails?.thcNo || this.selectedHccDetails?.DocNo,
             chargesType:this.selectedHccType ,
             chargedBy: response.chargedBy || null,
             vendorCode: response.vendorCode || null,
