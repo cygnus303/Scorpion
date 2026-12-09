@@ -31,7 +31,7 @@ export class LoadingSheetService {
       loadingBy: new FormControl(null),
       nextStopLocation: new FormControl(null, Type ? Validators.required : null),
       rateType: new FormControl(null),
-      mF_TransportMode: new FormControl('S', Type ? Validators.required : null),
+      mF_TransportMode: new FormControl('', Type ? Validators.required : null),
       rdVehicle: new FormControl('Own'),
       loadedRateType: new FormControl(null),
       sealNo: new FormControl(''),

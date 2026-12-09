@@ -150,24 +150,29 @@ export class LSUpdatePopupComponent {
   }
 
   onLsTypeChange(event: any) {
-    this.loadingSheetService.LSForm.get('transportMode')?.setValue(null);
-    if (event && event.TransportModeId) {
-      this.basicDetailService.getGeneralMasterList('TRN', '', event.TransportModeId).subscribe({
-        next: (response: any) => {
-          if (response && response.success) {
-            this.transportModeList = response.data;
-          } else {
-            this.transportModeList = [];
-          }
-        },
-        error: (err: any) => {
-          console.error('Error fetching Transport Modes', err);
-          this.transportModeList = [];
-        }
+    const selectedLsType =
+      typeof event === 'string'
+        ? this.LsTypeList.find((x: any) => x.ServiceType === event)
+        : event;
+
+    if (selectedLsType && (selectedLsType.TransportModeId || selectedLsType.TransportMode)) {
+      const list = this.generalMasterService.LsTransportModeData || [];
+      const modeName = String(selectedLsType.TransportMode ?? '').trim().toUpperCase();
+
+      const matched =
+        list.find((m: any) => String(m.codeDesc ?? '').trim().toUpperCase() === modeName) ||
+        list.find((m: any) => {
+          const desc = String(m.codeDesc ?? '').trim().toUpperCase();
+          return desc && modeName && (modeName.includes(desc) || desc.includes(modeName));
+        });
+
+      this.loadingSheetService.LSForm.patchValue({
+        mF_TransportMode: matched ? matched.codeId : null,
       });
     } else {
-      // fallback to clear if no LS Type is selected
-      this.transportModeList = [];
+      this.loadingSheetService.LSForm.patchValue({
+        mF_TransportMode: null,
+      });
     }
   }
 
@@ -591,7 +596,7 @@ export class LSUpdatePopupComponent {
           mathadiDate: new Date(this.loadingSheetService.LSForm.value.mathadiDate).toISOString(),
           vendorCode: this.loadingSheetService.LSForm.value.vendorCode ? this.loadingSheetService.LSForm.value.vendorCode : '',
           vehno: this.loadingSheetService.LSForm.value.vehno ? this.loadingSheetService.LSForm.value.vehno : '',
-          lsType: this.selectedServiceClassName || (this.loadingSheetService.LSForm.value.lsType ? this.loadingSheetService.LSForm.value.lsType : ''),
+          lsType:(this.loadingSheetService.LSForm.value.lsType ? this.loadingSheetService.LSForm.value.lsType : ''),
           loadingBy: this.loadingSheetService.LSForm.value.loadingBy ? this.loadingSheetService.LSForm.value.loadingBy : '',
           nextStopLocation: this.loadingSheetService.LSForm.value.nextStopLocation ? this.loadingSheetService.LSForm.value.nextStopLocation : '',
           rateType: this.loadingSheetService.LSForm.value.rateType ? this.loadingSheetService.LSForm.value.rateType : '',
