@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output, TemplateRef, ViewChild } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
@@ -159,7 +159,6 @@ export class HCCDetailsComponent {
   createLRGroup(item: any): FormGroup {
     const group = this.fb.group({
       lr: [item.lr],
-      documentNo: [item.documentNo || ''],
       origin: [item.origin],
       destination: [item.destination],
       pkgsno: [item.pkgsno],
@@ -184,32 +183,6 @@ export class HCCDetailsComponent {
     group.get('rateType')?.valueChanges.subscribe(() => this.calculateLRWiseHCCAmount());
 
     return group;
-  }
-
-  populateFromLRData(data: any) {
-    this.isLoading = false;
-    this.lrList.clear();
-
-    const list = Array.isArray(data) ? data : [data];
-
-    list.forEach((item: any) => {
-      this.lrList.push(this.createLRGroup({
-        lr: item.dockno,
-        documentNo: this.isType === 'GB' ? item.gbNo : item.gdNo,
-        lrdate: item.lrdate || new DatePipe('en-US').transform(item.dockdt, 'dd MMM yyyy'),
-        origin: item.orgncd,
-        destination: item.destcd,
-        pkgsno: item.pkgsno || 0,
-        weight: item.actuwt || 0,
-        chargedBy: null,
-        vendorCode: null,
-        rateType: null,
-        chargeRate: null,
-        lrWiseHCCAmount: 0.00
-      }));
-    });
-
-    this.calculateTotals();
   }
 
   getHCCDetail(data: any) {
@@ -423,7 +396,6 @@ export class HCCDetailsComponent {
     // Build the list of LRs according to API specifications
     const clullrdList = formValue.lrList.map((item: any) => ({
       lr: item.lr || '',
-      // documentNo: item.documentNo || '',
       isAllowZero: false,
       origin: item.origin || '',
       destination: item.destination || '',

@@ -69,24 +69,12 @@
               <input class="form-control" formControlName="preparedBy" placeholder="Prepared By" readonly>
             </div>
           </div>
-          <!-- <div class="col-3">
-            <div class="form-group-input">
-              <label class="form-label d-flex align-items-center gap-2 fw-bold">LS Type</label>
-              <ng-select class="noFoundTextColor clear-icon remove-select-color required2" placeholder="Select LS Type"
-                formControlName="lsType" notFoundText="No matches found" bindLabel="ServiceType" bindValue="ServiceType" appFocusNext appendTo="body" (change)="onLsTypeChange($event)"
-                [items]="LsTypeList"
-                [ngClass]="{ 'border-danger': loadingSheetService.LSForm.get('lsType')?.invalid  && loadingSheetService.LSForm.get('lsType')?.touched }"></ng-select>
-              <div class="text-danger text-start"
-                *ngIf01="loadingSheetService.LSForm.get('lsType')?.invalid && loadingSheetService.LSForm.get('lsType')?.touched">
-                This field is required. </div>
-            </div>
-          </div> -->
           <div class="col-3">
             <div class="form-group-input">
               <label class="form-label d-flex align-items-center gap-2 fw-bold">LS Type</label>
               <ng-select class="noFoundTextColor clear-icon remove-select-color required2" placeholder="Select LS Type"
-                formControlName="lsType" notFoundText="No matches found" bindLabel="ServiceType" bindValue="ServiceType" appFocusNext appendTo="body" (change)="onLsTypeChange($event)"
-                [items]="LsTypeList"  
+                formControlName="lsType" notFoundText="No matches found" bindLabel="text" bindValue="value" appFocusNext appendTo="body"
+                [items]="LsTypeList"
                 [ngClass]="{ 'border-danger': loadingSheetService.LSForm.get('lsType')?.invalid  && loadingSheetService.LSForm.get('lsType')?.touched }"></ng-select>
               <div class="text-danger text-start"
                 *ngIf="loadingSheetService.LSForm.get('lsType')?.invalid && loadingSheetService.LSForm.get('lsType')?.touched">
@@ -98,7 +86,7 @@
                 <label class="form-label d-flex align-items-center gap-2 fw-bold">LS Transport Mode</label>
                 <ng-select class="noFoundTextColor required2 clear-icon" placeholder="Select LS Transport Mode"
                   formControlName="mF_TransportMode" notFoundText="No matches found" bindLabel="codeDesc" bindValue="codeId"
-                  [items]="generalMasterService.LsTransportModeData" readonly
+                  [items]="generalMasterService.LsTransportModeData" appFocusNext
                   [ngClass]="{ 'border-danger': loadingSheetService.LSForm.get('mF_TransportMode')?.invalid  && loadingSheetService.LSForm.get('mF_TransportMode')?.touched }"></ng-select>
                 <div class="text-danger text-start"
                   *ngIf="loadingSheetService.LSForm.get('mF_TransportMode')?.invalid && loadingSheetService.LSForm.get('mF_TransportMode')?.touched">
@@ -144,15 +132,15 @@
               </div>
             </div>
           </div>
-          <!-- <div class="col-3">
+          <div class="col-3">
             <div class="form-group-input">
               <label class="form-label d-flex align-items-center gap-2 fw-bold"> Transport Mode</label>
               <ng-select class="noFoundTextColor remove-select-color" placeholder="Select Transport Mode" appFocusNext appendTo="body"
                 formControlName="transportMode" notFoundText="No matches found" bindLabel="codeDesc" bindValue="codeId"
-                [items]="transportModeList"></ng-select>
+                [items]="generalMasterService.modeData"></ng-select>
             </div>
-          </div> -->
-          <div class="col-3">
+          </div>
+          <div class="col-2">
             <div class="form-group-input">
               <label class="form-label d-flex align-items-center gap-2 fw-bold"> Destination</label>
               <input class="form-control" formControlName="destinationList" placeholder="Destination" appFocusNext>
@@ -276,12 +264,7 @@
           <div class="docket-card-head-left">
             <span class="dch-dot"></span> {{this.docketService.loginUserList.Type === 'ULS' ?'UPDATE LOADING SHEET & PREPARE MANIFEST' : 'LIST LOADING SHEET'}}
           </div>
-          <div class="d-flex align-items-center gap-2">
-            <button *ngIf="totalDocketSelected > 0" class="btn btn-sm btn-light text-danger fw-bold py-0 px-2 shadow-sm" style="border: none;" (click)="clearSelection()" title="Clear Selection">
-              <i class="fas fa-times me-1"></i> Clear
-            </button>
-            <span class="docket-count-badge">{{totalDocketSelected||0}} LR(S) SELECTED</span>
-          </div>
+          <span class="docket-count-badge">{{totalDocketSelected||0}} LR(S) SELECTED</span>
         </div>
         <div class="p-3 bg-white">
 
@@ -352,9 +335,7 @@
                   <ng-container *ngIf="!isLoadingSheet">
                     <tr *ngFor="let row of loadingSheetService.docketFormArray.controls; let i = index"
                       [formGroupName]="i">
-                      <td class="text-center" style="width: 40px; min-width: 40px; max-width: 150px;"
-                          [style.cursor]="row.get('isChecked')?.disabled ? 'not-allowed' : 'default'"
-                          [attr.title]="row.get('isChecked')?.disabled ? 'Cannot select multiple LS Types' : null">
+                      <td class="text-center" style="width: 40px; min-width: 40px; max-width: 150px;">
                         <ng-container *ngIf="row.value.message?.trim(); else checkError">
                           <div class="text-danger fw-semibold text-wrap" style="font-size: 11px;">{{ row.value.message
                             }}</div>
@@ -368,22 +349,16 @@
                         </ng-template>
 
                         <ng-template #showCheckbox>
-                          <span style="display: inline-block;">
-                            <input type="checkbox" formControlName="isChecked"
-                              class="form-check-input checkbox-lg custom-big-checkbox" (change)="updateSelectedCount()"
-                              [style.pointer-events]="row.get('isChecked')?.disabled ? 'none' : 'auto'"
-                              appFocusNext />
-                          </span>
+                          <input type="checkbox" formControlName="isChecked"
+                            class="form-check-input checkbox-lg custom-big-checkbox" (change)="updateSelectedCount()"
+                            style="cursor: pointer;" appFocusNext />
                         </ng-template>
                       </td>
                       <td>
                         <div class="fw-bold">{{ row.value.docketNo }}</div>
                         <div class="text-muted" style="font-size: 10.5px;">{{ row.value.docketDate }}</div>
                       </td>
-                      <td>
-                        <div class="fw-bold">{{ row.value.transMode }}</div>
-                        <div class="text-primary" style="font-size: 10.5px; font-weight: 600;">{{ row.value.service_ClassName }}</div>
-                      </td>
+                      <td>{{ row.value.transMode }}</td>
                       <td style="width: 190px; min-width: 190px; max-width: 190px;">
                         <div class="fw-bold">{{ row.value.orgCode }} - {{ row.value.reDestCode }}</div>
                         <div class="text-muted" style="font-size: 10.5px;">{{ row.value.fromTo }}</div>
@@ -475,11 +450,11 @@
   </form>
 
   <div class="d-flex justify-content-end py-2 px-4 bg-light border-top gap-2">
-    <button type="button" class="mfbtn mfbtn-close shadow-sm" (click)="modalRef.hide()">✕ Close</button>
     <button type="button" class="mfbtn mfbtn-submit shadow-sm" *ngIf="isgetLoadingList" (click)="prepareLoadingSheet()" [disabled]="isSubmitting">
       <span *ngIf="!isSubmitting"><i class="fas fa-check"></i> {{this.docketService.loginUserList.Type === 'ULS' ? 'Prepare Manifest' : 'Prepare Loading Sheet'}}</span>
       <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
       <span *ngIf="isSubmitting">Saving...</span>
     </button>
+    <button type="button" class="mfbtn mfbtn-close shadow-sm" (click)="modalRef.hide()">✕ Close</button>
   </div>
 </ng-template>

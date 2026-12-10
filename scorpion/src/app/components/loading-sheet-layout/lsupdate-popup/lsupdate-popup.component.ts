@@ -19,7 +19,6 @@ import { SharedModule } from 'app/shared/shared/shared.module';
 import { SweetAlertService } from 'app/shared/services/sweet-alert.service';
 import { VendorChargeHelperService } from 'app/shared/services/vendor-charge.service';
 import { CustomerService } from 'app/shared/services/customer.service';
-import { DynamicDataService } from 'app/shared/services/dynamic-data.service';
 import { environment } from 'environments/environment';
 
 @Component({
@@ -43,8 +42,6 @@ export class LSUpdatePopupComponent {
   public isLoadingSheet: boolean = false;
   public today: Date = new Date();
   public isSubmitting: boolean = false;
-  public selectedServiceClass: string | null = null;
-  public selectedServiceClassName: string | null = null;
   public headerVendorList: any[] = [];
   public headerVendor: any = null;
   public rowVendorList: any[][] = [];
@@ -52,8 +49,7 @@ export class LSUpdatePopupComponent {
   @ViewChild('Templatepod', { static: true }) Templatepod!: TemplateRef<any>;
   @Output() dataEmitter: EventEmitter<string> = new EventEmitter<string>();
 
-  public LsTypeList: any[] = [];
-  public transportModeList: any[] = [];
+  public LsTypeList = [{ text: "LTL", value: "LTL" }, { text: "FTL", value: "FTL" }];
   constructor(
     public loadingSheetService: LoadingSheetService,
     public generalMasterService: GeneralMasterService,
@@ -65,8 +61,7 @@ export class LSUpdatePopupComponent {
     public sweetAlertService: SweetAlertService,
     public vendorChargeHelper: VendorChargeHelperService,
     public basicDetailService: BasicDetailService, private cd: ChangeDetectorRef, private modalService: BsModalService,
-    private customerService: CustomerService,
-    public dynamicDataService: DynamicDataService
+    private customerService: CustomerService
   ) { }
 
 
@@ -117,7 +112,6 @@ export class LSUpdatePopupComponent {
   }
 
   ngOnInit() {
-    this.getLsTypeList();
     const saved = localStorage.getItem("loginUserList");
     if (saved) {
       this.docketService.loginUserList = JSON.parse(saved);
@@ -128,51 +122,6 @@ export class LSUpdatePopupComponent {
       this.docketService.Location = this.docketService.loginUserList.LocationCode;
       this.docketService.BaseUserCode = this.docketService.loginUserList.UserId;
       this.docketService.baseUsername = this.docketService.loginUserList.BaseUserName;
-    }
-  }
-
-  getLsTypeList() {
-    const payload = {
-      FilterJson: {
-        ReportId: "388"
-      }
-    };
-    this.dynamicDataService.getDynamicData(payload).subscribe({
-      next: (response: any) => {
-        if (response && response.Table1) {
-          this.LsTypeList = response.Table1;
-        }
-      },
-      error: (err: any) => {
-        console.error('Error fetching LS Type list', err);
-      }
-    });
-  }
-
-  onLsTypeChange(event: any) {
-    const selectedLsType =
-      typeof event === 'string'
-        ? this.LsTypeList.find((x: any) => x.ServiceType === event)
-        : event;
-
-    if (selectedLsType && (selectedLsType.TransportModeId || selectedLsType.TransportMode)) {
-      const list = this.generalMasterService.LsTransportModeData || [];
-      const modeName = String(selectedLsType.TransportMode ?? '').trim().toUpperCase();
-
-      const matched =
-        list.find((m: any) => String(m.codeDesc ?? '').trim().toUpperCase() === modeName) ||
-        list.find((m: any) => {
-          const desc = String(m.codeDesc ?? '').trim().toUpperCase();
-          return desc && modeName && (modeName.includes(desc) || desc.includes(modeName));
-        });
-
-      this.loadingSheetService.LSForm.patchValue({
-        mF_TransportMode: matched ? matched.codeId : null,
-      });
-    } else {
-      this.loadingSheetService.LSForm.patchValue({
-        mF_TransportMode: null,
-      });
     }
   }
 
@@ -360,7 +309,7 @@ export class LSUpdatePopupComponent {
 
   getLoadinglist() {
     const form = this.loadingSheetService.LSForm;
-    if (form.get('loadingBy')?.valid && form.get('nextStopLocation')?.valid && form.get('rateType')?.valid && form.get('lsType')?.valid) {
+    if (form.get('loadingBy')?.valid && form.get('nextStopLocation')?.valid && form.get('rateType')?.valid && form.get('mF_TransportMode')?.valid) {
       this.getDocketListForMFDetail();
       this.isgetLoadingList = true;
     } else {
@@ -369,7 +318,7 @@ export class LSUpdatePopupComponent {
       form.get('nextStopLocation')?.markAsTouched();
       form.get('rateType')?.markAsTouched();
       form.get('lsType')?.markAsTouched();
-      // form.get('mF_TransportMode')?.markAsTouched();
+      form.get('mF_TransportMode')?.markAsTouched();
     }
   }
 
@@ -437,79 +386,18 @@ export class LSUpdatePopupComponent {
     const checked = event.target.checked;
     const formArray = this.loadingSheetService.docketFormArray;
 
-    let targetClass = this.selectedServiceClass;
-
-    if (checked && !targetClass) {
-       for(let group of formArray.controls) {
-         if (!group.value.message) {
-            targetClass = group.get('service_Class')?.value;
-            if (targetClass) break;
-         }
-       }
-    }
-
     formArray.controls.forEach((group: any) => {
-      if (!group.value.message) { 
-        const rowClass = group.get('service_Class')?.value;
-        if (checked && (!targetClass || rowClass === targetClass)) {
-           group.get('isChecked')?.enable({ emitEvent: false });
-           group.get('isChecked')?.setValue(true, { emitEvent: false });
-        } else if (checked) {
-           group.get('isChecked')?.setValue(false, { emitEvent: false });
-           group.get('isChecked')?.disable({ emitEvent: false });
-        } else {
-           group.get('isChecked')?.setValue(false, { emitEvent: false });
-           group.get('isChecked')?.enable({ emitEvent: false });
-        }
+      if (!group.value.message) { // message wali row par checkbox nathi
+        group.get('isChecked')?.setValue(checked, { emitEvent: false });
       }
     });
-
-    this.updateSelectedCount();
-  }
-
-  clearSelection() {
-    const formArray = this.loadingSheetService.docketFormArray;
-    formArray.controls.forEach((group: any) => {
-      if (!group.value.message) {
-        group.get('isChecked')?.setValue(false, { emitEvent: false });
-        group.get('isChecked')?.enable({ emitEvent: false });
-      }
-    });
-
-    // Reset select all checkbox in DOM
-    const selectAllCheckbox = document.querySelector('thead input[type="checkbox"]') as HTMLInputElement;
-    if (selectAllCheckbox) {
-      selectAllCheckbox.checked = false;
-    }
 
     this.updateSelectedCount();
   }
 
   updateSelectedCount() {
     const formArray = this.loadingSheetService.docketFormArray;
-    let selected = formArray.controls.filter((g: any) => g.get('isChecked')?.value);
-    
-    if (selected.length > 0) {
-      this.selectedServiceClass = selected[0].get('service_Class')?.value;
-      this.selectedServiceClassName = selected[0].get('service_ClassName')?.value;
-    } else {
-      this.selectedServiceClass = null;
-      this.selectedServiceClassName = null;
-    }
-
-    formArray.controls.forEach((group: any) => {
-      const isCheckedControl = group.get('isChecked');
-      const rowServiceClass = group.get('service_Class')?.value;
-      
-      if (this.selectedServiceClass && this.selectedServiceClass !== rowServiceClass) {
-         isCheckedControl?.disable({ emitEvent: false });
-      } else {
-         isCheckedControl?.enable({ emitEvent: false });
-      }
-    });
-
-    console.log('Selected Service Class:', this.selectedServiceClass);
-
+    let selected = formArray.controls.filter((g: any) => g.value.isChecked);
     this.totalDocketSelected = selected.length;
     // SUM calculation
     this.totalPkgs = selected.reduce((sum: number, row: any) => {
@@ -596,7 +484,7 @@ export class LSUpdatePopupComponent {
           mathadiDate: new Date(this.loadingSheetService.LSForm.value.mathadiDate).toISOString(),
           vendorCode: this.loadingSheetService.LSForm.value.vendorCode ? this.loadingSheetService.LSForm.value.vendorCode : '',
           vehno: this.loadingSheetService.LSForm.value.vehno ? this.loadingSheetService.LSForm.value.vehno : '',
-          lsType:(this.loadingSheetService.LSForm.value.lsType ? this.loadingSheetService.LSForm.value.lsType : ''),
+          lsType: this.loadingSheetService.LSForm.value.lsType ? this.loadingSheetService.LSForm.value.lsType : '',
           loadingBy: this.loadingSheetService.LSForm.value.loadingBy ? this.loadingSheetService.LSForm.value.loadingBy : '',
           nextStopLocation: this.loadingSheetService.LSForm.value.nextStopLocation ? this.loadingSheetService.LSForm.value.nextStopLocation : '',
           rateType: this.loadingSheetService.LSForm.value.rateType ? this.loadingSheetService.LSForm.value.rateType : '',

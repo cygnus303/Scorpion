@@ -55,19 +55,6 @@ export class LSUpdateNewPopupComponent {
 
   public LsTypeList: any[] = [];
   public transportModeList: any[] = [];
-
-  public config = {
-    fromDateStr: new Date(new Date().setDate(new Date().getDate() - 29)),
-    toDateStr: new Date()
-  };
-
-  onDateRangeSelected(event: { fromDate: Date, toDate: Date, rangeType: string }) {
-    this.config.fromDateStr = event.fromDate;
-    this.config.toDateStr = event.toDate;
-    this.loadingSheetService.LSForm.patchValue({
-      reportrange: [event.fromDate, event.toDate]
-    });
-  }
   constructor(
     public loadingSheetService: LoadingSheetService,
     public generalMasterService: GeneralMasterService,
@@ -90,11 +77,6 @@ export class LSUpdateNewPopupComponent {
     this.docketService.loginUserList.Type = type;
     this.isgetLoadingList = type === 'ULS' ? true : false;
     this.loadingSheetService.buildForm();
-    const range = this.loadingSheetService.LSForm?.value?.reportrange;
-    if (range && range[0] && range[1]) {
-      this.config.fromDateStr = new Date(range[0]);
-      this.config.toDateStr = new Date(range[1]);
-    }
     this.fetchPreparedByEmployee();
 
     if (type === 'ULS') {
@@ -169,24 +151,28 @@ export class LSUpdateNewPopupComponent {
   }
 
   onLsTypeChange(event: any) {
-    this.loadingSheetService.LSForm.get('transportMode')?.setValue(null);
-    if (event && event.TransportModeId) {
-      this.basicDetailService.getGeneralMasterList('TRN', '', event.TransportModeId).subscribe({
-        next: (response: any) => {
-          if (response && response.success) {
-            this.transportModeList = response.data;
-          } else {
-            this.transportModeList = [];
-          }
-        },
-        error: (err: any) => {
-          console.error('Error fetching Transport Modes', err);
-          this.transportModeList = [];
-        }
+    const selectedLsType =
+      typeof event === 'string'
+        ? this.LsTypeList.find((x: any) => x.ServiceType === event)
+        : event;
+
+    if (selectedLsType) {
+      const targetDesc =
+        String(selectedLsType.ServiceType ?? '').trim().toUpperCase() === 'AIR'
+          ? 'AIR'
+          : 'ROAD';
+      const list = this.generalMasterService.LsTransportModeData || [];
+      const matched = list.find(
+        (m: any) => String(m.codeDesc ?? '').trim().toUpperCase() === targetDesc
+      );
+
+      this.loadingSheetService.LSForm.patchValue({
+        mF_TransportMode: matched ? matched.codeId : targetDesc === 'AIR' ? 'A' : 'S',
       });
     } else {
-      // fallback to clear if no LS Type is selected
-      this.transportModeList = [];
+      this.loadingSheetService.LSForm.patchValue({
+        mF_TransportMode: null,
+      });
     }
   }
 
@@ -428,7 +414,7 @@ export class LSUpdateNewPopupComponent {
       rateType: this.loadingSheetService.LSForm.value.rateType || '',
       baseCompanyCode: this.docketService.loginUserList.Companycode
     }
-    this.loadingSheetApiService.newgetDocketListForMF(payload).subscribe({
+    this.loadingSheetApiService.getDocketListForMF(payload).subscribe({
       next: (response) => {
         this.isLoadingSheet = false;
         if (response && Array.isArray(response)) {
@@ -610,7 +596,7 @@ export class LSUpdateNewPopupComponent {
           mathadiDate: new Date(this.loadingSheetService.LSForm.value.mathadiDate).toISOString(),
           vendorCode: this.loadingSheetService.LSForm.value.vendorCode ? this.loadingSheetService.LSForm.value.vendorCode : '',
           vehno: this.loadingSheetService.LSForm.value.vehno ? this.loadingSheetService.LSForm.value.vehno : '',
-          lsType: this.selectedServiceClassName || (this.loadingSheetService.LSForm.value.lsType ? this.loadingSheetService.LSForm.value.lsType : ''),
+          lsType:(this.loadingSheetService.LSForm.value.lsType ? this.loadingSheetService.LSForm.value.lsType : ''),
           loadingBy: this.loadingSheetService.LSForm.value.loadingBy ? this.loadingSheetService.LSForm.value.loadingBy : '',
           nextStopLocation: this.loadingSheetService.LSForm.value.nextStopLocation ? this.loadingSheetService.LSForm.value.nextStopLocation : '',
           rateType: this.loadingSheetService.LSForm.value.rateType ? this.loadingSheetService.LSForm.value.rateType : '',
