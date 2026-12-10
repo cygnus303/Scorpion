@@ -155,19 +155,18 @@ export class LSUpdatePopupComponent {
         ? this.LsTypeList.find((x: any) => x.ServiceType === event)
         : event;
 
-    if (selectedLsType && (selectedLsType.TransportModeId || selectedLsType.TransportMode)) {
+    if (selectedLsType) {
+      const targetDesc =
+        String(selectedLsType.ServiceType ?? '').trim().toUpperCase() === 'AIR'
+          ? 'AIR'
+          : 'ROAD';
       const list = this.generalMasterService.LsTransportModeData || [];
-      const modeName = String(selectedLsType.TransportMode ?? '').trim().toUpperCase();
-
-      const matched =
-        list.find((m: any) => String(m.codeDesc ?? '').trim().toUpperCase() === modeName) ||
-        list.find((m: any) => {
-          const desc = String(m.codeDesc ?? '').trim().toUpperCase();
-          return desc && modeName && (modeName.includes(desc) || desc.includes(modeName));
-        });
+      const matched = list.find(
+        (m: any) => String(m.codeDesc ?? '').trim().toUpperCase() === targetDesc
+      );
 
       this.loadingSheetService.LSForm.patchValue({
-        mF_TransportMode: matched ? matched.codeId : null,
+        mF_TransportMode: matched ? matched.codeId : targetDesc === 'AIR' ? 'A' : 'S',
       });
     } else {
       this.loadingSheetService.LSForm.patchValue({
