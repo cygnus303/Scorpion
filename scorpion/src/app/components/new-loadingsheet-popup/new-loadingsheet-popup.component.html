@@ -46,10 +46,10 @@
             <div class="form-group-input">
               <label class="form-label d-flex align-items-center gap-2 fw-bold"> Next Stop Location</label>
               <ng-select class="noFoundTextColor required2 clear-icon remove-select-color"
-                placeholder="Select Next Stop Location" formControlName="nextStopLocation" appFocusNext
+                placeholder="Select Next Stop Location" formControlName="nextStopLocation"
                 notFoundText="No matches found"
                 [ngClass]="{ 'border-danger': loadingSheetService.LSForm.get('nextStopLocation')?.invalid  && loadingSheetService.LSForm.get('nextStopLocation')?.touched }"
-                (search)="getLocationDetail($event)" [notFoundText]="nextLocationValue"
+                (search)="getLocationDetail($event)" (change)="onNextStopLocationChange($event)" [notFoundText]="nextLocationValue"
                 (open)="resetNextLocationDropdown()" [readonly]="isgetLoadingList">
                 <ng-option *ngFor="let item of locationData" [value]="item.id">
                   <strong>{{ item.id }}</strong> : {{ item.text }}
