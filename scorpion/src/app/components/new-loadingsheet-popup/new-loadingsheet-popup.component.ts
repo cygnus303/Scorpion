@@ -333,6 +333,21 @@ export class LSUpdateNewPopupComponent {
     this.nextLocationValue = 'Please enter at least 1 characters';
   }
 
+  onNextStopLocationChange(event: any) {
+    const selectedLoc = (event?.id ?? event ?? '').toString().trim().toUpperCase();
+    const loginLoc = (this.docketService.loginUserList?.LocationCode || this.docketService.Location || '')
+      .toString()
+      .trim()
+      .toUpperCase();
+
+    if (selectedLoc && loginLoc && selectedLoc === loginLoc) {
+      this.loadingSheetService.LSForm.get('nextStopLocation')?.setValue(null, { emitEvent: false });
+      this.sweetAlertService.info(
+        `Next Stop Location cannot be the same as your login location (${loginLoc}). Please select a different location.`
+      );
+    }
+  }
+
   getVehicleNumberDetail(event: any) {
     const searchText = event.term;
     if (!searchText || searchText.length < 1) {
