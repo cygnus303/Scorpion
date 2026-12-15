@@ -299,6 +299,8 @@ export class HccFinacialeditListComponent implements OnInit, OnDestroy {
   }
 
   hCCCancellation(row: any) {
+    this.isLoading = true;
+    this.sweetAlertService.showLoading('Cancelling...', `Please wait while HCC ${row.HCNumber} is being cancelled...`);
     const payload = {
       "baseUserName": this.docketService.loginUserList.BaseUserName,
       "documentNo": row.DocumentNo,
@@ -311,12 +313,14 @@ export class HccFinacialeditListComponent implements OnInit, OnDestroy {
           this.fetchHCCList();
         }
         else {
+          this.isLoading = false;
           this.sweetAlertService.error(response.Msg);
         }
       },
       error: (err: any) => {
         this.isLoading = false;
-        console.error('Error fetching HCC List', err);
+        console.error('Error cancelling HCC', err);
+        this.sweetAlertService.error(err?.error?.message || err?.message || 'Error occurred while cancelling HCC.');
       }
     });
   }
