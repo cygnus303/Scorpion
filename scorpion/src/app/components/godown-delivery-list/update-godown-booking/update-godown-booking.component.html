@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="godown-booking-header d-flex align-items-center justify-content-between">
       <div class="modal-title-text">
-        Update Godown Booking — {{ selectedDockets.length }} Docket(s) · {{ deliveryType }} · Booking Branch {{ bookingBranch }}
+        Update Godown Booking — {{ selectedDockets.length }} Docket(s) · Booking Branch {{ bookingBranch }}
       </div>
       <button type="button" class="btn-close-modal" (click)="closeModal()" aria-label="Close">×</button>
     </div>
@@ -11,7 +11,7 @@
     <!-- Body -->
     <div class="godown-booking-body">
       <!-- 4 Top Info Cards -->
-      <div class="top-info-grid">
+      <!-- <div class="top-info-grid">
         <div class="info-box">
           <label class="info-label">GB NO.</label>
           <input type="text" class="info-input" [value]="previewGbNo" readonly>
@@ -28,7 +28,7 @@
           <label class="info-label">TOTAL PKGS / WT</label>
           <input type="text" class="info-input" [value]="totalPkgs + ' pkgs / ' + (totalWt | number:'1.2-2') + ' Kg'" readonly>
         </div>
-      </div>
+      </div> -->
 
       <!-- Table of Dockets -->
       <div class="table-container">
@@ -62,7 +62,7 @@
                 {{ row.BillingPartyCode ? (row.BillingPartyCode + ' : ' + row.BillingPartyName) : (row.BillingParty || row.party || '—') }}
               </td>
               <td>
-                <span class="delivery-type-pill">{{ row.PkpDelType || deliveryType }}</span>
+                <span class="delivery-type-pill">{{ row.PkpDelType }}</span>
               </td>
               <td style="text-align: center;">{{ row.Pkgs || row.pkgsno || 0 }}</td>
               <td style="text-align: center;">{{ (row.ActualWt || row.actuwt || row.weight || 0) | number:'1.0-2' }}</td>

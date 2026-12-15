@@ -26,7 +26,15 @@ export class UpdateGodownBookingComponent implements OnInit, OnDestroy {
     public dynamicDataService: DynamicDataService
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+     const saved = localStorage.getItem("loginUserList");
+    if (saved) {
+      this.docketService.loginUserList = JSON.parse(saved);
+      this.docketService.Location = this.docketService.loginUserList.LocationCode;
+      this.docketService.BaseUserCode = this.docketService.loginUserList.UserId;
+      this.docketService.baseUsername = this.docketService.loginUserList.BaseUserName;
+    }
+  }
 
   ngOnDestroy(): void {
     document.body.style.overflow = '';
@@ -46,11 +54,11 @@ export class UpdateGodownBookingComponent implements OnInit, OnDestroy {
   }
 
   get bookingBranch(): string {
-    return this.docketService.loginUserList?.LocationCode || this.docketService.Location || 'PIM';
+    return this.docketService.loginUserList?.LocationCode || '';
   }
 
   get finYear(): string {
-    const fy = String(this.docketService.loginUserList?.FinYear || this.docketService.FinYear || '2627');
+    const fy = String(this.docketService.loginUserList?.FinYear || '');
     if (fy.includes('-')) {
       const parts = fy.split('-');
       if (parts.length === 2) {
@@ -60,31 +68,31 @@ export class UpdateGodownBookingComponent implements OnInit, OnDestroy {
     return fy;
   }
 
-  get deliveryType(): string {
-    if (this.selectedDockets.length === 0) return 'Godown-Door';
-    return this.selectedDockets[0].PkpDelType || 'Godown-Door';
-  }
+  // get deliveryType(): string {
+  //   if (this.selectedDockets.length === 0) return 'Godown-Door';
+  //   return this.selectedDockets[0].PkpDelType || 'Godown-Door';
+  // }
 
-  get previewGbNo(): string {
-    const nextSeq = '000014';
-    return `GHB/${this.bookingBranch}/${this.finYear}/${nextSeq} (on submit)`;
-  }
+  // get previewGbNo(): string {
+  //   const nextSeq = '000014';
+  //   return `GHB/${this.bookingBranch}/${this.finYear}/${nextSeq} (on submit)`;
+  // }
 
-  get bookingDateFormatted(): string {
-    const now = new Date();
-    const day = String(now.getDate()).padStart(2, '0');
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const month = months[now.getMonth()];
-    const year = now.getFullYear();
-    return `${day}-${month}-${year}`;
-  }
+  // get bookingDateFormatted(): string {
+  //   const now = new Date();
+  //   const day = String(now.getDate()).padStart(2, '0');
+  //   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  //   const month = months[now.getMonth()];
+  //   const year = now.getFullYear();
+  //   return `${day}-${month}-${year}`;
+  // }
 
-  get totalPkgs(): number {
-    return this.selectedDockets.reduce((sum, row) => {
-      const p = Number(row.Pkgs !== undefined ? row.Pkgs : (row.pkgsno || 0));
-      return sum + (isNaN(p) ? 0 : p);
-    }, 0);
-  }
+  // get totalPkgs(): number {
+  //   return this.selectedDockets.reduce((sum, row) => {
+  //     const p = Number(row.Pkgs !== undefined ? row.Pkgs : (row.pkgsno || 0));
+  //     return sum + (isNaN(p) ? 0 : p);
+  //   }, 0);
+  // }
 
   get totalWt(): number {
     return this.selectedDockets.reduce((sum, row) => {
