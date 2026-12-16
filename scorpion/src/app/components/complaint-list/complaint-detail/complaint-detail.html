@@ -79,7 +79,7 @@
                         </div>
                         <div class="cd-cell">
                             <span class="cd-label">Complaint Date</span>
-                            <span class="cd-val">{{ complaintResponse?.compalaintDate || '--' }}</span>
+                            <span class="cd-val">{{ (complaintResponse?.compalaintDate | date:'dd MMM yyyy') || '--' }}</span>
                         </div>
                         <div class="cd-cell">
                             <span class="cd-label">Priority</span>
@@ -189,11 +189,11 @@
                         </div>
                         <div class="cd-cell">
                             <span class="cd-label">Added Date</span>
-                            <span class="cd-val">{{ complaintResponse?.createdDate ? (complaintResponse.createdDate | date:'dd/MM/yyyy') : '--' }}</span>
+                            <span class="cd-val">{{ complaintResponse?.createdDate ? (complaintResponse.createdDate | date:'dd MMM yyyy') : '--' }}</span>
                         </div>
                         <div class="cd-cell">
                             <span class="cd-label">Last Update Date</span>
-                            <span class="cd-val">{{ complaintResponse?.updateDate || '--' }}</span>
+                            <span class="cd-val">{{ (complaintResponse?.updateDate  | date:'dd MMM yyyy') || '--' }}</span>
                         </div>
                         <div class="cd-cell">
                             <span class="cd-label">Closed By</span>
@@ -330,7 +330,7 @@
                                     <td class="fw-semibold text-dark">{{ history?.escalatedTo || '--' }}</td>
                                     <td class="text-muted">{{ history?.escalatedEmail || '--' }}</td>
                                     <td class="text-nowrap">
-                                        <span class="date-chip">{{ history?.escalatedDate || '--' }}</span>
+                                        <span class="date-chip">{{ (history?.escalatedDate | date:'dd MMM yyyy') || '--' }}</span>
                                     </td>
                                     <td>{{ history?.remark || '--' }}</td>
                                 </tr>
