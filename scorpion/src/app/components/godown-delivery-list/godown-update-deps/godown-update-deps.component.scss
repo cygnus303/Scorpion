@@ -19,8 +19,8 @@
 
 .godown-deps-dialog {
   background: #ffffff;
-  width: 98%;
-  max-width: 1520px;
+  width: 94%;
+  max-width: 1380px;
   border-radius: 10px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
   display: flex;
@@ -85,15 +85,13 @@
   overflow-x: auto;
   overflow-y: auto;
   max-height: 60vh;
-  min-height: 140px;
   background: #fdfbfd;
 }
 
 // Table Structure overrides
 .depsf-tbl {
   width: 100%;
-  min-width: 1650px;
-  font-size: 11px !important;
+  font-size: 11.5px !important;
 
   thead {
     position: sticky;
@@ -102,10 +100,11 @@
   }
 
   th {
-    padding: 10px 8px;
+    padding: 10px 7px;
     font-weight: 700 !important;
     font-size: 11px !important;
-    white-space: nowrap;
+    line-height: 1.25;
+    white-space: normal;
 
     &.th-info {
       background: #e8eaf6;
@@ -130,11 +129,12 @@
 
   tbody {
     td {
-      font-size: 11px !important;
+      padding: 9px 7px;
+      font-size: 11.5px !important;
       vertical-align: middle;
 
       .form-control, .form-select {
-        font-size: 11px !important;
+        font-size: 11.5px !important;
       }
     }
   }
@@ -159,13 +159,10 @@
 
   .ms-panel {
     display: none;
-    position: absolute;
-    top: 30px;
-    left: 0;
-    right: 0;
-    max-height: 150px;
+    position: fixed;
+    max-height: 190px;
     overflow-y: auto;
-    z-index: 100;
+    z-index: 10070;
     background: #ffffff;
 
     label {

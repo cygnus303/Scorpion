@@ -31,11 +31,11 @@ export class GodownUpdateDepsComponent implements OnInit, OnDestroy {
   public isSaved: boolean = false;
   public damageTypes: any[] = [];
   public activeBoxDropdownIndex: number | null = null;
+  public boxDropdownStyle: Record<string, string> = {};
   public hasExistingDeps: boolean = false;
 
   public depsTypeList = [
-    { value: 'D', label: '🔴 Damage' },
-    { value: 'S', label: '🟠 Shortage' }
+    { value: 'D', label: '🔴 Damage' }
   ];
 
   constructor(
@@ -85,7 +85,8 @@ export class GodownUpdateDepsComponent implements OnInit, OnDestroy {
     const boxIds: string[] = [];
     const pkgsCount = Number(item.deliveredPkgs !== undefined ? item.deliveredPkgs :
                             (item.pkgsno !== undefined ? item.pkgsno :
-                            (item.Pkgs !== undefined ? item.Pkgs : 0))) || 0;
+                            (item.DelPkgs !== undefined ? item.DelPkgs :
+                            (item.Pkgs !== undefined ? item.Pkgs : 0)))) || 0;
 
     const dockno = item.dockno || item.LRNumber || item.lrNo || item.docket || '';
     const docketsf = item.docksf || item.docketsf || '';
@@ -99,14 +100,12 @@ export class GodownUpdateDepsComponent implements OnInit, OnDestroy {
       this.fetchDamageTypes();
     }
 
-    const totalPkgsVal = Number(item.bkG_PKGSNO || item.totalPkgs || item.Pkgs || pkgsCount || 1);
+    const totalPkgsVal = Number(item.bkG_PKGSNO || item.totalPkgs || item.DelPkgs || item.Pkgs || pkgsCount || 0);
     const initialAffectedPkgs = Number(item.selectedBoxIds ? item.selectedBoxIds.length :
                                       (item.affectedPkgs || item.affectedQty || 0));
 
     let initialAffectedInvVal = Number(item.affectedInvVal || 0.00);
-    const invval = Number(item.invval !== undefined ? item.invval :
-                          (item.InvoiceValue !== undefined ? item.InvoiceValue :
-                          (item.InvVal !== undefined ? item.InvVal : 0))) || 0;
+    const invval = Number(item.invval) || Number(item.Invval) || Number(item.InvoiceValue) || Number(item.InvVal) || 0;
 
     if (!item.affectedInvVal && totalPkgsVal > 0 && initialAffectedPkgs > 0) {
       initialAffectedInvVal = Number(((invval / totalPkgsVal) * initialAffectedPkgs).toFixed(2));
@@ -143,9 +142,9 @@ export class GodownUpdateDepsComponent implements OnInit, OnDestroy {
     this.isSaved = false;
     this.activeBoxDropdownIndex = null;
 
-    this.drsNo = docket.DRSNo || docket.drsNo || docket.GDNo || 'Godown Delivery';
-    this.depsNo = docket.LRNumber || docket.dockno || docket.lrNo || '—';
-    this.dateStr = docket.LRDateText || docket.LRDate || new Date().toISOString();
+    this.drsNo = docket.DRSNo || docket.drsNo || docket.GDNo || '';
+    this.depsNo = docket.LRNumber || docket.dockno || docket.lrNo || '';
+    this.dateStr = docket.LRDateText || docket.LRDate || '';
     this.totalDeliveredDockets = 1;
 
     this.initForm();
@@ -153,73 +152,22 @@ export class GodownUpdateDepsComponent implements OnInit, OnDestroy {
     formArray.clear();
 
     const existing = docket.depsData;
-    if (existing && Array.isArray(existing) && existing.length > 0) {
+    const damageRows = Array.isArray(existing)
+      ? existing.filter((item: any) => (item.depstype || item.depsTyp) !== 'S')
+      : (existing && typeof existing === 'object' && (existing.depstype || existing.depsTyp) !== 'S' ? [existing] : []);
+
+    if (damageRows.length > 0) {
       this.hasExistingDeps = true;
-      existing.forEach((item: any) => {
-        formArray.push(this.createDocketFormGroup({ ...docket, ...item }));
+      damageRows.forEach((item: any) => {
+        formArray.push(this.createDocketFormGroup({ ...docket, ...item, depstype: 'D' }));
       });
-    } else if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
-      this.hasExistingDeps = true;
-      formArray.push(this.createDocketFormGroup({ ...docket, ...existing }));
     } else {
       this.hasExistingDeps = false;
       formArray.push(this.createDocketFormGroup({ ...docket, depstype: 'D' }));
     }
 
-    // Try fetching real invoice value if 0
-    const firstGroup = formArray.at(0) as FormGroup;
-    if (firstGroup && firstGroup.get('invval')?.value === 0 && docket.LRNumber) {
-      this.thcMasterService.getDocketInvoiceDetails(docket.LRNumber).subscribe({
-        next: (res: any) => {
-          if (res && res.success && res.data) {
-            const val = Number(res.data.invval || res.data.invoiceValue || res.data.InvVal || 0);
-            if (val > 0) {
-              formArray.controls.forEach((c: any) => {
-                c.get('invval')?.setValue(val);
-                this.recalculateInvVal(c);
-              });
-            }
-          }
-        },
-        error: () => {}
-      });
-    }
-
     this.fetchDamageTypes();
     this.showModal = true;
-  }
-
-  addRow() {
-    if (this.docketsArray.length >= 2) return;
-
-    const row0 = this.docketsArray.at(0)?.value || {};
-    if (!row0.depstype) {
-      this.docketsArray.at(0)?.get('depstype')?.setValue('D');
-      row0.depstype = 'D';
-    }
-    const firstType = row0.depstype;
-    const nextType = firstType === 'D' ? 'S' : 'D';
-
-    const newDocketItem = {
-      ...this.currentDocket,
-      ...row0,
-      depstype: nextType,
-      damageType: null,
-      severity: null,
-      remarks: '',
-      fileAttached: false,
-      fileName: '',
-      fileUrl: null,
-      fileBase64: '',
-      selectedBoxIds: [],
-      affectedPkgs: 0,
-      affectedInvVal: 0
-    };
-
-    this.docketsArray.push(this.createDocketFormGroup(newDocketItem));
-    if (nextType === 'D') {
-      this.fetchDamageTypes();
-    }
   }
 
   removeRow(index: number) {
@@ -240,24 +188,6 @@ export class GodownUpdateDepsComponent implements OnInit, OnDestroy {
       row.get('severity')?.setValue(null);
       this.removeFile(index);
     }
-
-    // When 2 rows exist, ensure uniqueness: the other row automatically flips to the opposite type
-    if (this.docketsArray.length > 1 && depstype) {
-      const otherIndex = index === 0 ? 1 : 0;
-      const otherRow = this.docketsArray.at(otherIndex) as FormGroup;
-      const flippedType = depstype === 'D' ? 'S' : 'D';
-
-      if (otherRow.get('depstype')?.value !== flippedType) {
-        otherRow.get('depstype')?.setValue(flippedType);
-        if (flippedType === 'D') {
-          this.fetchDamageTypes();
-        } else {
-          otherRow.get('damageType')?.setValue(null);
-          otherRow.get('severity')?.setValue(null);
-          this.removeFile(otherIndex);
-        }
-      }
-    }
   }
 
   onDamageTypeChange(index: number, event: any) {
@@ -269,9 +199,23 @@ export class GodownUpdateDepsComponent implements OnInit, OnDestroy {
     event.stopPropagation();
     if (this.activeBoxDropdownIndex === index) {
       this.activeBoxDropdownIndex = null;
-    } else {
-      this.activeBoxDropdownIndex = index;
+      return;
     }
+
+    const trigger = event.currentTarget as HTMLElement | null;
+    if (trigger) {
+      const rect = trigger.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom - 12;
+      const openUpward = spaceBelow < 160 && rect.top > spaceBelow;
+      this.boxDropdownStyle = {
+        left: `${rect.left}px`,
+        width: `${Math.max(rect.width, 165)}px`,
+        top: openUpward ? 'auto' : `${rect.bottom + 2}px`,
+        bottom: openUpward ? `${window.innerHeight - rect.top + 2}px` : 'auto'
+      };
+    }
+
+    this.activeBoxDropdownIndex = index;
   }
 
   closeBoxDropdowns() {
@@ -305,19 +249,16 @@ export class GodownUpdateDepsComponent implements OnInit, OnDestroy {
 
       const affectedPkgsCount = newSelected.length;
       row.get('affectedPkgs')?.setValue(affectedPkgsCount);
-      this.recalculateInvVal(row);
-    }
-  }
 
-  recalculateInvVal(row: FormGroup) {
-    const affectedPkgs = Number(row.get('affectedPkgs')?.value) || 0;
-    const invval = Number(row.get('invval')?.value) || 0;
-    const totalPkgs = Number(row.get('bkG_PKGSNO')?.value) || Number(row.get('pkgsno')?.value) || 1;
-    let rawVal = 0.00;
-    if (totalPkgs > 0 && affectedPkgs > 0) {
-      rawVal = Number(((invval / totalPkgs) * affectedPkgs).toFixed(2));
+      const invval = +row.get('invval')?.value || 0;
+      const totalPkgs = +row.get('bkG_PKGSNO')?.value || +row.get('pkgsno')?.value || 0;
+      let rawVal = 0.00;
+      if (totalPkgs > 0 && affectedPkgsCount > 0) {
+        rawVal = (invval / totalPkgs) * affectedPkgsCount;
+        rawVal = Number(rawVal.toFixed(2));
+      }
+      row.get('affectedInvVal')?.setValue(rawVal);
     }
-    row.get('affectedInvVal')?.setValue(rawVal);
   }
 
   isBoxSelected(rowIndex: number, boxId: string): boolean {
@@ -417,7 +358,7 @@ export class GodownUpdateDepsComponent implements OnInit, OnDestroy {
     });
 
     if (activeRows.length === 0) {
-      this.sweetAlertService.warning('Please declare at least one DEPS record (Damage/Shortage) with selected boxes.');
+      this.sweetAlertService.warning('Please declare at least one DEPS record (Damage) with selected boxes.');
       return;
     }
 
@@ -428,7 +369,7 @@ export class GodownUpdateDepsComponent implements OnInit, OnDestroy {
         docket: v.dockno || '',
         docketsf: v.docketsf || '',
         pkgsDelivered: v.pkgsno || 0,
-        totWeight: 0,
+        totWeight: Number(this.currentDocket?.deliveredWt ?? this.currentDocket?.DelWts ?? this.currentDocket?.ActualWt ?? 0) || 0,
         affectedQty: v.affectedPkgs || 0,
         affectedWeight: 0,
         affectedInvVal: v.affectedInvVal || 0,
