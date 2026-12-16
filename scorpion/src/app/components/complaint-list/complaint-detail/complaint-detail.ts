@@ -239,6 +239,27 @@ export class ComplaintDetail {
     });
   }
 
+  formatDisplayDate(dateVal: any): string {
+    if (!dateVal) return '--';
+    const str = String(dateVal).trim();
+    if (!str || str === '-' || str === '—') return '--';
+
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const dmyMatch = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/.exec(str);
+    if (dmyMatch) {
+      const day = dmyMatch[1].padStart(2, '0');
+      const monthIdx = Number(dmyMatch[2]) - 1;
+      const year = dmyMatch[3];
+      if (monthIdx >= 0 && monthIdx < 12) {
+        return `${day} ${months[monthIdx]} ${year}`;
+      }
+    }
+
+    const d = new Date(str);
+    if (isNaN(d.getTime())) return str;
+    return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
   getStatusBadgeClass(status: string): string {
     const s = (status || '').trim().toLowerCase();
     if (s === 'closed' || s === 'resolved') return 'status-closed';
