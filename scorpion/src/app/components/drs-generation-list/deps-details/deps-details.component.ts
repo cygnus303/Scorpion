@@ -16,6 +16,7 @@ export class DepsDetailsComponent {
   env = environment;
   public modalRef!: BsModalRef;
   public drsNo: string = '';
+  public drsNoLabel: string = 'DRS NO';
   public depsNo: string = '';
   public dateStr: string = '';
   public vendorName: string = '';
@@ -31,7 +32,19 @@ export class DepsDetailsComponent {
   constructor(private modalService: BsModalService,private docketService: DocketService,private thcMasterService: THCMasterService) {}
 
   showPopup(data: any) {
-    this.drsNo = data.drsNo || data.thcNo;
+    if (data?.drsNo) {
+      this.drsNo = data.drsNo;
+      this.drsNoLabel = 'DRS NO';
+    } else if (data?.thcNo) {
+      this.drsNo = data.thcNo;
+      this.drsNoLabel = 'THC NO';
+    } else if (data?.LRNumber) {
+      this.drsNo = data.LRNumber;
+      this.drsNoLabel = 'LR NO';
+    } else {
+      this.drsNo = '';
+      this.drsNoLabel = 'DOCUMENT NO';
+    }
     this.depsNo = data.depsNo ;
     this.vendorName = data.vendorName ;
     this.totalDeliveredDockets = data.deliveredCount || data.totalDockets || 0;
