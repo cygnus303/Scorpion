@@ -157,6 +157,8 @@ export class GodownDeliveryViewComponent {
                 .gd-print-sheet { box-shadow: none !important; height: auto !important; max-height: none !important; overflow: visible !important; display: block !important; border: none !important; }
                 .godown-view-body { overflow: visible !important; max-height: none !important; }
                 .dockets-table-wrap { overflow: visible !important; max-height: none !important; }
+                .fields-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+                .audit-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
                 .no-print { display: none !important; }
              }
           </style>

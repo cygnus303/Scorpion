@@ -478,7 +478,23 @@
     }
 }
 
-@media (max-width: 768px) {
+@media print {
+    .fields-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        row-gap: 10px !important;
+        column-gap: 16px !important;
+
+        .field-item.span-2 {
+            grid-column: span 2 !important;
+        }
+    }
+
+    .audit-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+}
+
+@media screen and (max-width: 768px) {
     .fields-grid-3 {
         grid-template-columns: 1fr;
 
