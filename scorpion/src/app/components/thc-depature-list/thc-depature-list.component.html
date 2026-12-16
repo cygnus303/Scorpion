@@ -98,6 +98,7 @@
                         <th style="text-align:center">THC No</th>
                         <th style="text-align:center">THC Date</th>
                         <th style="text-align:center">THC Branch</th>
+                        <th style="text-align:center">Vehicle No.</th>
                         <th style="text-align:center">Transport Mode</th>
                         <th style="text-align:center">Service Type</th>
                         <th style="text-align:center">THC Route</th>
@@ -131,6 +132,7 @@
                         <td class="text-center"><a class="thc-link" (click)="openThcView(data.thcno)">{{ data.thcno }}</a></td>
                         <td class="text-center">{{ data.thcdt }}</td>
                         <td class="text-center">{{ data.thcbr }}</td>
+                        <td class="text-center">{{ data.vehicleNo }}</td>
                         <td class="text-center">
                             <span class="mf-mode-badge" [ngClass]="{'mf-mode-road':data.rut_cat === 'Road','mf-mode-air':data.rut_cat === 'Air' ,'mf-mode-train': data.rut_cat === 'Train'}">
                             {{ data.rut_cat }}

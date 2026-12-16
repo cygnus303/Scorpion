@@ -71,6 +71,14 @@ export class AddTicket {
     return (this.docketService.loginUserList?.UserId || this.docketService.BaseUserCode || '').toString();
   }
 
+  get closeByDisplay(): string {
+    const userId = (this.ticketForm?.get('closeBy')?.value || this.getLoggedUserId() || '').toString().trim();
+    const fromAssign = this.assignToList.find(u => u.userId === userId)?.userName;
+    if (fromAssign) return fromAssign;
+    const name = (this.userList?.userName || this.ticketForm?.get('userName')?.value || '').toString().trim();
+    return userId && name && name !== userId ? `${userId}: ${name}` : (userId || '-');
+  }
+
   showPopupAddTicket(apiCall?: () => any) {
     this.isLoading = true;
     this.modalRef = this.modalService.show(this.Templatepod, {
