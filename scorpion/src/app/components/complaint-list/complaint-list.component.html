@@ -157,7 +157,7 @@
                             <span *ngIf="!complaint.ticketType" class="text-muted">—</span>
                         </td>
                         <td class="text-center">{{ complaint.raisedBy || '—' }}</td>
-                        <td class="text-center">{{complaint.assignToId}}:{{ complaint.assignedTo || '—' }}</td>
+                        <td class="text-center">{{ complaint.assignedTo || '—' }}</td>
                         <td class="text-center">
                             <span class="badge rounded-pill px-3 py-1 border"
                                 [ngClass]="complaint.slaInHr === '-' ? 'text-secondary bg-light' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle'">
