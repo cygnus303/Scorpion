@@ -108,7 +108,7 @@
                         </div>
                         <div class="cd-cell">
                             <span class="cd-label">Assigned To</span>
-                            <span class="cd-val">{{ complaintResponse?.assignedTo || '--' }}</span>
+                            <span class="cd-val" *ngIf="complaintResponse?.assignToId">{{complaintResponse?.assignToId}}:{{ complaintResponse?.assignedTo || '--' }}</span>
                         </div>
 
                         <div class="cd-cell">
