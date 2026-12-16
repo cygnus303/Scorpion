@@ -2,14 +2,14 @@
   <div class="godown-deps-dialog" (click)="$event.stopPropagation()">
 
     <!-- Header -->
-    <div class="modal-header depsf-hdr py-3 px-4 d-flex justify-content-between align-items-center"
+    <div class="modal-header depsf-hdr py-2 px-4 d-flex justify-content-between align-items-center"
       (click)="closeBoxDropdowns()">
       <div class="depsf-hdr-left">
-        <h2 class="text-white mb-1 d-flex align-items-center gap-2 fs-5 m-0">
-          📋 DEPS Entry — <span>{{ depsNo }}</span>
+        <h2 class="text-white mb-0 d-flex align-items-center gap-2 fs-5 m-0">
+          📋 DEPS Entry — <span>{{ depsNo || '—' }}</span>
         </h2>
         <div class="depsf-sub text-white-50 fs-7 mt-1">
-          Delivery Exception Processing Sheet &nbsp;|&nbsp; DRS: <span>{{ drsNo }}</span>
+          Delivery Exception Processing Sheet &nbsp;|&nbsp; DRS: <span>{{ drsNo || '—' }}</span>
         </div>
       </div>
       <button type="button" class="btn-close btn-close-white ms-auto" aria-label="Close" (click)="closePopup()"></button>
@@ -25,25 +25,24 @@
     </div>
 
     <!-- Form Body with Table -->
-    <div class="depsf-body p-0" (click)="closeBoxDropdowns()" [formGroup]="depsForm">
+    <div class="depsf-body p-0" (click)="closeBoxDropdowns()" (scroll)="closeBoxDropdowns()" [formGroup]="depsForm">
       <table class="depsf-tbl table table-hover align-middle mb-0 border">
         <thead>
           <tr>
-            <th class="th-info text-center" style="min-width:36px;">#</th>
-            <th class="th-info" style="min-width:160px;">Docket No / Date</th>
-            <th class="th-info" style="min-width:110px;">ADD</th>
-            <th class="th-info" style="min-width:110px;">Org / Dest</th>
-            <th class="th-info text-center" style="min-width:85px;">Del Pkgs</th>
-            <th class="th-info" style="min-width:165px;">Box ID <span class="text-danger">*</span></th>
-            <th class="th-misc text-end" style="min-width:120px;">Invoice Value (₹)</th>
-            <th class="th-deps" style="min-width:170px; width:170px;">DEPS Type <span class="text-danger">*</span></th>
-            <th class="th-dmg" style="min-width:210px; width:210px;">Damage Type</th>
-            <th class="th-dmg" style="width:110px; max-width:110px;">Severity</th>
-            <th class="th-misc text-center" style="min-width:90px;">Affected Pkgs</th>
-            <th class="th-misc text-end" style="min-width:125px;">Affected Inv. Value</th>
-            <th class="th-misc" style="min-width:150px;">Remarks</th>
-            <th class="th-misc" style="min-width:180px;">File Upload <span class="text-warning" style="font-size:10px;">(* Mandatory for Damage)</span></th>
-            <th class="th-misc text-center" *ngIf="docketsArray.length > 1" style="min-width:40px;"></th>
+            <th class="th-info text-center" style="width:30px;">#</th>
+            <th class="th-info" style="width:105px;">Docket No / Date</th>
+            <th class="th-info" style="width:85px;">Org / Dest</th>
+            <th class="th-info text-center" style="width:60px;">Del Pkgs</th>
+            <th class="th-info" style="width:145px;">Box ID <span class="text-danger">*</span></th>
+            <th class="th-misc text-end" style="width:90px;">Invoice Value (₹)</th>
+            <th class="th-deps" style="width:120px;">DEPS Type <span class="text-danger">*</span></th>
+            <th class="th-dmg" style="width:180px;">Damage Type</th>
+            <th class="th-dmg" style="width:68px;">Severity</th>
+            <th class="th-misc text-center" style="width:72px;">Affected Pkgs</th>
+            <th class="th-misc text-end" style="width:92px;">Affected Inv. Value</th>
+            <th class="th-misc" style="width:125px;">Remarks</th>
+            <th class="th-misc" style="width:175px;">File Upload <span class="text-warning d-block" style="font-size:9px;">(* Mandatory)</span></th>
+            <th class="th-misc text-center" *ngIf="docketsArray.length > 1" style="width:34px;"></th>
           </tr>
         </thead>
         <tbody formArrayName="dockets">
@@ -53,19 +52,12 @@
 
             <!-- Docket No / Date -->
             <td>
-              <div class="fw-bold" style="font-size:12px; color:#1a237e;">
+              <div class="fw-bold" style="font-size:12.5px; color:#1a237e;">
                 {{ row.value.dockno }}{{ row.value.docketsf }}
               </div>
-              <div class="text-muted" style="font-size:10px;">
+              <div class="text-muted" style="font-size:10.5px;">
                 {{ formatDate(row.value.dockdt) }}
               </div>
-            </td>
-
-            <!-- ADD -->
-            <td style="white-space:nowrap;">
-              <span *ngIf="row.value.dockdt" class="badge bg-light text-dark border px-2 py-1 fs-7 fw-semibold">
-                {{ formatDate(row.value.dockdt) }}
-              </span>
             </td>
 
             <!-- Org / Dest -->
@@ -82,14 +74,14 @@
             </td>
 
             <!-- Box ID Checkbox Dropdown -->
-            <td style="min-width:165px; position: relative;">
+            <td style="width:145px; position: relative;">
               <div class="ms-dropdown" [class.open]="activeBoxDropdownIndex === i" (click)="$event.stopPropagation()">
                 <button type="button" class="form-select form-select-sm text-start"
                   [ngClass]="{ 'border-danger': row.value.depstype && (!row.value.selectedBoxIds || row.value.selectedBoxIds.length === 0) }"
                   (click)="toggleBoxDropdown(i, $event)">
                   {{ getSelectedBoxesLabel(i) }}
                 </button>
-                <div class="ms-panel card p-2 shadow border">
+                <div class="ms-panel card p-2 shadow border" [ngStyle]="activeBoxDropdownIndex === i ? boxDropdownStyle : null">
                   <label class="form-check d-flex align-items-center gap-2 mb-1" *ngFor="let boxId of row.value.boxIds"
                     [class.text-muted]="isBoxSelectedInOtherRow(i, boxId)"
                     [style.cursor]="isBoxSelectedInOtherRow(i, boxId) ? 'not-allowed' : 'pointer'">
@@ -112,13 +104,13 @@
             </td>
 
             <!-- Invoice Value -->
-            <td>
+            <td style="width:90px;">
               <input class="form-control form-control-sm text-end" type="number" [value]="row.value.invval" readonly
-                style="width:110px; background-color: #f1f5f9; color: #1a237e; font-weight: 600;" />
+                style="width:100%; background-color: #f1f5f9; color: #1a237e; font-weight: 600;" />
             </td>
 
             <!-- DEPS Type -->
-            <td style="min-width: 170px; width: 170px;">
+            <td style="width:120px;">
               <ng-select [items]="depsTypeList" bindLabel="label" bindValue="value" formControlName="depstype"
                 (change)="onDepsTypeChange(i)" placeholder="Select Type" [clearable]="false" appendTo="body"
                 [dropdownPosition]="'bottom'">
@@ -126,7 +118,7 @@
             </td>
 
             <!-- Damage Type -->
-            <td style="width: 210px; max-width: 210px; min-width: 210px;">
+            <td style="width:180px; max-width:180px;">
               <ng-select [items]="damageTypes" bindLabel="codeDesc" bindValue="codeId" class="clear-icon"
                 formControlName="damageType" [readonly]="row.get('depstype')?.value !== 'D'"
                 (change)="onDamageTypeChange(i, $event)" placeholder="Select Damage" [clearable]="true"
@@ -139,36 +131,36 @@
             </td>
 
             <!-- Severity -->
-            <td style="width: 110px; max-width: 110px;">
+            <td style="width:68px;">
               <input class="form-control form-control-sm" type="text" formControlName="severity" readonly
-                style="width:100px; background-color: #f1f5f9; color: #1a237e; font-weight: 600;" />
+                style="width:100%; background-color: #f1f5f9; color: #1a237e; font-weight: 600;" />
             </td>
 
             <!-- Affected Pkgs -->
-            <td>
+            <td style="width:72px;">
               <input class="form-control form-control-sm text-center text-primary fw-bold" type="text"
-                formControlName="affectedPkgs" style="width: 80px;" readonly />
+                formControlName="affectedPkgs" style="width:100%;" readonly />
             </td>
 
             <!-- Affected Inv. Value -->
-            <td>
+            <td style="width:92px;">
               <input class="form-control form-control-sm text-end" type="text" formControlName="affectedInvVal" readonly
-                style="width:115px; background-color: #f1f5f9; color: #1a237e; font-weight: 600;" />
+                style="width:100%; background-color: #f1f5f9; color: #1a237e; font-weight: 600;" />
             </td>
 
             <!-- Remarks -->
-            <td>
+            <td style="width:125px;">
               <input class="form-control form-control-sm" type="text" formControlName="remarks"
-                [readonly]="!row.value.depstype" style="width:150px;" placeholder="Remarks" />
+                [readonly]="!row.value.depstype" style="width:100%;" placeholder="Remarks" />
             </td>
 
             <!-- File Upload -->
-            <td>
+            <td style="width:175px;">
               <div class="deps-file-cell d-flex flex-column gap-1">
-                <div class="input-group input-group-sm" style="max-width: 220px;">
+                <div class="input-group input-group-sm" style="width:100%;">
                   <button class="btn btn-outline-primary" type="button" [disabled]="row.value.depstype !== 'D'"
                     (click)="fileInput.click()"
-                    style="font-size: 11px !important; padding: 2px 8px; border-radius: 4px 0 0 4px;">
+                    style="font-size: 10px !important; padding: 2px 5px; border-radius: 4px 0 0 4px; white-space: nowrap;">
                     {{ (row.value.fileAttached || row.value.fileName) ? 'Change' : 'Choose File' }}
                   </button>
 
@@ -221,13 +213,9 @@
     <!-- Footer -->
     <div class="modal-footer depsf-ftr d-flex justify-content-between align-items-center" (click)="closeBoxDropdowns()">
       <span class="text-muted" style="font-size: 11px; font-style: italic;">
-        * DEPS Type is required for all rows with damage or shortage exceptions. Damage and Shortage are captured as separate rows.
+        * DEPS Type is required for all rows with damage exceptions (only Damage is allowed).
       </span>
       <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-sm btn-outline-dark px-3 py-2 fw-semibold"
-          [disabled]="docketsArray.length >= 2" (click)="addRow()">
-          + Add Row
-        </button>
         <button type="button" class="btn btn-sm btn-outline-secondary px-3 py-2" (click)="closePopup()">
           ✕ Cancel
         </button>

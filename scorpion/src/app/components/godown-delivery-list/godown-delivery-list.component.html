@@ -164,7 +164,7 @@
                             <a class="lr-no cursor-pointer" (click)="onView(item.LRNumber)">{{ item.LRNumber }}</a>
                         </td>
                         <td class="text-center text-nowrap">
-                            <span class="lr-date">{{ item.LRDateText || (item.LRDate | date:'dd-MMM-yyyy') }}</span>
+                            <span class="lr-date">{{ item.LRDateText || (item.LRDate | date:'dd MMM yyyy') }}</span>
                         </td>
                         <td class="text-center">
                             {{ item.OrgDest || (item.OrgCode + ' / ' + item.DestCode) }}

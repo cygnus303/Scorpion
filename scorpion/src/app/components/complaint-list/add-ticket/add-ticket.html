@@ -223,7 +223,7 @@
               <div class="input-group"
                 [ngClass]="{'border-danger': ticketForm.controls['complaintDate'].invalid && ticketForm.controls['complaintDate'].touched}">
                 <input class="form-control" placeholder="dd/mm/yyyy" #datepickerMDY="bsDatepicker" bsDatepicker required
-                  formControlName="complaintDate" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD/MM/YYYY' }" container="body"
+                  formControlName="complaintDate" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD MMM YYYY'}" container="body"
                   [isDisabled]="complaint !== 'Add'" [class.disabled]="complaint !== 'Add'">
                 <button class="btn btn-outline-secondary border shadow-none" (click)="datepickerMDY.toggle()"
                   type="button" [disabled]="complaint !== 'Add'">📅</button>
@@ -320,7 +320,7 @@
               <label>Update Date</label>
               <div class="input-group">
                 <input class="form-control" placeholder="dd/mm/yyyy" #dpUpdate="bsDatepicker" bsDatepicker required
-                  formControlName="updateDate" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD/MM/YYYY' }" container="body"
+                  formControlName="updateDate" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD MMM YYYY' }" container="body"
                   [isDisabled]="true" [class.disabled]="true">
                 <button class="btn btn-outline-secondary border shadow-none" (click)="dpUpdate.toggle()" type="button"
                   [disabled]="true">📅</button>
@@ -355,7 +355,7 @@
               <label>Closure Date</label>
               <div class="input-group">
                 <input class="form-control" placeholder="dd/mm/yyyy" #dpClose="bsDatepicker" bsDatepicker required
-                  formControlName="closureDate" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD/MM/YYYY' }" container="body"
+                  formControlName="closureDate" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD MMM YYYY' }" container="body"
                   [isDisabled]="complaint === 'Close'" [class.disabled]="complaint === 'Close'">
                 <button class="btn btn-outline-secondary border shadow-none" (click)="dpClose.toggle()" type="button"
                   [disabled]="complaint === 'Close'">📅</button>
@@ -522,7 +522,7 @@
               <div class="input-group"
                 [ngClass]="{'border-danger': escalationForm.controls['escalatedDate'].invalid && escalationForm.controls['escalatedDate'].touched}">
                 <input class="form-control" placeholder="dd/mm/yyyy" #dpEsc="bsDatepicker" bsDatepicker required
-                  formControlName="escalatedDate" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD/MM/YYYY' }" [isDisabled]="true"
+                  formControlName="escalatedDate" [bsConfig]="{ containerClass: 'theme-dark-blue', dateInputFormat: 'DD MMM YYYY' }" [isDisabled]="true"
                   [class.disabled]="true">
                 <button class="btn btn-outline-secondary border shadow-none" (click)="dpEsc.toggle()" type="button"
                   [disabled]="true">📅</button>
