@@ -183,11 +183,11 @@
                     <div class="cd-grid cd-grid-3">
                         <div class="cd-cell">
                             <span class="cd-label">Added By</span>
-                            <span class="cd-val">{{ complaintResponse?.userID || '--' }}</span>
+                            <span class="cd-val">{{ complaintResponse?.raisedBy || '--' }}</span>
                         </div>
                         <div class="cd-cell">
                             <span class="cd-label">Added Date</span>
-                            <span class="cd-val">{{ formatDisplayDate(complaintResponse?.createdDate) }}</span>
+                            <span class="cd-val">{{ formatDisplayDate(complaintResponse?.compalaintDate) }}</span>
                         </div>
                         <div class="cd-cell">
                             <span class="cd-label">Last Update Date</span>
@@ -258,7 +258,7 @@
                                     </td>
                                     <td class="fw-semibold text-dark">{{ history?.updateBy || '--' }}</td>
                                     <td class="text-nowrap">
-                                        <span class="date-chip">{{ history?.updateDate || '--' }}</span>
+                                        <span class="date-chip">{{ formatDisplayDate(history?.updateDate) || '--' }}</span>
                                     </td>
                                     <td>{{ history?.updateRemark || '--' }}</td>
                                 </tr>
@@ -402,7 +402,7 @@
                                         </span>
                                     </td>
                                     <td class="text-nowrap">
-                                        <span class="date-chip">{{ history?.reassignDate || history?.entryDate || '--' }}</span>
+                                        <span class="date-chip">{{ formatDisplayDate(history?.reassignDate)  || '--' }}</span>
                                         <span *ngIf="history?.reassignTime" class="time-chip ms-1">{{ history.reassignTime }}</span>
                                     </td>
                                     <td class="fw-semibold text-dark">
