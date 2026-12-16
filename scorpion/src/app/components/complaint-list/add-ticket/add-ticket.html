@@ -366,7 +366,7 @@
           <div class="col-md-6" *ngIf="complaint === 'Close'">
             <div class="fg">
               <label>Closed By</label>
-              <input type="text" class="form-control" formControlName="closeBy" readonly>
+              <input type="text" class="form-control" [value]="closeByDisplay" readonly>
             </div>
           </div>
 
