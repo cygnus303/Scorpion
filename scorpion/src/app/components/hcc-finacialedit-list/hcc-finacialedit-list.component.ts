@@ -14,14 +14,14 @@ import { environment } from 'environments/environment';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { SweetAlertService } from 'app/shared/services/sweet-alert.service';
 import { MenuAccessService } from 'app/shared/services/menu-access.service';
-import { GbViewComponent } from '../lr-list/gb-view/gb-view.component';
-import { GdViewComponent } from '../lr-list/gd-view/gd-view.component';
 import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
+import { GodownDeliveryViewComponent } from '../godown-delivery-list/godown-delivery-view/godown-delivery-view.component';
+import { LrViewComponent } from '../lr-list/lr-view/lr-view.component';
 
 @Component({
   selector: 'app-hcc-finacialedit-list',
   standalone: true,
-  imports: [CommonModule, NgSelectModule, BsDatepickerModule, FormsModule, PaginationComponent, HCCDetailsComponent, HCCviewComponent, GbViewComponent, GdViewComponent, DateRangePickerComponent],
+  imports: [CommonModule, NgSelectModule, BsDatepickerModule, FormsModule,LrViewComponent, PaginationComponent, HCCDetailsComponent, HCCviewComponent, DateRangePickerComponent,GodownDeliveryViewComponent],
   providers: [BsModalService],
   templateUrl: './hcc-finacialedit-list.component.html',
   styleUrl: './hcc-finacialedit-list.component.scss',
@@ -29,8 +29,8 @@ import { DateRangePickerComponent } from 'app/shared/components/date-range-picke
 export class HccFinacialeditListComponent implements OnInit, OnDestroy {
   @ViewChild('HCCviewComponent') HCCviewComponent!: HCCviewComponent;
   @ViewChild('HCCDetailsComponent') HCCDetailsComponent!: HCCDetailsComponent;
-  @ViewChild('GbViewComponent') gbViewComponent!: GbViewComponent;
-  @ViewChild('GdViewComponent') gdViewComponent!: GdViewComponent;
+  @ViewChild('LrViewComponent') lrViewComponent!: LrViewComponent;
+  @ViewChild('GodownDeliveryViewComponent') godownDeliveryViewComponent!: GodownDeliveryViewComponent;
 
 
   public env = environment;
@@ -350,10 +350,10 @@ export class HccFinacialeditListComponent implements OnInit, OnDestroy {
       url = `${this.env.liveUrl}ViewPrint/ViewDRS?DocumentNo=${docNo}&src=angular`;
     } else if (docNo.startsWith('PS')) {
       url = `${this.env.liveUrl}ViewPrint/ViewPRS?DocumentNo=${docNo}&src=angular`;
-    }else if (docNo.startsWith('GHB')) {
-      this.onGBNo(docNo);
-    }else if (docNo.startsWith('GHD')) {
-      this.onGDNo(docNo);
+    }else if (docNo.startsWith('GHB') || docNo.startsWith('GHD')) {
+      if (this.godownDeliveryViewComponent) {
+      this.godownDeliveryViewComponent.openModal(docNo);
+      }
     }
 
     if (url) {
@@ -366,12 +366,9 @@ export class HccFinacialeditListComponent implements OnInit, OnDestroy {
     }
   }
 
-
-  onGBNo(lr: any) {
-    this.gbViewComponent.openModal(lr);
+   onView(dockno: string) {
+    if (dockno && this.lrViewComponent) {
+      this.lrViewComponent.showPopup(dockno);
+    }
   }
-  onGDNo(lr: any) {
-    this.gdViewComponent.openModal(lr);
-  }
-
 }
