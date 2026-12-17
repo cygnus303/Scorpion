@@ -32,6 +32,8 @@ export class UpdateGodownDeliveryComponent implements OnInit {
 
   public isSubmitted: boolean = false;
   public isSubmit: boolean = false;
+  public validatingRow: any = null;
+  public validatingFileIndex: number | null = null;
   public validationErrors: { lrNo: string; messages: string[] }[] = [];
 
   public bulkUpdate: any = {
@@ -86,6 +88,8 @@ export class UpdateGodownDeliveryComponent implements OnInit {
     }
 
     this.isSubmitted = false;
+    this.validatingRow = null;
+    this.validatingFileIndex = null;
     this.validationErrors = [];
 
     this.selectedDockets = JSON.parse(JSON.stringify(dockets || []));
@@ -119,6 +123,7 @@ export class UpdateGodownDeliveryComponent implements OnInit {
       row.podQuality = row.podQuality || '';
       row.podFile1 = row.podFile1 || null;
       row.podFile2 = row.podFile2 || null;
+      row.podValidated = !!row.podValidated;
     });
 
     this.bulkUpdate = {
@@ -383,6 +388,7 @@ export class UpdateGodownDeliveryComponent implements OnInit {
       row.podQuality = '';
       row.podFile1 = null;
       row.podFile2 = null;
+      row.podValidated = false;
     }
     if (this.isSubmitted) {
       this.validateDockets();
@@ -390,15 +396,79 @@ export class UpdateGodownDeliveryComponent implements OnInit {
   }
 
   onFileChange(event: any, row: any, fileIndex: number) {
-    const file = event.target.files && event.target.files[0] ? event.target.files[0] : null;
+    const file = event.target.files?.[0];
+    if (!file) return;
+
     if (fileIndex === 1) {
       row.podFile1 = file;
     } else if (fileIndex === 2) {
       row.podFile2 = file;
     }
+
+    event.target.value = '';
+    this.validatePOD(row, fileIndex);
+
     if (this.isSubmitted) {
       this.validateDockets();
     }
+  }
+
+  validatePOD(row: any, fileIndex: number = 1) {
+    const docketNo = (row.LRNumber || row.dockno || '').toString().trim();
+
+    if (!docketNo) {
+      console.error('Dock No not found for row', row);
+      return;
+    }
+
+    if (!row.podFile1 && fileIndex === 1) {
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('DocNo', docketNo);
+
+    if (row.podFile1) {
+      formData.append('PodFile', row.podFile1);
+    }
+    if (row.podFile2) {
+      formData.append('PodFile', row.podFile2);
+    }
+
+    this.validatingRow = row;
+    this.validatingFileIndex = fileIndex;
+    this.deliveryUpdateService.CheckPODValidation(formData, this.docketService.loginUserList?.UserId).subscribe({
+      next: (response: any) => {
+        this.validatingRow = null;
+        this.validatingFileIndex = null;
+        if (response?.status) {
+          row.podValidated = true;
+        } else {
+          this.sweetAlertService.error(response?.message || `Error validating POD for Dock No ${docketNo}`);
+          row.podFile1 = null;
+          row.podFile2 = null;
+          row.podValidated = false;
+        }
+        if (this.isSubmitted) {
+          this.validateDockets();
+        }
+        this.cdr.detectChanges();
+      },
+      error: (error: any) => {
+        this.validatingRow = null;
+        this.validatingFileIndex = null;
+        this.sweetAlertService.error(
+          error?.error?.message || `Error validating POD for Dock No ${docketNo}`
+        );
+        row.podFile1 = null;
+        row.podFile2 = null;
+        row.podValidated = false;
+        if (this.isSubmitted) {
+          this.validateDockets();
+        }
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   applyBulkToAll() {
