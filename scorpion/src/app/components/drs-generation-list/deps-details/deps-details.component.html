@@ -56,8 +56,8 @@
             <th>#</th>
             <th>DEPS ID</th>
             <th>Docket No / Date</th>
-            <th>Org → Dest</th>
             <th>DEPS Date</th>
+            <th>Org → Dest</th>
             <th>ADD</th>
             <th>Del Pkgs</th>
             <th>DEPS Type</th>
@@ -164,15 +164,15 @@
 
               <!-- File Attachment (Bootstrap styled link & labels) -->
               <td class="bg-white">
-                <div *ngIf="item.DepsImage" class="d-flex flex-column align-items-center gap-1 py-1">
-                  <div class="d-flex align-items-center gap-1">
+                <div *ngIf="item.imageFiles?.length > 0" class="d-flex flex-column align-items-center gap-1 py-1">
+                  <div *ngFor="let img of item.imageFiles" class="d-flex align-items-center gap-1">
                     <span class="text-secondary fs-6">📷</span>
-                    <a [href]="item.fileUrl || '#'" target="_blank" class="text-primary text-decoration-underline fw-semibold text-truncate d-inline-block" style="max-width: 120px;" [title]="item.DepsImage || 'View Image'">
-                      {{ item.DepsImage || 'View Image' }}
+                    <a [href]="img.url || '#'" target="_blank" class="text-primary text-decoration-underline fw-semibold text-truncate d-inline-block" style="max-width: 150px;" [title]="img.name || 'View Image'">
+                      {{ img.name || 'View Image' }}
                     </a>
                   </div>
                 </div>
-                <div *ngIf="!item.DepsImage" class="text-muted">—</div>
+                <div *ngIf="!item.imageFiles?.length" class="text-muted">—</div>
               </td>
             </tr>
           </ng-container>

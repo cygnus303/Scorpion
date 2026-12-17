@@ -48,7 +48,7 @@ export class DepsDetailsComponent {
     this.depsNo = data.depsNo ;
     this.vendorName = data.vendorName ;
     this.totalDeliveredDockets = data.deliveredCount || data.totalDockets || 0;
-    this.dateStr = data.drsDate ;
+    this.dateStr = data.drsDate || data.LRDate;
     const username = this.docketService.loginUserList?.BaseUserName ;
     const location = this.docketService.loginUserList?.LocationCode ;
     this.generatedBy = `${location}`;
@@ -68,11 +68,24 @@ export class DepsDetailsComponent {
     }).subscribe({next: (res: any) => {
         this.isLoading = false;
         const list = (res && res.success && res.data && res.data.Table1) || (res && res.Table1) || [];
-        // Attach full URL for image files
-        this.depsList = list.map((item:any) => ({
-          ...item,
-          fileUrl: `${this.env.liveUrl}UploadedDocuments/UplaodDepsFile/${item.DepsImage}`
-        }));
+        // Attach full URL(s) for comma-separated image files
+        this.depsList = list.map((item: any) => {
+          const imageFiles = (item.DepsImage || '')
+            .toString()
+            .split(',')
+            .map((name: string) => name.trim())
+            .filter((name: string) => name.length > 0)
+            .map((name: string) => ({
+              name,
+              url: `${this.env.liveUrl}UploadedDocuments/UplaodDepsFile/${name}`
+            }));
+
+          return {
+            ...item,
+            imageFiles,
+            fileUrl: imageFiles[0]?.url || ''
+          };
+        });
         this.totalExceptions = this.depsList.length;
       }, error: (err: any) => {
         this.isLoading = false;
