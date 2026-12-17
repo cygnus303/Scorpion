@@ -281,6 +281,11 @@ export class HccFinacialeditListComponent implements OnInit, OnDestroy {
     }
   }
 
+  isGodownDocument(row: any): boolean {
+    const docNo = (row?.DocumentNo || '').toString().trim().toUpperCase();
+    return docNo.startsWith('GHB') || docNo.startsWith('GHD');
+  }
+
   openEditModal(row?: any) {
     if (row) {
       this.HCCDetailsComponent.showPopup(row, '', 'E');

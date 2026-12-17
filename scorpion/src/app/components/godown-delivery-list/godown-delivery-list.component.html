@@ -119,11 +119,11 @@
                         <th class="text-center" style="white-space: normal; line-height: 1.2;">CURRENT / REASSIGNED<br>LOCATION</th>
                         <th class="text-start billing-party-col">BILLING PARTY</th>
                         <th class="text-center" style="white-space: normal; line-height: 1.2; width: 110px;">PICKUP /<br>DELI TYPE</th>
-                        <th class="text-center" *ngIf="!isCompactDocketTab">GB NO.</th>
-                        <th class="text-center" *ngIf="!isCompactDocketTab">GD NO.</th>
-                        <th class="text-center" *ngIf="!isCompactDocketTab" style="white-space: normal; line-height: 1.2;">GB HCC NO.</th>
-                        <th class="text-center" *ngIf="!isCompactDocketTab" style="white-space: normal; line-height: 1.2;">GD HCC NO.</th>
-                        <th class="text-center" *ngIf="!isCompactDocketTab">DEPS</th>
+                        <th class="text-center" *ngIf="!isCompactDocketTab" style="min-width: 110px;">GB NO.</th>
+                        <th class="text-center" *ngIf="!isCompactDocketTab" style="min-width: 110px;">GD NO.</th>
+                        <th class="text-center" *ngIf="!isCompactDocketTab" style="min-width: 115px;">GB HCC NO.</th>
+                        <th class="text-center" *ngIf="!isCompactDocketTab" style="min-width: 115px;">GD HCC NO.</th>
+                        <th class="text-center" *ngIf="!isCompactDocketTab" style="min-width: 95px;">DEPS</th>
                         <th class="text-center">STATUS</th>
                     </tr>
                 </thead>
@@ -230,14 +230,15 @@
                                 <span class="gb-none">—</span>
                             </ng-container>
                         </td>
-                        <td class="text-center" *ngIf="!isCompactDocketTab">
+                        <td class="text-center text-nowrap" *ngIf="!isCompactDocketTab" style="min-width: 95px;">
                             <ng-container *ngIf="item.DepsCount > 0">
-                                <a class="text-primary text-decoration-none fw-bold" style="font-size: 11px; cursor: pointer;" (click)="openDepsDetails(item)">
-                                    {{ item.DepsText || 'DEPS View' }} <span class="badge bg-danger rounded-pill ms-1" style="font-size: 9px; padding: 2px 6px;">{{ item.DepsCount }}</span>
+                                <a class="text-primary text-decoration-none fw-bold d-inline-flex align-items-center gap-1" style="font-size: 11px; cursor: pointer; white-space: nowrap;" (click)="openDepsDetails(item)">
+                                    <span>{{ item.DepsText || 'DEPS View' }}</span>
+                                    <span class="badge bg-danger rounded-pill" style="font-size: 9px; padding: 2px 6px;">{{ item.DepsCount }}</span>
                                 </a>
                             </ng-container>
                             <ng-container *ngIf="!item.DepsCount || item.DepsCount === 0">
-                                <span class="text-muted" style="font-size: 11px;">{{ item.DepsText || 'No DEPS' }}</span>
+                                <span class="text-muted text-nowrap" style="font-size: 11px;">{{ item.DepsText || 'No DEPS' }}</span>
                             </ng-container>
                         </td>
                         <td class="text-center">
