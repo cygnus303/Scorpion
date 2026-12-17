@@ -191,12 +191,12 @@
                                     (click)="openAddTicketModal('Close', complaint.complaintID)">
                                     ✅ Close
                                 </button>
-                                <button type="button" *ngIf="!isHQTR"
+                                <!-- <button type="button" *ngIf="!isHQTR"
                                     class="btn btn-sm bg-danger-subtle border-danger-subtle text-danger py-1 px-2 text-nowrap"
                                     [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
                                     (click)="openAddTicketModal('Escalation', complaint.complaintID)">
                                     ⚡ Escalate
-                                </button>
+                                </button> -->
                                 <button type="button" *ngIf="!isHQTR"
                                     class="btn btn-sm bg-info-subtle border-info-subtle text-info-emphasis py-1 px-2 text-nowrap"
                                     [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
