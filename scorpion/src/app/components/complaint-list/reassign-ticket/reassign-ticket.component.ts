@@ -54,7 +54,25 @@ export class ReassignTicketComponent {
 
   get formattedComplaintDate(): string {
     if (!this.complaintData) return '—';
-    return this.complaintData.ticketDate || this.complaintData.compalaintDate || '—';
+    const raw = (this.complaintData.ticketDate || this.complaintData.compalaintDate || '').toString().trim();
+    if (!raw || raw === '-' || raw === '—') return '—';
+
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const dmyMatch = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:\s.*)?$/.exec(raw);
+    if (dmyMatch) {
+      const day = dmyMatch[1].padStart(2, '0');
+      const monthIdx = Number(dmyMatch[2]) - 1;
+      const year = dmyMatch[3];
+      if (monthIdx >= 0 && monthIdx < 12) {
+        return `${day} ${months[monthIdx]} ${year}`;
+      }
+    }
+
+    const d = new Date(raw);
+    if (!isNaN(d.getTime())) {
+      return this.datePipe.transform(d, 'dd MMM yyyy') || raw;
+    }
+    return raw;
   }
 
   get formattedReassignTimestamp(): string {
