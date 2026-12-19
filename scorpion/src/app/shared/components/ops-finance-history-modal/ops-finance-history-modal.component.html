@@ -1,149 +1,231 @@
 <ng-template #historyModal>
-  <div class="history-modal-container">
-    <!-- Modal Header -->
+  <div class="history-modal-container" [class.theme-finance]="activeTab === 'FINANCE'">
+    <!-- Animated Gradient Top Bar -->
+    <div class="modal-accent-bar"></div>
+
+    <!-- Designer Soft-Textured Header -->
     <div class="history-modal-header">
+      <div class="header-dots-bg"></div>
+
       <div class="header-left">
-        <div class="header-icon-box" [class.finance-icon]="activeTab === 'FINANCE'">
+        <div class="header-icon-box">
           <i class="fas" [ngClass]="activeTab === 'OPS' ? 'fa-cogs' : 'fa-file-invoice-dollar'"></i>
         </div>
-        <div>
+        <div class="header-info">
           <div class="header-title-row">
-            <h5 class="modal-title mb-0">
-              {{ docType }} Audit History
-            </h5>
-            <span class="doc-badge">{{ docNo }}</span>
+            <span class="doc-type-chip">{{ docType }}</span>
+            <h5 class="history-title">Audit History</h5>
+            <button
+              type="button"
+              class="doc-no-chip"
+              (click)="copyDocNo()"
+              [disabled]="docNo === '-'"
+              [title]="copiedDocNo ? 'Copied!' : 'Click to copy document number'"
+            >
+              <span>{{ docNo }}</span>
+              <i
+                class="fas copy-icon"
+                [ngClass]="copiedDocNo ? 'fa-check copied' : 'fa-copy'"
+                *ngIf="docNo !== '-'"
+              ></i>
+            </button>
+            <span class="copied-pill" *ngIf="copiedDocNo">Copied!</span>
           </div>
-          <p class="header-subtitle mb-0">
-            All events are tracked on Event Timestamp basis
+          <p class="header-subtitle">
+            {{
+              activeTab === 'OPS'
+                ? 'Operations lifecycle & approval trail'
+                : 'Finance posting & settlement trail'
+            }}
           </p>
         </div>
       </div>
 
-      <div class="d-flex align-items-center gap-2">
-        <span class="timestamp-chip">
-          <i class="fas fa-clock me-1"></i> Event Timestamp Basis
-        </span>
-        <button type="button" class="btn-close shadow-none ms-1" (click)="closeModal()" aria-label="Close"></button>
-      </div>
+      <button type="button" class="btn-header-close" (click)="closeModal()" aria-label="Close">
+        <i class="fas fa-times"></i>
+      </button>
     </div>
 
-    <!-- Tabs Bar -->
+    <!-- Segmented Tabs + Circular Progress Ring -->
     <div class="history-tab-bar">
-      <div class="tab-pills">
+      <div class="segmented-tabs" role="tablist">
         <button
           type="button"
-          class="tab-pill-btn"
+          role="tab"
+          class="seg-tab-btn"
           [class.active]="activeTab === 'OPS'"
+          [attr.aria-selected]="activeTab === 'OPS'"
           (click)="switchTab('OPS')"
         >
-          <i class="fas fa-cogs me-1"></i>
-          OPS History
+          <i class="fas fa-cogs"></i>
+          <span>OPS History</span>
         </button>
         <button
           type="button"
-          class="tab-pill-btn"
-          [class.active-finance]="activeTab === 'FINANCE'"
+          role="tab"
+          class="seg-tab-btn finance-tab"
+          [class.active]="activeTab === 'FINANCE'"
+          [attr.aria-selected]="activeTab === 'FINANCE'"
           (click)="switchTab('FINANCE')"
         >
-          <i class="fas fa-file-invoice-dollar me-1"></i>
-          Finance History
+          <i class="fas fa-file-invoice-dollar"></i>
+          <span>Finance History</span>
         </button>
+      </div>
+
+      <div class="ring-summary" *ngIf="!isLoading && totalStages > 0">
+        <svg class="progress-ring" width="32" height="32" viewBox="0 0 32 32">
+          <circle class="ring-bg" cx="16" cy="16" r="13"></circle>
+          <circle
+            class="ring-fg"
+            cx="16"
+            cy="16"
+            r="13"
+            [attr.stroke-dasharray]="ringCircumference"
+            [attr.stroke-dashoffset]="progressRingOffset"
+          ></circle>
+        </svg>
+        <div class="ring-meta">
+          <span class="ring-count">{{ totalCompleted }}/{{ totalStages }}</span>
+          <span class="ring-label">Completed</span>
+        </div>
       </div>
     </div>
 
     <!-- Modal Body -->
     <div class="history-modal-body">
-      <div class="history-section-header">
-        <div class="d-flex align-items-center gap-2">
-          <span class="step-num" [class.step-num-finance]="activeTab === 'FINANCE'">
-            {{ activeTab === 'OPS' ? '1' : '2' }}
-          </span>
-          <span class="step-title">
-            {{ docType }} — {{ activeTab === 'OPS' ? 'OPERATIONS AUDIT TRAIL' : 'FINANCE AUDIT TRAIL' }}
-          </span>
-        </div>
-        <span class="count-pill" *ngIf="!isLoading && currentRecords.length === 1">
-          {{ currentRecords[0].rows.length }} Events
-        </span>
-      </div>
-
-      <div *ngIf="isLoading" class="history-state-box">
-        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-        <span class="ms-2">Loading history...</span>
+      <!-- Shimmer Loading State -->
+      <div *ngIf="isLoading" class="skeleton-list">
+        <div class="skeleton-row shimmer" *ngFor="let s of [1, 2, 3, 4, 5]"></div>
       </div>
 
       <ng-container *ngIf="!isLoading">
-        <div *ngIf="currentRecords.length > 0; else noData" class="d-flex flex-column gap-3">
-          <div *ngFor="let record of currentRecords; let r = index">
-            <div *ngIf="currentRecords.length > 1" class="sub-record-header">
-              Record #{{ r + 1 }}
-            </div>
+        <ng-container *ngIf="currentRecords.length > 0; else noData">
+          <div class="records-stack">
+            <div *ngFor="let record of currentRecords; let r = index" class="record-block">
+              <div *ngIf="currentRecords.length > 1" class="sub-record-header">
+                <span class="record-pill">
+                  <i class="fas fa-layer-group"></i>
+                  Record #{{ r + 1 }}
+                </span>
+              </div>
 
-            <div class="history-table-wrap">
-              <table class="history-table">
-                <thead>
-                  <tr>
-                    <th style="width: 44px;" class="text-center">#</th>
-                    <th style="width: 24%;">EVENT STAGE</th>
-                    <th>ACTION BY</th>
-                    <th>EVENT TIMESTAMP</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let item of record.rows; let i = index">
-                    <td class="text-center idx-cell">{{ i + 1 }}</td>
-                    <td>
-                      <div class="stage-name">{{ item.stage }}</div>
-                    </td>
-                    <td>
-                      <div class="field-pair">
-                        <span class="field-name-label">{{ item.byLabel }}</span>
-                        <div class="value-stack">
-                          <span *ngFor="let val of item.byValues" class="field-value-chip" [class.empty-dash]="val === '-'">
-                            {{ val }}
-                          </span>
-                        </div>
-                      </div>
-                    </td>
-                    <td>
-                      <div class="field-pair">
-                        <span class="field-name-label">{{ item.dateLabel }}</span>
-                        <div class="value-stack">
-                          <span *ngFor="let val of item.dateValues" class="field-value-chip" [class.empty-dash]="val === '-'">
-                            {{ val }}
-                          </span>
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+              <!-- Column Labels -->
+              <div class="list-header-row">
+                <span>Event Stage</span>
+                <span>Action By</span>
+                <span>Timestamp</span>
+                <span class="text-end">Status</span>
+              </div>
 
-            <!-- <div class="remarks-card">
-              <span class="remarks-label">Remarks</span>
-              <span class="field-value-chip" [class.empty-dash]="record.remarks === '-'">
-                {{ record.remarks }}
-              </span>
-            </div> -->
+              <!-- Elevated Connected Workflow Rows -->
+              <div class="event-list">
+                <div
+                  *ngFor="let item of record.rows; let i = index; let last = last"
+                  class="event-row"
+                  [ngClass]="'is-' + getRowStatus(item)"
+                  [style.animation-delay]="i * 35 + 'ms'"
+                >
+                  <!-- Stage Column with Mini Connector Rail -->
+                  <div class="col-stage">
+                    <span class="node-wrap">
+                      <span class="node-badge" [ngClass]="'node-' + getRowStatus(item)">
+                        <i
+                          *ngIf="isRowCompleted(item)"
+                          class="fas"
+                          [ngClass]="getRowIcon(item)"
+                        ></i>
+                        <span *ngIf="!isRowCompleted(item)">{{ i + 1 }}</span>
+                      </span>
+                    </span>
+                    <span class="stage-name">{{ item.stage }}</span>
+                  </div>
+                  <span class="node-connector" *ngIf="!last"></span>
+
+                  <!-- Actor Column -->
+                  <div class="col-actor" [title]="item.byLabel">
+                    <div class="multi-stack">
+                      <ng-container *ngFor="let entry of getPairedEntries(item)">
+                        <div class="actor-cell" *ngIf="entry.by !== '-'; else dashCell">
+                          <span class="actor-avatar">{{ getInitials(entry.by) }}</span>
+                          <div class="actor-meta">
+                            <span class="actor-name">{{ getActorDisplay(entry.by).name }}</span>
+                            <span class="actor-code" *ngIf="getActorDisplay(entry.by).code">
+                              #{{ getActorDisplay(entry.by).code }}
+                            </span>
+                          </div>
+                        </div>
+                      </ng-container>
+                    </div>
+                  </div>
+
+                  <!-- Timestamp Column -->
+                  <div class="col-date" [title]="item.dateLabel">
+                    <div class="multi-stack">
+                      <ng-container *ngFor="let entry of getPairedEntries(item)">
+                        <div class="date-pill" *ngIf="entry.date !== '-'; else dashCell">
+                          <i class="fas fa-clock date-icon"></i>
+                          <span>{{ entry.date }}</span>
+                        </div>
+                      </ng-container>
+                    </div>
+                  </div>
+
+                  <!-- Status Pill -->
+                  <div class="col-status">
+                    <span class="status-pill" [ngClass]="'pill-' + getRowStatus(item)">
+                      <span class="pill-dot"></span>
+                      {{ getRowStatusLabel(item) }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- <div class="remarks-card">
+                <span class="remarks-label">Remarks</span>
+                <span class="field-value-chip" [class.empty-dash]="record.remarks === '-'">
+                  {{ record.remarks }}
+                </span>
+              </div> -->
+            </div>
           </div>
-        </div>
+        </ng-container>
 
         <ng-template #noData>
-          <div class="history-state-box">No history records found.</div>
+          <div class="history-state-box empty-state">
+            <div class="empty-icon-wrap">
+              <i class="fas fa-history"></i>
+            </div>
+            <div class="empty-title">No History Available</div>
+            <span class="empty-text">
+              No {{ activeTab === 'OPS' ? 'operations' : 'finance' }} events recorded for
+              <strong>{{ docNo }}</strong> yet.
+            </span>
+          </div>
         </ng-template>
       </ng-container>
     </div>
 
-    <!-- Modal Footer -->
+    <!-- Refined Footer -->
     <div class="history-modal-footer">
-      <div class="footer-hint">
-        <i class="fas fa-info-circle me-1"></i>
-        Document: <strong>{{ docNo }}</strong> ({{ docType }})
+      <div class="footer-meta">
+        <span class="footer-tag">
+          <i class="fas fa-clock"></i>
+          Event Timestamp Basis
+        </span>
+        <span class="footer-legend">
+          <span class="legend-item"><span class="lg-dot dot-done"></span>Done</span>
+          <span class="legend-item"><span class="lg-dot dot-edited"></span>Modified</span>
+          <span class="legend-item"><span class="lg-dot dot-pending"></span>Pending</span>
+        </span>
       </div>
       <button type="button" class="btn-history-close" (click)="closeModal()">
         Close
       </button>
     </div>
   </div>
+
+  <ng-template #dashCell>
+    <span class="empty-dash">—</span>
+  </ng-template>
 </ng-template>
