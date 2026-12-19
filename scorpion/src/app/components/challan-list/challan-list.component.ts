@@ -828,21 +828,21 @@ export class ChallanListComponent {
             dob: dob ? `${dob.getFullYear()}-${String(dob.getMonth() + 1).padStart(2, '0')}-${String(dob.getDate()).padStart(2, '0')}` : '',
             baseUserName: this.docketService.loginUserList.BaseUserName
           };
-          this.deliveryAgentService.getLicenceDetail(params).subscribe({
-            next: (response: any) => {
-              if (response && response.data) {
-                this.challanService.challanForm.patchValue({
-                  driver1Name: response.data.bioFullName ? response.data.bioFullName : '',
-                  driver1RTONo: response.data.omRtoFullname ? response.data.omRtoFullname : '',
-                  driver1LicenceValDate: response.data.validTillDate ? new Date(response.data.validTillDate) : null
-                });
-              }
-            },
-            error: (err) => {
-              console.error('Error fetching license detail:', err);
-              this.sweetAlertService.error(err.error.message)
-            }
-          });
+          // this.deliveryAgentService.getLicenceDetail(params).subscribe({
+          //   next: (response: any) => {
+          //     if (response && response.data) {
+          //       this.challanService.challanForm.patchValue({
+          //         driver1Name: response.data.bioFullName ? response.data.bioFullName : '',
+          //         driver1RTONo: response.data.omRtoFullname ? response.data.omRtoFullname : '',
+          //         driver1LicenceValDate: response.data.validTillDate ? new Date(response.data.validTillDate) : null
+          //       });
+          //     }
+          //   },
+          //   error: (err) => {
+          //     console.error('Error fetching license detail:', err);
+          //     this.sweetAlertService.error(err.error.message)
+          //   }
+          // });
         } else {
           this.sweetAlertService.info(response.message);
           this.challanService.challanForm.patchValue({ driver1Licence: null });
