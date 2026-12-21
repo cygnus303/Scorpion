@@ -202,12 +202,12 @@
                                     (click)="openAddTicketModal('Update', complaint.complaintID)">
                                     <i class="fa fa-edit"></i> Update
                                 </button>
-                                <button type="button" *ngIf="!isHQTR"
+                                <!-- <button type="button" *ngIf="!isHQTR"
                                     class="btn btn-sm bg-success-subtle border-success-subtle text-success-emphasis py-1 px-2 text-nowrap"
                                     [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
                                     (click)="openAddTicketModal('Close', complaint.complaintID)">
                                     ✅ Close
-                                </button>
+                                </button> -->
                                 <!-- <button type="button" *ngIf="!isHQTR"
                                     class="btn btn-sm bg-danger-subtle border-danger-subtle text-danger py-1 px-2 text-nowrap"
                                     [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"

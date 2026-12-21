@@ -142,6 +142,15 @@
       box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
     }
 
+    &.border-danger {
+      border-color: #dc2626 !important;
+
+      &:focus {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+      }
+    }
+
     &[readonly] {
       background-color: #ffffff !important;
       color: #334155 !important;
@@ -295,6 +304,23 @@
     &:hover {
       background: #f8fafc;
       border-color: #94a3b8;
+    }
+  }
+
+  &.btn-update-close {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
   }
 

@@ -330,13 +330,13 @@
 
           <div class="col-md-6" *ngIf="complaint === 'Update'">
             <div class="fg">
-              <label>Update Remarks *</label>
+              <label>Remarks *</label>
               <input type="text" class="form-control" formControlName="updateRemarks"
                 [ngClass]="{'border-danger': ticketForm.controls['updateRemarks'].invalid && ticketForm.controls['updateRemarks'].touched}">
               <div *ngIf="ticketForm.controls['updateRemarks'].invalid && ticketForm.controls['updateRemarks'].touched"
                 class="text-danger">
                 <small *ngIf="ticketForm.controls['updateRemarks'].errors?.['required']">
-                  Update Remarks is required.
+                  Remarks is required.
                 </small>
               </div>
             </div>
