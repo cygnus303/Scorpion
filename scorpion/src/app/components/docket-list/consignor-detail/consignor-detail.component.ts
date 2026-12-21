@@ -56,7 +56,7 @@ export class ConsignorDetailComponent {
                consigneeMasterName:  this.getGSTNOList.tradeNam,
                consigneeAddress: this.getGSTNOList.address,
                consigneeCity:  this.getGSTNOList.dst,
-               consigneePincode: this.getGSTNOList.pncd,
+              //  consigneePincode: this.getGSTNOList.pncd,
                // consigneeMobile: new FormControl(null),
                // consigneeEmail: new FormControl(null),
              });

@@ -110,6 +110,7 @@ export class DocketService {
   public isContarctService:boolean = false;
   public isSezCustomer: boolean = false;
   public ewayBillDataDisplayed: boolean = false;
+  public isPincodeDisabled: boolean = true;
   public listSubscription?: Subscription;
   public otherSubscription?: Subscription;
   public DieselRateSubscription?: Subscription;
@@ -120,6 +121,7 @@ export class DocketService {
   constructor(private basicDetailService: BasicDetailService, private sweetAlertService: SweetAlertService) { }
 
   detailForm() {
+    this.isPincodeDisabled = true;
     const now = new Date();
     this.today = now.toISOString().split('T')[0];
     this.basicDetailForm = new FormGroup({
@@ -468,19 +470,36 @@ freightAndOtherChar(){
     });
   }
 
-
-  resetPincodeDropdown() {
-    this.pincodeList = [];
+  resetPincodeDropdown(keepSelected: boolean = false) {
+    if (keepSelected) {
+      const currentVal = this.basicDetailForm?.get('pincode')?.value || this.consignorForm?.get('consigneePincode')?.value;
+      const currentItem = this.pincodeList.find(p => p.value === currentVal);
+      this.pincodeList = currentItem ? [currentItem] : [];
+    } else {
+      this.pincodeList = [];
+    }
     this.notPincodeValue = 'Enter at least 1 characters';
   }
 
   onChangePinCode(event: any) {
-    if (!event) return;
-    // this.selectedOdAcategory = event.odAcategory || '';
-    this.getpincodeData(event.value)
-    this.basicDetailForm.patchValue({ destination: event.destination , toCity:null});
+    if (!event) {
+      this.basicDetailForm.patchValue({ destination: null, toCity: null });
+      this.consignorForm.patchValue({ consigneePincode: null });
+      return;
+    }
+    this.pincodeList = [event];
+    this.basicDetailForm.patchValue({ destination: event.destination, toCity: null });
     this.consignorForm.patchValue({ consigneePincode: event.value });
-    this.pincodeList = [];
+    this.getPincodeMasterList(event.value);
+  }
+
+  onChangeConsigneePinCode(event: any) {
+    if (!event) {
+      this.basicDetailForm.patchValue({ pincode: null, destination: null, toCity: null });
+      return;
+    }
+    this.pincodeList = [event];
+    this.basicDetailForm.patchValue({ pincode: event.value, destination: event.destination, toCity: null });
     this.getPincodeMasterList(event.value);
   }
   getPincodeMasterList(cityCode: string) {
