@@ -240,11 +240,13 @@ export class BasicDetailsComponent {
             }
           }
         } else {
+          this.docketService.isPincodeDisabled = false;
           this.sweetAlertService.error('Failed to extract invoice details.');
         }
       },
       error: (err: any) => {
         this.isUploading = false;
+        this.docketService.isPincodeDisabled = false;
         console.error('OCR API error', err);
               // this.sweetAlertService.error('Failed to extract invoice details. Please try again.');
               if (this.docketService.invoiceRows.length > 0 && this.docketService.loginUserList.Type !=='2') {
@@ -270,6 +272,8 @@ export class BasicDetailsComponent {
                 consigneePincode: null,
                 consigneeCity: null
               });
+              this.docketService.isPincodeDisabled = false;
+              this.docketService.onChangeConsigneePinCode(null);
             }
 
             this.docketService.calculateSummary.next(true);
@@ -309,6 +313,8 @@ export class BasicDetailsComponent {
                 consigneePincode: null,
                 consigneeCity: null
               });
+              this.docketService.isPincodeDisabled = false;
+              this.docketService.onChangeConsigneePinCode(null);
             }
 
             this.docketService.calculateSummary.next(true);
@@ -364,14 +370,41 @@ export class BasicDetailsComponent {
       if (data.consignee_city_or_pincode) {
         const pinMatch = data.consignee_city_or_pincode.match(/\d{6}/);
         if (pinMatch) {
-          this.docketService.getpincodeData(pinMatch[0]);
-          this.docketService.consignorForm.get('consigneePincode')?.setValue(pinMatch[0]);
+          this.basicDetailService.getpincodeData(pinMatch[0]).subscribe({
+            next: (response) => {
+              const list = response?.success && response.data?.length > 0 ? response.data : [];
+              const matched = list.find(p => p.value === pinMatch[0]) || list[0];
+              if (matched) {
+                this.docketService.isPincodeDisabled = true;
+                this.docketService.consignorForm.get('consigneePincode')?.setValue(matched.value);
+                this.docketService.onChangeConsigneePinCode(matched);
+              } else {
+                this.docketService.isPincodeDisabled = false;
+                this.docketService.consignorForm.get('consigneePincode')?.setValue(pinMatch[0]);
+                this.docketService.basicDetailForm.patchValue({ pincode: pinMatch[0] });
+                this.docketService.getPincodeMasterList(pinMatch[0]);
+              }
+              this.docketService.onFormFieldChange();
+            },
+            error: () => {
+              this.docketService.isPincodeDisabled = false;
+              this.docketService.consignorForm.get('consigneePincode')?.setValue(pinMatch[0]);
+              this.docketService.basicDetailForm.patchValue({ pincode: pinMatch[0] });
+              this.docketService.getPincodeMasterList(pinMatch[0]);
+              this.docketService.onFormFieldChange();
+            }
+          });
+        } else {
+          this.docketService.isPincodeDisabled = false;
         }
         const cityMatch = data.consignee_city_or_pincode.split('-')[0]?.trim();
         if (cityMatch) this.docketService.consignorForm.get('consigneeCity')?.setValue(cityMatch);
       } else {
+        this.docketService.isPincodeDisabled = false;
         this.docketService.consignorForm.get('consigneePincode')?.setValue(null);
         this.docketService.consignorForm.get('consigneeCity')?.setValue(null);
+        this.docketService.onChangeConsigneePinCode(null);
+        this.docketService.onFormFieldChange();
       }
     }
     return true;

@@ -144,8 +144,25 @@
                             </div>
                             <div class="text-muted fs-7 mt-1">{{ formatTicketDate(complaint.ticketDate) }}</div>
                         </td>
-                        <td class="text-center fw-semibold text-dark">
-                            {{ complaint.documentNo || complaint.document || '—' }}
+                        <td class="text-center fw-semibold">
+                            <a *ngIf="complaint.documentNo || complaint.document; else noDocNo"
+                                class="text-primary cursor-pointer"
+                                style="text-decoration: underline;"
+                                [tooltip]="lrTooltip"
+                                placement="top"
+                                container="body"
+                                (click)="openLrView(complaint.documentNo || complaint.document)">
+                                {{ complaint.documentNo || complaint.document }}
+                            </a>
+                            <ng-template #lrTooltip>
+                                <div class="text-start">
+                                    <div class="opacity-75" style="font-size: 10px;">LR Current Status</div>
+                                    <div class="fw-bold">{{ complaint.status || '—' }}</div>
+                                </div>
+                            </ng-template>
+                            <ng-template #noDocNo>
+                                <span class="text-muted">—</span>
+                            </ng-template>
                         </td>
                         <td>
                             <span class="fs-6 text-body-secondary">{{ complaint.customerName || '—' }}</span>
@@ -185,12 +202,12 @@
                                     (click)="openAddTicketModal('Update', complaint.complaintID)">
                                     <i class="fa fa-edit"></i> Update
                                 </button>
-                                <button type="button" *ngIf="!isHQTR"
+                                <!-- <button type="button" *ngIf="!isHQTR"
                                     class="btn btn-sm bg-success-subtle border-success-subtle text-success-emphasis py-1 px-2 text-nowrap"
                                     [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
                                     (click)="openAddTicketModal('Close', complaint.complaintID)">
                                     ✅ Close
-                                </button>
+                                </button> -->
                                 <!-- <button type="button" *ngIf="!isHQTR"
                                     class="btn btn-sm bg-danger-subtle border-danger-subtle text-danger py-1 px-2 text-nowrap"
                                     [disabled]="complaint.compaintStatus === 'Closed' || complaint.autoClosure === 'Yes'"
@@ -230,3 +247,6 @@
 
 <!-- Import Complaint Modal -->
 <app-import-complaint #ImportComplaint (dataEmitter)="onDataEmitter()"></app-import-complaint>
+
+<!-- New LR View Modal -->
+<app-lr-view #LrViewComponent></app-lr-view>

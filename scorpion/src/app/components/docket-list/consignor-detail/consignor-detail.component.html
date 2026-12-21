@@ -322,9 +322,10 @@
               <div class="form-group mb-1">
                 <label class="control-label col-md-5">Pincode </label>
                 <div class="col-md-7">
-                  <ng-select class="noFoundTextColor required2" appFocusNexts [items]="docketService.pincodeList" bindLabel="pinArea" required (open)="docketService.resetPincodeDropdown()"
-                bindValue="value" placeholder="Pincode" formControlName="consigneePincode" [class.disabled-input]="this.docketService.ewayBillDataDisplayed ? true : false"  [ngClass]="{ 'border-danger': docketService.consignorForm.get('consigneePincode')?.invalid  && docketService.consignorForm.get('consigneePincode')?.touched}"
-                [notFoundText]="docketService.notPincodeValue" (search)="docketService.getpincodeData($event)"></ng-select>
+                  <ng-select class="noFoundTextColor required2" appFocusNexts [items]="docketService.pincodeList" bindLabel="pinArea" required (open)="docketService.resetPincodeDropdown(true)"
+                bindValue="value" placeholder="Pincode" formControlName="consigneePincode" [class.disabled-input]="true"  [ngClass]="{ 'border-danger': docketService.consignorForm.get('consigneePincode')?.invalid  && docketService.consignorForm.get('consigneePincode')?.touched}"
+                [notFoundText]="docketService.notPincodeValue" (search)="docketService.getpincodeData($event)"
+                (change)="docketService.onChangeConsigneePinCode($event);docketService.onFormFieldChange()"></ng-select>
               </div>
             </div>
             <div class="form-group mb-1">
