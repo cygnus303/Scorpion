@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { debounceTime, Subject, Subscription, takeUntil } from 'rxjs';
 import { ComplaintResponse } from 'app/shared/models/complaint.model';
 import { CommonService } from 'app/shared/services/common.service';
@@ -15,6 +16,7 @@ import { AddTicket } from './add-ticket/add-ticket';
 import { ComplaintDetail } from './complaint-detail/complaint-detail';
 import { ImportComplaintComponent } from './import-complaint/import-complaint.component';
 import { ReassignTicketComponent } from './reassign-ticket/reassign-ticket.component';
+import { LrViewComponent } from '../lr-list/lr-view/lr-view.component';
 
 @Component({
   selector: 'app-complaint-list',
@@ -23,12 +25,14 @@ import { ReassignTicketComponent } from './reassign-ticket/reassign-ticket.compo
     CommonModule,
     FormsModule,
     NgSelectModule,
+    TooltipModule,
     PaginationComponent,
     DateRangePickerComponent,
     AddTicket,
     ComplaintDetail,
     ImportComplaintComponent,
-    ReassignTicketComponent
+    ReassignTicketComponent,
+    LrViewComponent
   ],
   templateUrl: './complaint-list.component.html',
   styleUrl: './complaint-list.component.scss'
@@ -71,6 +75,7 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
   @ViewChild('AddTicket') AddTicket!: AddTicket;
   @ViewChild('ReassignTicket') ReassignTicket!: ReassignTicketComponent;
   @ViewChild('ImportComplaint') ImportComplaint!: ImportComplaintComponent;
+  @ViewChild('LrViewComponent') lrViewComponent!: LrViewComponent;
 
   private sweetAlertService = inject(SweetAlertService);
   public complaintService = inject(ComplaintService);
@@ -287,6 +292,11 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
     this.ComplaintDetail.showPopupWithLoading(() => {
       return this.complaintService.getComplaintDetails(id, this.docketService.loginUserList?.UserId);
     });
+  }
+
+  openLrView(docNo: string) {
+    if (!docNo || docNo === '-' || docNo === '—') return;
+    this.lrViewComponent?.showPopup(docNo);
   }
 
   exportComplaints() {
