@@ -44,6 +44,7 @@ export class AddTicket {
   public loading: boolean = false;
   public modalRef?: BsModalRef;
   public isLoading: boolean = false;
+  public isUpdateAndClose: boolean = false;
   public complaint: string = '';
   public minDate: Date = new Date();
 
@@ -80,6 +81,7 @@ export class AddTicket {
   }
 
   showPopupAddTicket(apiCall?: () => any) {
+    this.isUpdateAndClose = false;
     this.isLoading = true;
     this.modalRef = this.modalService.show(this.Templatepod, {
       class: 'modal-lg modal-dialog-centered modal-width',
@@ -164,6 +166,7 @@ export class AddTicket {
 
   onClose() {
     this.loading = false;
+    this.isUpdateAndClose = false;
     this.emails = [];
     this.ticketForm.reset();
     this.buildForm();
@@ -415,6 +418,7 @@ export class AddTicket {
       return;
     }
 
+    this.isUpdateAndClose = false;
     this.isLoading = true;
     if (this.complaint === 'Update') {
       const {
@@ -509,12 +513,32 @@ export class AddTicket {
           this.sweetAlertService.error(response?.error?.message || 'Failed to close ticket.');
         }
         this.isLoading = false;
+        this.isUpdateAndClose = false;
       },
       error: (err: any) => {
         this.sweetAlertService.error(err?.error?.message || 'Failed to close ticket.');
         this.isLoading = false;
+        this.isUpdateAndClose = false;
       }
     });
+  }
+
+  onUpdateAndClose(): void {
+    if (!this.ticketForm.valid) {
+      this.ticketForm.markAllAsTouched();
+      return;
+    }
+
+    const closePayload = {
+      ComplaintID: this.ticketForm.value.complaintId,
+      CloseBy: this.ticketForm.value.closeBy || this.getLoggedUserId(),
+      CloseRemark: this.ticketForm.value.updateRemarks,
+      CustomerEmail: this.emails.join(';')
+    };
+
+    this.isUpdateAndClose = true;
+    this.isLoading = true;
+    this.closeTicket(closePayload);
   }
 
   updateTicket(dataToSubmit: any): void {
@@ -541,6 +565,7 @@ export class AddTicket {
     data.escalatedEmail = this.escEmail.join(';');
     data.escalatedTo = (this.escalationForm.value.escalatedTo || []).join(',');
     data.escalatedDate = this.datePipe.transform(this.escalationForm.value.escalatedDate, 'dd/MM/yyyy') || '';
+    this.isUpdateAndClose = false;
     this.isLoading = true;
     this.complaintService.AddEscTktComplaint(data).subscribe({
       next: (response: any) => {

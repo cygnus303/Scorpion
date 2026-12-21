@@ -387,10 +387,16 @@
             <div class="footer-note">SLA clock starts on submission.</div>
           </div>
           <div class="d-flex gap-2">
+            <button type="button" *ngIf="complaint === 'Update'" class="btn-custom btn-update-close"
+              [disabled]="loading || isLoading"
+              (click)="onUpdateAndClose()">
+              <span *ngIf="isLoading && isUpdateAndClose" class="spinner-border spinner-border-sm me-2"></span>
+              <i class="fas fa-check-double me-1" *ngIf="!(isLoading && isUpdateAndClose)"></i> Update &amp; Close
+            </button>
             <button type="button" class="btn-custom btn-outline" (click)="onClose()">Close</button>
             <button type="submit" class="btn-custom btn-primary" id="add-btn"
               [disabled]="(complaint === 'Update' && loading) || isLoading">
-              <span *ngIf="loading || isLoading" class="spinner-border spinner-border-sm me-2"></span>
+              <span *ngIf="loading || (isLoading && !isUpdateAndClose)" class="spinner-border spinner-border-sm me-2"></span>
               <i class="fas fa-ticket-alt me-1"></i> {{ complaint }} Ticket
             </button>
           </div>
