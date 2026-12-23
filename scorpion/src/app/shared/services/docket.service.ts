@@ -5,7 +5,8 @@ import { BasicDetailService } from './basic-detail.service';
 import { EmailRegex, mobileNo } from '../constants/common';
 import { MobileNumberValidator } from '../directives/validators/mobile-number-validator';
 import { SweetAlertService } from './sweet-alert.service';
-import {  Subject, Subscription } from 'rxjs';
+import { DynamicDataService } from './dynamic-data.service';
+import { Subject, Subscription } from 'rxjs';
 
 export function pastDateValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -89,6 +90,8 @@ export class DocketService {
   public originalSubtotal: number = 0;
   private lastRequestId = 0;
   public selectedOdAcategory: string = '';
+  public isODARateMapped: boolean = true;
+  public odaValidationMessage: string = '';
   public calculateSummary = new Subject<boolean>();
   public isComplition : boolean = false;
   public completiondata: any;
@@ -118,7 +121,11 @@ export class DocketService {
 
   
 
-  constructor(private basicDetailService: BasicDetailService, private sweetAlertService: SweetAlertService) { }
+  constructor(
+    private basicDetailService: BasicDetailService,
+    private sweetAlertService: SweetAlertService,
+    private dynamicDataService: DynamicDataService
+  ) { }
 
   detailForm() {
     this.isPincodeDisabled = true;
@@ -485,22 +492,28 @@ freightAndOtherChar(){
     if (!event) {
       this.basicDetailForm.patchValue({ destination: null, toCity: null });
       this.consignorForm.patchValue({ consigneePincode: null });
+      this.isODARateMapped = true;
+      this.odaValidationMessage = '';
       return;
     }
     this.pincodeList = [event];
     this.basicDetailForm.patchValue({ destination: event.destination, toCity: null });
     this.consignorForm.patchValue({ consigneePincode: event.value });
     this.getPincodeMasterList(event.value);
+    this.checkODARate(event.value);
   }
 
   onChangeConsigneePinCode(event: any) {
     if (!event) {
       this.basicDetailForm.patchValue({ pincode: null, destination: null, toCity: null });
+      this.isODARateMapped = true;
+      this.odaValidationMessage = '';
       return;
     }
     this.pincodeList = [event];
     this.basicDetailForm.patchValue({ pincode: event.value, destination: event.destination, toCity: null });
     this.getPincodeMasterList(event.value);
+    this.checkODARate(event.value);
   }
   getPincodeMasterList(cityCode: string) {
     this.basicDetailService.getPincodeMasterList(cityCode).subscribe({
@@ -511,6 +524,33 @@ freightAndOtherChar(){
             isODAApplicable: this.getPincodeMaster.is_ODA_Apply === "Y" ? true : false,
           });
           // this.checkODAApplicableAlert();
+        }
+      }
+    });
+  }
+
+  checkODARate(pincode?: string, contractId?: string) {
+    const pin = (pincode || this.basicDetailForm?.value?.pincode || this.consignorForm?.value?.consigneePincode || '').toString().trim();
+    const cId = (contractId || this.step2DetailsList?.contractid || '').toString().trim();
+    if (!pin || !cId) return;
+
+    const payload = { FilterJson: { ReportId: '410', ContractID: cId, Pincode: pin } };
+
+    this.dynamicDataService.getDynamicData(payload).subscribe({
+      next: (res: any) => {
+        const row = res?.Table1?.[0];
+        if (!row) return;
+
+        const isOda = row.IsODAApplicable === true;
+        const category = (row.ODACategory || '').toString().trim().toUpperCase();
+        this.selectedOdAcategory = category;
+
+        const allowed = !isOda || category === 'A' || row.IsODARateMapped === true;
+        this.isODARateMapped = allowed;
+        this.odaValidationMessage = allowed ? '' : 'ODA rate not mapped in contract.';
+
+        if (!allowed) {
+          this.sweetAlertService.error(this.odaValidationMessage);
         }
       }
     });
@@ -770,6 +810,8 @@ freightAndOtherChar(){
             );
             return;
           }
+
+          this.checkODARate(undefined, this.step2DetailsList.contractid);
 
           this.freightForm.patchValue({
             billedAt: this.step2DetailsList.billingLocation

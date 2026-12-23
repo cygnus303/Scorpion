@@ -223,7 +223,7 @@
                                     <i class="fa fa-eye"></i> View
                                 </button>
                                 <button *ngIf="!isHQTR"
-                                 [disabled]="row.PRQStatus === 'Cancelled'|| row.PRQStatus === 'Auto Cancelled' || row.PRQStatus === 'ARRANGED'|| row.PRQStatus === 'Assigned'"
+                                 [disabled]="row.ISFromAPI === true || row.PRQStatus === 'Cancelled'|| row.PRQStatus === 'Auto Cancelled' || row.PRQStatus === 'ARRANGED'|| row.PRQStatus === 'Assigned'"
                                     class="btn btn-sm bg-success-subtle border-success-subtle text-success py-1 px-3 text-nowrap" (click)="openAddLR(row)" >
                                      📦 Book LR
                                 </button>
