@@ -129,6 +129,8 @@ export class DocketService {
 
   detailForm() {
     this.isPincodeDisabled = true;
+    this.isODARateMapped = true;
+    this.odaValidationMessage = '';
     const now = new Date();
     this.today = now.toISOString().split('T')[0];
     this.basicDetailForm = new FormGroup({
@@ -500,7 +502,9 @@ freightAndOtherChar(){
     this.basicDetailForm.patchValue({ destination: event.destination, toCity: null });
     this.consignorForm.patchValue({ consigneePincode: event.value });
     this.getPincodeMasterList(event.value);
-    this.checkODARate(event.value);
+    if (!this.isEditMode) {
+      this.checkODARate(event.value);
+    }
   }
 
   onChangeConsigneePinCode(event: any) {
@@ -513,7 +517,9 @@ freightAndOtherChar(){
     this.pincodeList = [event];
     this.basicDetailForm.patchValue({ pincode: event.value, destination: event.destination, toCity: null });
     this.getPincodeMasterList(event.value);
-    this.checkODARate(event.value);
+    if (!this.isEditMode) {
+      this.checkODARate(event.value);
+    }
   }
   getPincodeMasterList(cityCode: string) {
     this.basicDetailService.getPincodeMasterList(cityCode).subscribe({
@@ -529,7 +535,16 @@ freightAndOtherChar(){
     });
   }
 
+  private get isEditMode() {
+    return String(this.loginUserList?.Type ?? '').trim() === '2';
+  }
+
   checkODARate(pincode?: string, contractId?: string) {
+    if (this.isEditMode) {
+      this.isODARateMapped = true;
+      this.odaValidationMessage = '';
+      return;
+    }
     const pin = (pincode || this.basicDetailForm?.value?.pincode || this.consignorForm?.value?.consigneePincode || '').toString().trim();
     const cId = (contractId || this.step2DetailsList?.contractid || '').toString().trim();
     if (!pin || !cId) return;
@@ -811,7 +826,9 @@ freightAndOtherChar(){
             return;
           }
 
-          this.checkODARate(undefined, this.step2DetailsList.contractid);
+          if (!this.isEditMode) {
+            this.checkODARate(undefined, this.step2DetailsList.contractid);
+          }
 
           this.freightForm.patchValue({
             billedAt: this.step2DetailsList.billingLocation
