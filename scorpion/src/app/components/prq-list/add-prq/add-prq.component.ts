@@ -640,6 +640,10 @@ export class AddPrqComponent {
             contractID: item.contractId || ''
           });
 
+          if (this.prqForm.get('desPincode')?.value) {
+            this.checkODARate();
+          }
+
           const hasP02 = custcatList.includes('P02') || (paybasValue && paybasValue.toString().trim().toUpperCase() === 'P02');
           const hasNonP02 = custcatList.some((c: string) => c !== 'P02');
           const isOnlyP02 = custcatList.length > 0 && custcatList.every((c: string) => c === 'P02');
@@ -791,6 +795,9 @@ export class AddPrqComponent {
             ? `Contract is not available for this customer paybasis.`
             : 'No active contract';
           this.contractErrorMsg = errorMsg;
+          this.prqForm.patchValue({ contractID: '' });
+          this.isODARateMapped = true;
+          this.odaValidationMessage = '';
           this.sweetAlertService.error(errorMsg);
           this.serviceData = [];
           this.transportModes = [];
