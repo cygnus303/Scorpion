@@ -22,11 +22,13 @@ import { DepsEntryComponent } from './deps-entry/deps-entry.component';
 import { DepsDetailsComponent } from './deps-details/deps-details.component';
 import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
 import { OpsFinanceHistoryModalComponent } from 'app/shared/components/ops-finance-history-modal/ops-finance-history-modal.component';
+import { RouteTrackModalComponent } from 'app/shared/components/route-track-modal/route-track-modal.component';
+import { DynamicDataService } from 'app/shared/services/dynamic-data.service';
 
 @Component({
   selector: 'app-drs-generation-list',
   standalone: true,
-  imports: [CommonModule, NgSelectModule, BsDatepickerModule, FormsModule, PaginationComponent, ReactiveFormsModule, DRSUpdateListComponent, PRSDRSEditComponent, SingleCnoteDrsUpdateComponent, HCCDetailsComponent, HccViewComponent, DepsEntryComponent, DepsDetailsComponent, DateRangePickerComponent, OpsFinanceHistoryModalComponent],
+  imports: [CommonModule, NgSelectModule, BsDatepickerModule, FormsModule, PaginationComponent, ReactiveFormsModule, DRSUpdateListComponent, PRSDRSEditComponent, SingleCnoteDrsUpdateComponent, HCCDetailsComponent, HccViewComponent, DepsEntryComponent, DepsDetailsComponent, DateRangePickerComponent, OpsFinanceHistoryModalComponent, RouteTrackModalComponent],
   providers: [BsModalService],
   templateUrl: './drs-generation-list.component.html',
   styleUrl: './drs-generation-list.component.scss'
@@ -82,6 +84,8 @@ export class DrsGenerationListComponent {
   @ViewChild('DepsEntryComponent') depsEntryComponent!: DepsEntryComponent;
   @ViewChild('DepsDetailsComponent') depsDetailsComponent!: DepsDetailsComponent;
   @ViewChild('OpsFinanceHistoryModal') opsFinanceHistoryModal!: OpsFinanceHistoryModalComponent;
+  @ViewChild('RouteTrackModal') routeTrackModal!: RouteTrackModalComponent;
+  public trackingDrsNo: string | null = null;
 
 
   constructor(
@@ -92,7 +96,8 @@ export class DrsGenerationListComponent {
     private route: Router,
     private sweetAlertService: SweetAlertService,
     public docketService:DocketService,
-    public menuAccessService: MenuAccessService
+    public menuAccessService: MenuAccessService,
+    private dynamicDataService:DynamicDataService
   ) { }
 
   ngOnInit() {
@@ -386,5 +391,33 @@ formatDateToISO(dateVal: any): string | null {
 
   openHistoryModal(data: any) {
     this.opsFinanceHistoryModal.showPopup('DRS', data?.drsNo || '');
+  }
+
+  onTrack(drsNo: string) {
+    if (!drsNo || this.trackingDrsNo === drsNo) return;
+    this.trackingDrsNo = drsNo;
+
+    const payload = {
+      FilterJson: {
+        ReportId: '411',
+        DRSNo: drsNo
+      }
+    };
+
+    this.dynamicDataService.getDynamicData(payload).subscribe({
+      next: (res: any) => {
+        this.trackingDrsNo = null;
+        if (res?.Table2 && res.Table2.length > 0) {
+          this.routeTrackModal.showPopup(res);
+        } else {
+          this.sweetAlertService.info('No tracking records found.');
+        }
+      },
+      error: (err: any) => {
+        this.trackingDrsNo = null;
+        console.error('Error fetching tracking details', err);
+        this.sweetAlertService.error('Failed to fetch tracking details.');
+      }
+    });
   }
 }

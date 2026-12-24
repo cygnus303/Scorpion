@@ -227,6 +227,14 @@
                                     class="btn btn-sm bg-success-subtle border-success-subtle text-success py-1 px-3 text-nowrap" (click)="openAddLR(row)" >
                                      📦 Book LR
                                 </button>
+                                <button class="btn btn-sm fw-bold px-2 py-1 d-inline-flex align-items-center gap-1"
+                                        (click)="onOpenTrack(row.PRQNo)"
+                                        [disabled]="trackingPRQNo === row.PRQNo"
+                                        style="font-size: 11px; background: #e6f7ef; color: #1a9e5c; border: 1px solid #aaddc7;">
+                                        <span *ngIf="trackingPRQNo === row.PRQNo" class="spinner-border spinner-border-sm" style="width: 11px; height: 11px;"></span>
+                                        <span *ngIf="trackingPRQNo !== row.PRQNo">📍 Track</span>
+                                        <span *ngIf="trackingPRQNo === row.PRQNo">Loading...</span>
+                                    </button>
                                 <!-- <button 
                                     class="btn btn-sm bg-warning-subtle border-warning-subtle text-warning-emphasis py-1 px-3 text-nowrap"
                                     (click)="selectPrqType(row.PRQNo)" [disabled]="row.PRQStatus === 'Cancelled'|| row.PRQStatus === 'Assigned' || row.PRQStatus === 'ARRANGED' || row.PRQStatus === 'Auto Cancelled' || row.PRQStatus === 'InProgress'">
@@ -432,3 +440,4 @@
 </ng-template>
 
 <app-docket-history #docketHistoryComponent></app-docket-history>
+<app-route-track-modal #RouteTrackModal></app-route-track-modal>

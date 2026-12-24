@@ -17,11 +17,12 @@ import { PrqTrackComponent } from './prq-track/prq-track.component';
 import saveAs from 'file-saver';
 import { Router } from '@angular/router';
 import { DocketHistoryComponent } from './docket-history/docket-history.component';
+import { RouteTrackModalComponent } from 'app/shared/components/route-track-modal/route-track-modal.component';
 
 @Component({
   selector: 'app-prq-list',
   standalone: true,
-  imports: [BsDatepickerModule, CommonModule, NgSelectModule,DocketHistoryComponent,PaginationComponent, FormsModule, AddPrqComponent,PrqViewComponent,PrqTrackComponent],
+  imports: [BsDatepickerModule, CommonModule, NgSelectModule,DocketHistoryComponent,PaginationComponent, FormsModule, AddPrqComponent,PrqViewComponent,PrqTrackComponent,RouteTrackModalComponent],
   providers: [BsModalService],
   templateUrl: './prq-list.component.html',
   styleUrl: './prq-list.component.scss'
@@ -32,6 +33,7 @@ export class PrqListComponent {
   @ViewChild('PrqViewComponent') PrqViewComponent!: PrqViewComponent;
   @ViewChild('PrqTrackComponent') PrqTrackComponent!: PrqTrackComponent;
   @ViewChild('TemplateBulkUpload') TemplateBulkUpload!: TemplateRef<any>;
+  @ViewChild('RouteTrackModal') routeTrackModal!: RouteTrackModalComponent;
   @ViewChild('docketHistoryComponent') docketHistoryComponent!: DocketHistoryComponent;
 
   public requestCache = new Map<string, any>();
@@ -42,6 +44,7 @@ export class PrqListComponent {
   public listSubscription?: Subscription;
   public cardSubscription?: Subscription;
   public cancelModalRef?: BsModalRef;
+  public trackingPRQNo: string | null = null;
   public cancelPrqNo: string = '';
   public cancelReason: string = '';
   public isCancelSubmitted: boolean = false;
@@ -456,6 +459,34 @@ export class PrqListComponent {
 
     get isHQTR(): boolean {
     return this.docketService.Location === 'HQTR';
+  }
+
+   onOpenTrack(PRQNo: string) {
+    if (!PRQNo || this.trackingPRQNo === PRQNo) return;
+    this.trackingPRQNo = PRQNo;
+
+    const payload = {
+      FilterJson: {
+        ReportId: '411',
+        PRQNo: PRQNo
+      }
+    };
+
+    this.dynamicDataService.getDynamicData(payload).subscribe({
+      next: (res: any) => {
+        this.trackingPRQNo = null;
+        if (res?.Table2 && res.Table2.length > 0) {
+          this.routeTrackModal.showPopup(res);
+        } else {
+          this.sweetAlertService.info('No tracking records found.');
+        }
+      },
+      error: (err: any) => {
+        this.trackingPRQNo = null;
+        console.error('Error fetching tracking details', err);
+        this.sweetAlertService.error('Failed to fetch tracking details.');
+      }
+    });
   }
 
 }
