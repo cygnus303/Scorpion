@@ -250,10 +250,17 @@
                                     class="clear-icon" formControlName="desPincode"
                                     placeholder="Type pincode or city name..." [typeahead]="destPincodeSearchSubject"
                                     (change)="onChangeDestPincode($event)" [loading]="isDestPincodeLoading"
-                                    [notFoundText]="destPincodeNotFoundText">
+                                    [notFoundText]="destPincodeNotFoundText"
+                                    [ngClass]="{'border-danger': !isODARateMapped}">
                                 </ng-select>
                                 <!-- <div *ngIf="prqForm.get('desPincode')?.invalid && prqForm.get('desPincode')?.touched"
                                     class="error-msg">This field is required</div> -->
+                                <div *ngIf="!isODARateMapped && odaValidationMessage"
+                                     class="d-inline-flex align-items-center gap-2 mt-1 mb-1"
+                                     style="background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; border-left: 4px solid #dc2626; border-radius: 4px; padding: 5px 10px; font-size: 11px; line-height: 1.3;">
+                                    <i class="fas fa-times-circle" style="color: #dc2626; font-size: 13px;"></i>
+                                    <span><strong>Error:</strong> {{ odaValidationMessage }}</span>
+                                </div>
                                 <div style="font-size:11px;color:var(--text-muted);margin-top:3px">To City auto-fills
                                     from
                                     Pincode master</div>
@@ -517,8 +524,14 @@
 
             <!-- Fixed Footer Buttons (Always visible at bottom without scrolling) -->
             <div class="fixed-modal-footer">
+                <div *ngIf="!isODARateMapped && odaValidationMessage"
+                     class="d-inline-flex align-items-center gap-2 me-auto"
+                     style="background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; border-left: 4px solid #dc2626; border-radius: 4px; padding: 5px 10px; font-size: 11px; line-height: 1.3;">
+                    <i class="fas fa-times-circle" style="color: #dc2626; font-size: 13px;"></i>
+                    <span><strong>Error:</strong> {{ odaValidationMessage }}</span>
+                </div>
                 <button type="button" class="btn-secondary" (click)="onClose()">Cancel</button>
-                <button type="submit" class="btn-primary" [disabled]="isSubmitting">
+                <button type="submit" class="btn-primary" [disabled]="isSubmitting || !isODARateMapped">
                     <i *ngIf="!isSubmitting" class="ti ti-send" style="margin-right:5px"></i>
                     <i *ngIf="isSubmitting" class="fa fa-spinner fa-spin" style="margin-right:5px"></i>
                     {{ isSubmitting ? 'Submitting...' : 'Submit PRQ' }}

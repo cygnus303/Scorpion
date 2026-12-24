@@ -68,12 +68,14 @@ export class AddPrqComponent {
   public paybaseData: any[] = [];
   public allowedPaybasList: any = null;
   public contractErrorMsg: string = '';
+  public isODARateMapped: boolean = true;
+  public odaValidationMessage: string = '';
   @Output() dataEmitter: EventEmitter<string> = new EventEmitter<string>();
 
   constructor(
     private modalService: BsModalService,
     private sweetAlertService: SweetAlertService,
-    private docketService: DocketService,
+    public docketService: DocketService,
     private prqService: PrqService,
     private basicDetailService: BasicDetailService,
     private dynamicDataService: DynamicDataService,
@@ -96,7 +98,7 @@ export class AddPrqComponent {
         this.getLocations(term);
       }
     });
-      this.getBillingTypeData();
+    this.getBillingTypeData();
 
     // Customer Search Subscription
     this.customerSearchSubject.pipe(debounceTime(400)).subscribe((term: string) => {
@@ -304,6 +306,8 @@ export class AddPrqComponent {
     this.destPincodeData = [];
     this.allowedPaybasList = null;
     this.contractErrorMsg = '';
+    this.isODARateMapped = true;
+    this.odaValidationMessage = '';
     this.paybaseData = [...this.allPaybaseData];
   }
 
@@ -394,6 +398,8 @@ export class AddPrqComponent {
     this.consigneePincodeNotFoundText = 'Please enter 3 more characters';
     this.allowedPaybasList = null;
     this.contractErrorMsg = '';
+    this.isODARateMapped = true;
+    this.odaValidationMessage = '';
     this.paybaseData = [...this.allPaybaseData];
   }
 
@@ -426,9 +432,9 @@ export class AddPrqComponent {
     this.prqService.getBranchCityFromPincode(pinVal).subscribe((res: any) => {
       if (res.success && res.data && res.data.length > 0) {
         const loc = res.data[0];
-         if (loc.locCode) {
-            this.getLocations(loc.locCode);
-          }
+        if (loc.locCode) {
+          this.getLocations(loc.locCode);
+        }
         this.prqForm.patchValue({
           branchCode: loc.branch,
           fromCity: loc.city,
@@ -447,6 +453,8 @@ export class AddPrqComponent {
         desBranchCode: '',
         consigneePin: null
       });
+      this.isODARateMapped = true;
+      this.odaValidationMessage = '';
       return;
     }
 
@@ -461,6 +469,7 @@ export class AddPrqComponent {
     this.prqForm.patchValue({
       consigneePin: pinVal
     });
+    this.checkODARate(pinVal);
 
     this.prqService.getBranchCityFromPincode(pinVal).subscribe((res: any) => {
       if (res.success && res.data && res.data.length > 0) {
@@ -474,6 +483,8 @@ export class AddPrqComponent {
 
   onCustomerSelect(event: any) {
     this.contractErrorMsg = '';
+    this.isODARateMapped = true;
+    this.odaValidationMessage = '';
     if (event && event.text) {
       this.prqForm.patchValue({
         customer_Name: event.text,
@@ -558,6 +569,8 @@ export class AddPrqComponent {
 
   onPayBasChange(event: any) {
     this.contractErrorMsg = '';
+    this.isODARateMapped = true;
+    this.odaValidationMessage = '';
     this.prqForm.patchValue({
       transportMode: null,
       service_Type: null,
@@ -626,6 +639,10 @@ export class AddPrqComponent {
           this.prqForm.patchValue({
             contractID: item.contractId || ''
           });
+
+          if (this.prqForm.get('desPincode')?.value) {
+            this.checkODARate();
+          }
 
           const hasP02 = custcatList.includes('P02') || (paybasValue && paybasValue.toString().trim().toUpperCase() === 'P02');
           const hasNonP02 = custcatList.some((c: string) => c !== 'P02');
@@ -778,6 +795,9 @@ export class AddPrqComponent {
             ? `Contract is not available for this customer paybasis.`
             : 'No active contract';
           this.contractErrorMsg = errorMsg;
+          this.prqForm.patchValue({ contractID: '' });
+          this.isODARateMapped = true;
+          this.odaValidationMessage = '';
           this.sweetAlertService.error(errorMsg);
           this.serviceData = [];
           this.transportModes = [];
@@ -798,6 +818,33 @@ export class AddPrqComponent {
       error: (response: any) => {
         this.sweetAlertService.error(response);
       },
+    });
+  }
+
+  checkODARate(pincode?: any) {
+    const pin = (pincode || this.prqForm?.value?.desPincode || '').toString().split('-')[0].trim();
+    const cId = (this.prqForm?.get('contractID')?.value || '').toString().trim();
+    this.isODARateMapped = true;
+    this.odaValidationMessage = '';
+    if (!pin) return;
+
+    const payload = { FilterJson: { ReportId: '410', ContractID: cId, Pincode: pin } };
+
+    this.dynamicDataService.getDynamicData(payload).subscribe({
+      next: (res: any) => {
+        const row = res?.Table1?.[0];
+        if (!row) return;
+
+        const isOda = row.IsODAApplicable === true;
+        const category = (row.ODACategory || '').toString().trim().toUpperCase();
+        const allowed = !isOda || category === 'A' || row.IsODARateMapped === true;
+        this.isODARateMapped = allowed;
+        this.odaValidationMessage = allowed ? '' : 'ODA rate not mapped in contract.';
+
+        if (!allowed) {
+          this.sweetAlertService.error(this.odaValidationMessage);
+        }
+      }
     });
   }
 
@@ -858,18 +905,18 @@ export class AddPrqComponent {
               return `${d.getDate().toString().padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
             };
             let parsedDate = new Date();
-          let parsedTime = `${parsedDate.getHours().toString().padStart(2, '0')}:${parsedDate.getMinutes().toString().padStart(2, '0')}`;
-          if (data.PRQDate) {
-            parsedDate = new Date(data.PRQDate);
-            parsedTime = `${parsedDate.getHours().toString().padStart(2, '0')}:${parsedDate.getMinutes().toString().padStart(2, '0')}`;
-          }
-          
+            let parsedTime = `${parsedDate.getHours().toString().padStart(2, '0')}:${parsedDate.getMinutes().toString().padStart(2, '0')}`;
+            if (data.PRQDate) {
+              parsedDate = new Date(data.PRQDate);
+              parsedTime = `${parsedDate.getHours().toString().padStart(2, '0')}:${parsedDate.getMinutes().toString().padStart(2, '0')}`;
+            }
+
             // Map the available fields from ReportId 222
             this.prqForm.patchValue({
               groupCode: data.PRQNo,
               ewayBill: data.EwayBillType,
               prqDate: parsedDate,
-               prqTime: parsedTime,
+              prqTime: parsedTime,
               service_Type: data.ServiceType,
               customerCode: data.CustomerCode,
               fromCity: data.FromCity,
@@ -1043,7 +1090,7 @@ export class AddPrqComponent {
       let branchCode = this.docketService.loginUserList.LocationCode;
       let finyear = this.docketService.loginUserList.FinYear;
 
-        let prqDateStr = '';
+      let prqDateStr = '';
       if (formData.prqDate) {
         const d = new Date(formData.prqDate);
         if (formData.prqTime) {

@@ -275,12 +275,12 @@
                                 </button>
                                 <button *ngIf="!isHQTR"
                                     class="btn btn-sm bg-warning-secondary border-warning-secondary text-warning-emphasis py-1 px-2"
-                                    (click)="openDeps(data, false)" [disabled]="!data.ispdcUpdate || +data.depsNo > 0">
+                                    (click)="openDeps(data, false)" [disabled]="!data.ispdcUpdate || +data.depsNo > 0 || data.status==='Cancelled'">
                                     📋 DEPS
                                 </button>
                                 <button *ngIf="!isHQTR"
                                     class="btn btn-sm bg-warning-dark border-warning-dark text-warning-emphasis py-1 px-2"
-                                    (click)="openDeps(data, true)" [disabled]="!data.ispdcUpdate">
+                                    (click)="openDeps(data, true)" [disabled]="!data.ispdcUpdate || data.status==='Cancelled'">
                                     ✏️ Edit DEPS
                                 </button>
                                 <button *ngIf="!isHQTR && menuAccessService.hasPermission('Edit')"
