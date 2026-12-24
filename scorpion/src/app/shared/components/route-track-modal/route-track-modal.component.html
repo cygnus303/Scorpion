@@ -1,0 +1,96 @@
+<ng-template #trackModalTemplate>
+  <div class="rt-modal-container">
+    <!-- Header -->
+    <div class="rt-header">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="rt-header-icon">
+          <i class="fas fa-route"></i>
+        </div>
+        <div>
+          <div class="rt-title-row">
+            <span class="rt-title">{{ summary?.DocType || 'DRS' }} Route Tracking</span>
+            <span class="rt-doc-badge" *ngIf="summary?.DocNo">{{ summary.DocNo }}</span>
+            <span class="rt-status-pill" *ngIf="summary?.DocStatus">{{ summary.DocStatus }}</span>
+          </div>
+          <div class="rt-subtitle">
+            Vehicle: <strong>{{ summary?.VehicleNo || '—' }}</strong>
+            <span *ngIf="summary?.BranchCode"> · Branch: <strong>{{ summary.BranchCode }}</strong></span>
+            <span> · {{ points.length }} GPS Points ({{ totalDistanceKm }} km)</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="rt-close-btn" aria-label="Close" (click)="close()">×</button>
+    </div>
+
+    <!-- Body -->
+    <div class="rt-body">
+      <!-- Map Area -->
+      <div class="rt-map-wrapper">
+        <div id="route-track-leaflet-map" class="rt-map-container">
+          <div *ngIf="!mapLoaded" class="rt-loader-overlay">
+            <div class="spinner-border text-primary rt-spinner" role="status"></div>
+            <span>Loading Route Map...</span>
+          </div>
+        </div>
+
+        <!-- Map Type Switcher -->
+        <div class="gm-style-mtc">
+          <button type="button" class="gm-btn" [class.gm-active]="mapType === 'roadmap'" (click)="setMapType('roadmap')">
+            Map
+          </button>
+          <button type="button" class="gm-btn" [class.gm-active]="mapType === 'satellite'" (click)="setMapType('satellite')">
+            Satellite
+          </button>
+        </div>
+
+        <!-- Top-Right Controls -->
+        <div class="rt-top-right-controls">
+          <button type="button" class="gm-control-btn" title="Fit entire route" (click)="fitRouteBounds()">
+            <i class="fas fa-compress-arrows-alt"></i>
+          </button>
+          <button type="button" class="gm-control-btn" title="Toggle fullscreen view" (click)="toggleFullscreen()">
+            <svg viewBox="0 0 18 18" width="16" height="16">
+              <path fill="#333" d="M4.5 11H3v4h4v-1.5H4.5V11zM3 7h1.5V4.5H7V3H3v4zm10.5 6.5H11V15h4v-4h-1.5v2.5zM11 3v1.5h2.5V7H15V3h-4z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Bottom-Right Zoom & Street View -->
+        <div class="gm-bottom-right">
+          <div class="gm-zoom">
+            <button type="button" class="gm-zbtn" title="Zoom in" (click)="zoomIn()">
+              <svg viewBox="0 0 18 18" width="18" height="18">
+                <path fill="#333" d="M14.5 8H10V3.5H8V8H3.5v2H8v4.5h2V10h4.5z" />
+              </svg>
+            </button>
+            <button type="button" class="gm-zbtn gm-zout" title="Zoom out" (click)="zoomOut()">
+              <svg viewBox="0 0 18 18" width="18" height="18">
+                <path fill="#333" d="M3.5 8h11v2h-11z" />
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="gm-pegman" title="Open in Google Street View" (click)="openStreetView()">
+            <i class="fas fa-street-view" style="color: #eab308; font-size: 18px;"></i>
+          </button>
+        </div>
+
+        <!-- Live / Tracked Badge -->
+        <div class="rt-live-badge" [class.rt-live-active]="summary?.IsLive">
+          <span class="rt-live-dot" [class.dot-live]="summary?.IsLive"></span>
+          <span>{{ summary?.IsLive ? 'LIVE TRACKING' : 'ROUTE TRACKED' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="rt-footer">
+      <div class="rt-footer-hint">
+        <i class="fas fa-info-circle me-1"></i>
+        Last Updated: <strong>{{ formatDateTime(summary?.LastUpdatedOn) }}</strong>
+      </div>
+      <button type="button" class="rt-footer-btn" (click)="close()">
+        Close
+      </button>
+    </div>
+  </div>
+</ng-template>
