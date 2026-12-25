@@ -124,6 +124,21 @@ export class DocketListComponent implements OnInit {
         consigneeMobile: prqData.ConsigneeContactno,
       });
 
+      const type = this.docketService.loginUserList.Type;
+      const billingType = this.docketService.basicDetailForm.value.billingType;
+
+      if (type === '2') {
+        this.docketService.isOtherCharge = true;
+        this.docketService.isBillingTBB = true;
+      } else {
+        if (billingType === 'P01' || billingType === 'P03') {
+          this.docketService.isOtherCharge = true;   // SCHG03
+          this.docketService.isBillingTBB = false;
+        } else {
+          this.docketService.isOtherCharge = false;
+          this.docketService.isBillingTBB = false;
+        }
+      }
 
       if (prqData.ConsignorPincode) {
         this.basicDetailService.getpincodeData(prqData.ConsignorPincode).subscribe((res: any) => {
