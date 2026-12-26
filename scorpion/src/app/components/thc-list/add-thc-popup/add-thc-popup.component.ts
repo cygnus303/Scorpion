@@ -240,6 +240,7 @@ export class AddThcPopupComponent {
       }
       licenceCtrl?.updateValueAndValidity();
       mobileCtrl?.updateValueAndValidity();
+      this.updateVehicleNoValidator();
     });
 
     this.ThcForm.get('bidType')?.valueChanges.subscribe(val => {
@@ -277,6 +278,7 @@ export class AddThcPopupComponent {
         biddingVendorCtrl?.setValue(null);
       }
       biddingVendorCtrl?.updateValueAndValidity();
+      this.updateVehicleNoValidator();
     });
 
     this.fetchPreparedByEmployee();
@@ -364,6 +366,7 @@ export class AddThcPopupComponent {
       biddingVendorCtrl?.updateValueAndValidity();
     }
     bidTypeCtrl?.updateValueAndValidity();
+    this.updateVehicleNoValidator(vendorType);
 
     const data = {
       vendorType: vendorType,
@@ -611,6 +614,20 @@ export class AddThcPopupComponent {
         this.sweetAlertService.error(err.error.message)
       }
     });
+  }
+
+  updateVehicleNoValidator(vendorTypeOverride?: string) {
+    if (!this.ThcForm) return;
+    const routeType = this.ThcForm.get('routeType')?.value;
+    const vendorType = vendorTypeOverride ?? this.ThcForm.get('vendorType')?.value;
+    const bidType = this.ThcForm.get('bidType')?.value;
+    const vehicleNoCtrl = this.ThcForm.get('vehicleNO');
+    if (routeType === 'S' && (vendorType === 'XX1' || vendorType === '19') && bidType !== 'With') {
+      vehicleNoCtrl?.setValidators([Validators.required]);
+    } else {
+      vehicleNoCtrl?.clearValidators();
+    }
+    vehicleNoCtrl?.updateValueAndValidity({ emitEvent: false });
   }
 
   updateVehicleRequiredValidator() {
