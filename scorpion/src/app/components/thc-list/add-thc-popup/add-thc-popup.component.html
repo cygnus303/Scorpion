@@ -183,7 +183,7 @@
               *ngIf="(ThcForm.value.vendorType === 'XX1' || ThcForm.value.vendorType === '19') && ThcForm.value.bidType !== 'With'">
               <label>Vehicle No. <span class="req">*</span></label>
               <ng-select class="noFoundTextColor required2 clear-icon" placeholder="Vehicle No." [items]="vehicleNoList"
-                formControlName="vehicleNO" (change)="getTripSheetList($event);updateVehicleRequiredValidator()"
+                formControlName="vehicleNO" required (change)="getTripSheetList($event);updateVehicleRequiredValidator()"
                 [ngClass]="{ 'border-danger': ThcForm.get('vehicleNO')?.invalid  && ThcForm.get('vehicleNO')?.touched }"
                 appFocusNext notFoundText="No matches found" bindLabel="text" bindValue="value"></ng-select>
               <div class="text-danger text-start"
