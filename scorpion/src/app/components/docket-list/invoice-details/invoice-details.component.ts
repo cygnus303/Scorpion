@@ -139,8 +139,7 @@ export class InvoiceDetailsComponent {
     if (!isExempt && (requireValidators || hasEwayNo)) {
       row.get('ewayBillNo')?.setValidators([
         Validators.required,
-        Validators.minLength(12),
-        Validators.maxLength(12)
+        Validators.pattern(/^(?:\d{12}|\d{14})$/)
       ]);
 
       const expiryVals = [Validators.required];
@@ -412,7 +411,7 @@ export class InvoiceDetailsComponent {
 
   getEwayBillData(event: any, index: number, isInvoice?: boolean) {
     const search = event.target.value;
-    if (search.length.toString() === "12") {
+    if (search.length === 12 || search.length === 14) {
       const invoiceRows = this.docketService.invoiceform.get('invoiceRows') as FormArray;
       const row = invoiceRows.at(index) as FormGroup;
       row.patchValue({
@@ -452,7 +451,7 @@ export class InvoiceDetailsComponent {
       } else {
         this.basicDetailService.checkEWayBill(search).subscribe({
           next: (checkRes: any) => {
-            if (checkRes.status === "N" && search.length.toString() === "12") {
+            if (checkRes.status === "N" && (search.length === 12 || search.length === 14)) {
               // If not exist in ERP, call eWayBillData API
               this.basicDetailService.eWayBillData(search).subscribe({
                 next: (response: any) => {
@@ -658,10 +657,10 @@ export class InvoiceDetailsComponent {
       }
       const invoiceRows = this.docketService.invoiceform.get('invoiceRows') as FormArray;
       const row = invoiceRows.at(index) as FormGroup;
-      if (search.length > 0 && search.length < 12) {
+      if (search.length > 0 && search.length !== 12 && search.length !== 14) {
         row.get('ewayBillNo')?.setErrors({ maxlength: true });
         row.get('ewayBillNo')?.markAsDirty();
-      } else if (search.length === 12 || search.length === 0) {
+      } else if (search.length === 12 || search.length === 14 || search.length === 0) {
         row.get('ewayBillNo')?.setErrors(null);
       }
       row.patchValue({

@@ -467,7 +467,7 @@ export class DocketListComponent implements OnInit {
     (row as any).initialEwayBillNo = item.eWayBillNo;
 
     // If E-way bill number exists, validate if the data matches
-    if (item.eWayBillNo && item.eWayBillNo.length === 12) {
+    if (item.eWayBillNo && (item.eWayBillNo.length === 12 || item.eWayBillNo.length === 14)) {
       this.basicDetailService.getEditEwayBillValidation(item.eWayBillNo).subscribe({
         next: (response: any) => {
           if (response.status === 1) {
