@@ -80,18 +80,18 @@
                           [formGroupName]="i">
                           <td> {{ row.get('srNo')?.value }}</td>
                           <td class="center">
-                            <input class="form-control" maxlength="12" placeholder="E-Way Bill No."
+                            <input class="form-control" maxlength="14" placeholder="E-Way Bill No."
                               formControlName="ewayBillNo" type="text" (input)="getEwayBillData($event,i,true)"
                               oninput="this.value = this.value.replace(/[^0-9]/g,'');"
-                              [ngClass]="{ 'border-danger': (row.get('ewayBillNo')?.invalid && row.get('ewayBillNo')?.touched) || (isEwayRequired(row) && !row.get('ewayBillNo')?.value),'required2': isEwayRequired(row)}">
+                              [ngClass]="{ 'border-danger is-invalid': (row.get('ewayBillNo')?.invalid && (row.get('ewayBillNo')?.touched || row.get('ewayBillNo')?.dirty)) || (isEwayRequired(row) && !row.get('ewayBillNo')?.value),'required2': isEwayRequired(row)}">
                             <div
                               *ngIf="isEwayRequired(row) && !row.get('ewayBillNo')?.value"
                               class="text-danger text-start">
                               This field is required.
                             </div>
-                            <div *ngIf="row.get('ewayBillNo')?.hasError('maxlength') && row.get('ewayBillNo')?.touched"
+                            <div *ngIf="(row.get('ewayBillNo')?.hasError('maxlength') || row.get('ewayBillNo')?.hasError('pattern')) && (row.get('ewayBillNo')?.touched || row.get('ewayBillNo')?.dirty)"
                               class="text-danger text-start">
-                              E-Way Bill must be 12 digits.
+                              E-Way Bill must be 12 or 14 digits.
                             </div>
                           </td>
                           <td>

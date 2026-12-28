@@ -109,9 +109,10 @@ async handleKeydown(event: KeyboardEvent) {
 
         return;
       }
-      if (input.value.length !== 12) {
-        input.value= '';
+      if (input.value.length !== 12 && input.value.length !== 14) {
+        input.value = '';
         event.preventDefault();
+        return;
       }
     }
 
@@ -181,7 +182,7 @@ async handleOutsideClick(event: MouseEvent) {
     this.docketService.basicDetailForm?.get('ewayBillNo')?.value;
 
   // Valid → do nothing
-  if (ewayValue && ewayValue.length === 12) {
+  if (ewayValue && (ewayValue.length === 12 || ewayValue.length === 14)) {
     return;
   }
 

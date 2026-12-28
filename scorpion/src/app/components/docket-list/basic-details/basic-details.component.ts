@@ -142,8 +142,8 @@ export class BasicDetailsComponent {
   }
 
   callEwayBillFromParent(event: any) {
-      const data =event.target.value;
-    if (data.length.toString() === "12") {
+    const data = event.target.value;
+    if (data.length === 12 || data.length === 14) {
       this.docketService.ewayBill$.next(event);
     }
   }

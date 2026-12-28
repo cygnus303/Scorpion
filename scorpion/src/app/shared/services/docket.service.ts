@@ -136,7 +136,7 @@ export class DocketService {
     this.basicDetailForm = new FormGroup({
       isODAApplicable: new FormControl(false),
       isLocalNote: new FormControl(false),
-      ewayBillNo: new FormControl(null),
+      ewayBillNo: new FormControl(null, [Validators.pattern(/^(?:\d{12}|\d{14})$/)]),
       cNoteNo: new FormControl(null, [Validators.required]),
       prqNo: new FormControl(null),
       pincode: new FormControl(null),
@@ -402,7 +402,7 @@ export class DocketService {
   createInvoiceRow(srNo: number): FormGroup {
     return new FormGroup({
       srNo: new FormControl(srNo),
-      ewayBillNo: new FormControl(null),
+      ewayBillNo: new FormControl(null, [Validators.pattern(/^(?:\d{12}|\d{14})$/)]),
       ewayBillExpiry: new FormControl(''),
       ewayinvoiceDate: new FormControl(''),
       invoicedate:new FormControl(''),
