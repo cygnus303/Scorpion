@@ -18,11 +18,12 @@ import saveAs from 'file-saver';
 import { Router } from '@angular/router';
 import { DocketHistoryComponent } from './docket-history/docket-history.component';
 import { RouteTrackModalComponent } from 'app/shared/components/route-track-modal/route-track-modal.component';
+import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
 
 @Component({
   selector: 'app-prq-list',
   standalone: true,
-  imports: [BsDatepickerModule, CommonModule, NgSelectModule,DocketHistoryComponent,PaginationComponent, FormsModule, AddPrqComponent,PrqViewComponent,PrqTrackComponent,RouteTrackModalComponent],
+  imports: [BsDatepickerModule, CommonModule, NgSelectModule,DocketHistoryComponent,PaginationComponent, FormsModule, AddPrqComponent,PrqViewComponent,PrqTrackComponent,RouteTrackModalComponent,DateRangePickerComponent],
   providers: [BsModalService],
   templateUrl: './prq-list.component.html',
   styleUrl: './prq-list.component.scss'
@@ -68,11 +69,11 @@ export class PrqListComponent {
   public invalidRows: number = 0;
 
   statusList = [
-    { label: 'All Status', value: 'All' },
-    { label: 'PRQ Generated', value: 'Generated' },
-    { label: 'PRQ Assigned', value: 'Assigned' },
-    { label: 'PRQ Arranged', value: 'Arranged' },
-    { label: 'PRQ Cancelled', value: 'Cancelled' },
+    { label: 'All Status', value: 'All', dot: '#2563eb' },
+    { label: 'PRQ Generated', value: 'Generated', dot: '#ea580c' },
+    { label: 'PRQ Assigned', value: 'Assigned', dot: '#059669' },
+    { label: 'PRQ Arranged', value: 'Arranged', dot: '#7c3aed' },
+    { label: 'PRQ Cancelled', value: 'Cancelled', dot: '#dc2626' },
   ];
 
   public config = {
@@ -162,6 +163,12 @@ export class PrqListComponent {
   fetchData() {
     this.config.page = 1;
     this.fetchSubject.next();
+  }
+
+  onDateRangeSelected(event: { fromDate: Date, toDate: Date, rangeType: string }) {
+    this.config.fromDateStr = event.fromDate;
+    this.config.toDateStr = event.toDate;
+    this.fetchData();
   }
 
   setPage(p: number) {
