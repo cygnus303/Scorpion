@@ -19,6 +19,8 @@ export class InvoiceDetailsComponent {
   public pincodeMatrixData: any;
   private subscription!: Subscription;
   private calculateSummarySubscription!: Subscription;
+  private checkEWayBillSub?: Subscription;
+  private eWayBillDataSub?: Subscription;
   private invoiceMasterMap: { [invNo: string]: number } = {};
   public minDate: Date = new Date();
   public env = environment;
@@ -411,6 +413,8 @@ export class InvoiceDetailsComponent {
 
   getEwayBillData(event: any, index: number, isInvoice?: boolean) {
     const search = event.target.value;
+    if (this.checkEWayBillSub) { this.checkEWayBillSub.unsubscribe(); }
+    if (this.eWayBillDataSub) { this.eWayBillDataSub.unsubscribe(); }
     if (search.length === 12 || search.length === 14) {
       const invoiceRows = this.docketService.invoiceform.get('invoiceRows') as FormArray;
       const row = invoiceRows.at(index) as FormGroup;
@@ -449,11 +453,11 @@ export class InvoiceDetailsComponent {
         this.updateAllEwayBillValidations();
         return;
       } else {
-        this.basicDetailService.checkEWayBill(search).subscribe({
+        this.checkEWayBillSub = this.basicDetailService.checkEWayBill(search).subscribe({
           next: (checkRes: any) => {
             if (checkRes.status === "N" && (search.length === 12 || search.length === 14)) {
               // If not exist in ERP, call eWayBillData API
-              this.basicDetailService.eWayBillData(search).subscribe({
+              this.eWayBillDataSub = this.basicDetailService.eWayBillData(search).subscribe({
                 next: (response: any) => {
                   if (response.status === 1) {
                     // always keep Date object for bsDatepicker
@@ -747,6 +751,8 @@ export class InvoiceDetailsComponent {
   ngOnDestroy() {
     if (this.subscription) { this.subscription.unsubscribe() }
     if (this.calculateSummarySubscription) { this.calculateSummarySubscription.unsubscribe(); }
+    if (this.checkEWayBillSub) { this.checkEWayBillSub.unsubscribe(); }
+    if (this.eWayBillDataSub) { this.eWayBillDataSub.unsubscribe(); }
   }
 
 }
