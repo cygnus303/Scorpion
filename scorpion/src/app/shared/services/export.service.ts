@@ -16,6 +16,17 @@ export class ExportService {
    */
   exportToExcel(data: any[], fileName: string = 'Document Track List') {
     const worksheet = XLSX.utils?.json_to_sheet(data);
+    if (data && data.length > 0) {
+      const headers = Object.keys(data[0]);
+      worksheet['!cols'] = headers.map((key) => {
+        let maxLen = key.length;
+        for (const row of data) {
+          const len = row?.[key] != null ? String(row[key]).length : 0;
+          if (len > maxLen) maxLen = len;
+        }
+        return { wch: Math.min(Math.max(maxLen + 4, 12), 50) };
+      });
+    }
     const workbook = XLSX.utils?.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
 

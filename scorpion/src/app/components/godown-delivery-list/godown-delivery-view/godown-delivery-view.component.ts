@@ -124,9 +124,11 @@ export class GodownDeliveryViewComponent {
     if (!printContent) return;
 
     const iframe = document.createElement('iframe');
-    iframe.style.position = 'absolute';
-    iframe.style.width = '0px';
-    iframe.style.height = '0px';
+    iframe.style.position = 'fixed';
+    iframe.style.left = '-9999px';
+    iframe.style.top = '0';
+    iframe.style.width = '100%';
+    iframe.style.height = 'auto';
     iframe.style.border = 'none';
     document.body.appendChild(iframe);
 
@@ -145,20 +147,23 @@ export class GodownDeliveryViewComponent {
           <title>${this.isGB ? 'Godown Booking HCC Details' : 'Godown Delivery HCC Details'} — ${this.documentNoValue}</title>
           ${styles}
           <style>
-             @page { margin: 8mm; size: portrait; }
+             @page { margin: 0; }
              @media print {
-                body {
-                  padding: 0;
-                  margin: 0;
-                  background: #ffffff;
-                  -webkit-print-color-adjust: exact;
-                  print-color-adjust: exact;
+                html, body {
+                  width: 100% !important;
+                  height: auto !important;
+                  min-width: 0 !important;
+                  max-width: 100% !important;
+                  padding: 0 !important;
+                  margin: 0 !important;
+                  background: #ffffff !important;
+                  overflow: visible !important;
+                  -webkit-print-color-adjust: exact !important;
+                  print-color-adjust: exact !important;
                 }
-                .gd-print-sheet { box-shadow: none !important; height: auto !important; max-height: none !important; overflow: visible !important; display: block !important; border: none !important; }
+                .gd-print-sheet { box-shadow: none !important; border: none !important; border-radius: 0 !important; height: auto !important; max-height: none !important; overflow: hidden !important; display: block !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; margin: 0 !important; }
                 .godown-view-body { overflow: visible !important; max-height: none !important; }
-                .dockets-table-wrap { overflow: visible !important; max-height: none !important; }
-                .fields-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-                .audit-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+                .dockets-table-wrap { overflow: hidden !important; max-height: none !important; width: 100% !important; }
                 .no-print { display: none !important; }
              }
           </style>
