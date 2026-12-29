@@ -4,14 +4,13 @@
             <span class="icon">📦</span>
             DRS Generation
         </div>
-        <div class="btn-group gap-3 ms-auto">
-            <!-- <button class="btn btn-outline-primary px-4 py-2 rounded" (click)="refreshFilter()">✕ Clear</button> -->
-            <button class="btn background-color fw-bold text-light px-4 py-2 rounded" (click)="onAddDRS()"
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <button type="button" class="btn background-color fw-bold text-light drs-hdr-btn" (click)="onAddDRS()"
                 *ngIf="!isHQTR && menuAccessService.hasPermission('Add')">＋ Add DRS</button>
-            <button class="btn btn-success px-4 py-2 rounded fw-bold" [disabled]="isdownload"
-                *ngIf="menuAccessService.hasPermission('Download')">
-                <span *ngIf="!isdownload" (click)="downloadList()">📥 Download XLS</span>
-                <span *ngIf="isdownload" class="spinner-border spinner-border-sm me-2"></span>
+            <button type="button" class="btn btn-success fw-bold drs-hdr-btn" [disabled]="isdownload"
+                *ngIf="menuAccessService.hasPermission('Download')" (click)="downloadList()">
+                <span *ngIf="!isdownload">📥 Download XLS</span>
+                <span *ngIf="isdownload" class="spinner-border spinner-border-sm me-1"></span>
                 <span *ngIf="isdownload">Downloading...</span>
             </button>
         </div>
@@ -122,16 +121,24 @@
                     <div class="divider-v"></div>
                     <div class="filter-group">
                         <span class="filter-label">Status</span>
-                        <ng-select type="text" placeholder="Status" class="custom-status-select clear-icon"
+                        <ng-select placeholder="Status" class="custom-status-select clear-icon"
+                            [searchable]="false" [clearable]="false"
                             formControlName="statusFilter" [items]="statusList" bindLabel="label" bindValue="value">
                         </ng-select>
                     </div>
                     <div class="divider-v"></div>
-                    <div class="filter-group">
+                    <div class="filter-group d-flex align-items-center gap-2">
                         <span class="filter-label">ODA Type</span>
-                        <ng-select type="text" placeholder="ODA Type" class="custom-status-select clear-icon"
-                            formControlName="odaType" [items]="odaTypeList" bindLabel="label" bindValue="value">
-                        </ng-select>
+                        <div class="drs-oda-switch">
+                            <button type="button" *ngFor="let opt of odaTypeList"
+                                class="drs-oda-btn"
+                                [class.active-all]="opt.value === '' && (DRSFilterForm.get('odaType')?.value === '' || !DRSFilterForm.get('odaType')?.value)"
+                                [class.active-oda]="opt.value === 'ODA' && DRSFilterForm.get('odaType')?.value === 'ODA'"
+                                [class.active-non]="opt.value === 'Non ODA' && DRSFilterForm.get('odaType')?.value === 'Non ODA'"
+                                (click)="DRSFilterForm.get('odaType')?.setValue(opt.value)">
+                                {{ opt.label }}
+                            </button>
+                        </div>
                     </div>
                     <!-- <div class="btn-group gap-3 ms-auto">
                 <button class="btn btn-outline-primary px-4 py-2 rounded">✕ Clear</button>
@@ -148,7 +155,7 @@
             </div>
         </form>
 
-        <div class="table-wrap custom-table-scroll"
+        <div class="table-wrap custom-table-scroll" (scroll)="closeActionMenu()"
             style="overflow-x: auto; overflow-y: auto; max-height: calc(100vh - 250px); width: 100%;">
             <table class="table align-middle data-table mb-0">
                 <thead>
@@ -186,30 +193,30 @@
                 <tbody *ngIf="!isLoading && DRSData.length > 0">
                     <tr *ngFor="let data of DRSData; let i = index">
                         <td class="text-center text-muted fs-7">{{ i + 1 }}</td>
-                        <td>
+                        <td class="text-nowrap">
                             <div class="fw-bold text-primary cursor-pointer" style="text-decoration: underline;"
                                 (click)="openView(data.drsNo)"><a>{{ data.drsNo }}</a></div>
-                            <div class="text-muted fs-7 mt-1">{{ data.drsDate | date:'dd MMM yyyy' }}</div>
+                            <div class="text-muted drs-date-sub">{{ data.drsDate | date:'dd MMM yyyy' }}</div>
                         </td>
-                        <td class="text-center">
-                            <span class="pill-badge" [ngClass]="getODAClass(data.odaType)">{{
+                        <td class="text-center text-nowrap">
+                            <span class="pill-badge drs-nowrap-pill" [ngClass]="getODAClass(data.odaType)">{{
                                 data.odaType }}</span>
                         </td>
-                        <td class="text-center" style="width: 140px;">
-                            <div class="d-flex gap-2 flex-column">
-                                <span class="d-block rounded p-1 fw-bold mb-1">{{ data.totalDockets}}</span>
-                                <span class="fw-bold text-success">Delivered:{{ data.deliveredCount }}</span>
+                        <td class="text-center text-nowrap">
+                            <div class="drs-dockets-cell">
+                                <span class="drs-docket-num">{{ data.totalDockets }}</span>
+                                <span class="drs-delivered-badge">Delivered: {{ data.deliveredCount }}</span>
                             </div>
                         </td>
                         <td class="text-center">
-                            <div class="d-flex gap-2 flex-column">
-                                <span class="d-block rounded p-1 fw-bold mb-1 vt-transporter" *ngIf="data.vendorType">
-                                    {{ data.vendorType}}</span>
-                                <span class="fw-bold text-truncate d-inline-block" *ngIf="data.vendorName"
-                                    style="max-width: 180px;" [title]="data.vendorName">{{ data.vendorName }}</span>
+                            <div class="d-flex flex-column align-items-center gap-1">
+                                <span class="drs-vendor-badge vt-transporter" *ngIf="data.vendorType">
+                                    {{ data.vendorType }}</span>
+                                <span class="fw-bold text-truncate d-inline-block drs-vendor-nm" *ngIf="data.vendorName"
+                                    [title]="data.vendorName">{{ data.vendorName }}</span>
                             </div>
                         </td>
-                        <td class="text-center fs-7">
+                        <td class="text-center fs-7 text-nowrap">
                             <span *ngIf="!data.vendorBillNo" class="text-muted">—</span>
                             <a href="javascript:void(0)" *ngIf="data.vendorBillNo"
                                 class="text-primary fw-bold cursor-pointer" style="text-decoration: underline;"
@@ -217,115 +224,138 @@
                                 {{ data.vendorBillNo }}
                             </a>
                         </td>
-                        <td class="text-center cursor-pointer">
-                            <span class="px-4 py-2 rounded fw-bold border"
-                                [ngClass]="isHccValid(data.loadingHCCNo) ? 'bg-success-subtle text-success border-success-subtle text-decoration-underline' : 'rounded fw-bold border bg-danger-subtle text-danger border-danger-subtle'"
+                        <td class="text-center text-nowrap">
+                            <span class="drs-hcc-badge"
+                                [ngClass]="isHccValid(data.loadingHCCNo) ? 'bg-success-subtle text-success border-success-subtle text-decoration-underline cursor-pointer' : 'bg-danger-subtle text-danger border-danger-subtle'"
                                 (click)="isHccValid(data.loadingHCCNo) ? openHccView(data,'L') : null">
                                 {{ isHccValid(data.loadingHCCNo) ? 'HCC' : 'NO HCC' }}
                             </span>
                         </td>
-                        <td class="text-center cursor-pointer">
-                            <span class="px-4 py-2 rounded fw-bold border"
-                                [ngClass]="isHccValid(data.unloadingHCCNo) ? 'bg-success-subtle text-success border-success-subtle text-decoration-underline' : 'rounded fw-bold border bg-danger-subtle text-danger border-danger-subtle'"
+                        <td class="text-center text-nowrap">
+                            <span class="drs-hcc-badge"
+                                [ngClass]="isHccValid(data.unloadingHCCNo) ? 'bg-success-subtle text-success border-success-subtle text-decoration-underline cursor-pointer' : 'bg-danger-subtle text-danger border-danger-subtle'"
                                 (click)="isHccValid(data.unloadingHCCNo) ? openHccView(data,'U') : null">
                                 {{ isHccValid(data.unloadingHCCNo) ? 'HCC' : 'NO HCC' }}
                             </span>
                         </td>
 
-                        <td class="text-center">
+                        <td class="text-center text-nowrap">
                             <div *ngIf="+data.depsNo > 0"
-                                class="d-inline-flex align-items-center justify-content-center gap-2">
+                                class="d-inline-flex align-items-center justify-content-center gap-2 text-nowrap">
                                 <span
                                     class="d-inline-flex align-items-center justify-content-center text-white bg-success rounded-1"
-                                    style="width: 13px; height: 13px; font-size: 9px; font-weight: bold; line-height: 1;">✔</span>
-                                <span style="color: #1a237e; font-size: 10px !important;">{{ data.depsNo }} DEPS
-                                    IDs</span>
+                                    style="width: 14px; height: 14px; font-size: 9px; font-weight: bold; line-height: 1; flex-shrink: 0;">✔</span>
+                                <span style="color: #1a237e; font-size: 10.5px !important; font-weight: 600;">{{ data.depsNo }} DEPS</span>
                                 <button type="button"
-                                    class="btn btn-danger btn-sm py-1 px-2 fw-bold text-white shadow-sm"
-                                    style="font-size: 8px; background-color: #c00d0d; border-color: #c00d0d; border-radius: 4px; line-height: 1.2; font-family: 'IBM Plex Sans', sans-serif;"
+                                    class="btn btn-danger btn-sm fw-bold text-white shadow-sm drs-deps-btn"
                                     (click)="openDepsDetails(data)">View</button>
                             </div>
                             <div *ngIf="+data.depsNo === 0">
                                 <span class="text-muted">—</span>
                             </div>
                         </td>
-                        <td class="text-center">
-                            <span class="pill-badge px-2 py-1" [ngClass]="getStatusClass(data.status)">
+                        <td class="text-center text-nowrap">
+                            <span class="pill-badge drs-nowrap-pill" [ngClass]="getStatusClass(data.status)">
                                 {{ data.status }}
                             </span>
                         </td>
                         <td class="drs-actions-sticky" style="white-space: nowrap;">
-                            <div class="d-flex flex-nowrap gap-1 justify-content-center align-items-center text-nowrap">
-                                <button *ngIf="menuAccessService.hasPermission('View')"
-                                    class="btn btn-sm bg-primary-subtle border-primary-subtle text-primary py-1 px-2"
+                            <div class="d-flex flex-nowrap gap-1 justify-content-center align-items-center text-nowrap drs-action-group">
+                                <button type="button" *ngIf="menuAccessService.hasPermission('View')"
+                                    class="btn btn-sm bg-primary-subtle border-primary-subtle text-primary drs-row-btn"
                                     (click)="openView(data.drsNo)">
                                     <i class="fa fa-eye"></i> View
                                 </button>
-                                <!-- <button *ngIf="!isHQTR"
-                                    class="btn btn-sm bg-info-subtle border-info-subtle text-info-emphasis py-1 px-3"
-                                    (click)="openUpdateModal(data)"
-                                    [disabled]="data.ispdcUpdate || data.status==='Cancelled'||data.status==='Billed' || data.IsThroughDA ===true || data.vendorType?.toUpperCase() === 'BUSINESS ASSOCIATE' ">
-                                    🔄 DRS Update
-                                </button> -->
-                                <button *ngIf="!isHQTR"
-                                    class="btn btn-sm bg-info-subtle border-info-subtle text-info-emphasis py-1 px-2"
+                                <button type="button" *ngIf="!isHQTR"
+                                    class="btn btn-sm bg-info-subtle border-info-subtle text-info-emphasis drs-row-btn"
                                     (click)="openUpdateModal(data)" [disabled]="!data.isUpdateDRSForPending || data.status==='Cancelled'||data.status==='Billed' || data.isThroughDA ===true || 
                                      data.vendorType?.toUpperCase() === 'BUSINESS ASSOCIATE'">
-                                    🔄 DRS Update
+                                    <i class="fas fa-sync-alt"></i> DRS Update
                                 </button>
-                                <button *ngIf="!isHQTR"
-                                    class="btn btn-sm bg-warning-secondary border-warning-secondary text-warning-emphasis py-1 px-2"
-                                    (click)="openDeps(data, false)" [disabled]="!data.ispdcUpdate || +data.depsNo > 0 || data.status==='Cancelled'">
-                                    📋 DEPS
-                                </button>
-                                <button *ngIf="!isHQTR"
-                                    class="btn btn-sm bg-warning-dark border-warning-dark text-warning-emphasis py-1 px-2"
-                                    (click)="openDeps(data, true)" [disabled]="!data.ispdcUpdate || data.status==='Cancelled'">
-                                    ✏️ Edit DEPS
-                                </button>
-                                <button *ngIf="!isHQTR && menuAccessService.hasPermission('Edit')"
-                                    (click)="openPRSDRSEdit(data,'P')"
-                                    [disabled]="!data.isCancelAllow ||data.status==='Billed'||data.status==='Cancelled'"
-                                    class="btn btn-sm bg-warning-subtle border-warning-subtle text-warning-emphasis py-1 px-2">
-                                    ✏️ Edit
-                                </button>
-                                <button *ngIf="menuAccessService.hasPermission('Cancel')"
-                                    [disabled]="data.ispdcUpdate||data.status==='Billed'||isHccValid(data.loadingHCCNo) && isHccValid(data.unloadingHCCNo) || !data.isCancelAllow"
-                                    class="btn btn-sm bg-danger-subtle border-danger-subtle text-danger py-1 px-2"
-                                    (click)="onCancel(data.drsNo)">
-                                    🚫 Cancel
-                                </button>
-                                <button *ngIf="!isHQTR"
-                                    class="btn btn-sm bg-success-subtle border-success-subtle text-success-emphasis py-1 px-2"
-                                    [disabled]="(isHccOpen(data.loadingNoHCCCnt) && (+data.deliveredCount === 0 || isHccOpen(data.unloadingNoHCCCnt))) || data.status === 'Cancelled'"
-                                    (click)="openHHCDetails(data)">
-                                    🏷 HCC
-                                </button>
-                                <!-- <button *ngIf="!isHQTR"
-                                    class="btn btn-sm bg-success-purple border-success-subtle text-success-emphasis py-1 px-3"
-                                    (click)="openSingleDRSUpdate(data)"
-                                    [disabled]="data.totalDockets===data.deliveredCount|| data.ispdcUpdate||data.status==='Billed'||data.status==='Cancelled'||data.vendorType === 'BUSINESS ASSOCIATE' ">
-                                    📝 Single C Note Update
-                                </button> -->
                                 <button type="button"
-                                    class="btn btn-sm py-1 px-2"
-                                    style="background: #eef2ff; border-color: #c7d2fe; color: #4338ca;"
-                                    (click)="openHistoryModal(data)">
-                                    <i class="fas fa-history"></i> History
+                                    class="btn btn-sm drs-row-btn drs-more-btn"
+                                    [class.active]="openActionRow === data"
+                                    (mouseenter)="openActionMenuOnHover($event, data)"
+                                    (mouseleave)="scheduleCloseActionMenu()"
+                                    (click)="toggleActionMenu($event, data)">
+                                    <span *ngIf="trackingDrsNo === data.drsNo" class="spinner-border spinner-border-sm" style="width: 10px; height: 10px;"></span>
+                                    <i *ngIf="trackingDrsNo !== data.drsNo" class="fas fa-ellipsis-v"></i>
+                                    <span>More</span>
                                 </button>
-                                 <button class="btn btn-sm fw-bold px-2 py-1 d-inline-flex align-items-center gap-1"
-                                        (click)="onTrack(data.drsNo)"
-                                        [disabled]="trackingDrsNo === data.drsNo"
-                                        style="font-size: 11px; background: #e6f7ef; color: #1a9e5c; border: 1px solid #aaddc7;">
-                                        <span *ngIf="trackingDrsNo === data.drsNo" class="spinner-border spinner-border-sm" style="width: 11px; height: 11px;"></span>
-                                        <span *ngIf="trackingDrsNo !== data.drsNo">📍 Track</span>
-                                        <span *ngIf="trackingDrsNo === data.drsNo">Loading...</span>
-                                    </button>
                             </div>
                         </td>
                     </tr>
                 </tbody>
             </table>
+        </div>
+
+        <!-- Floating Row Actions Menu (Never clipped by table scroll) -->
+        <div class="drs-action-menu" *ngIf="openActionRow as data" [ngStyle]="actionMenuStyle"
+            (mouseenter)="cancelCloseActionMenu()"
+            (mouseleave)="scheduleCloseActionMenu()"
+            (click)="$event.stopPropagation()">
+            <div class="drs-menu-header">
+                <span class="drs-menu-doc">{{ data.drsNo }}</span>
+                <span class="pill-badge drs-menu-status" [ngClass]="getStatusClass(data.status)">{{ data.status }}</span>
+            </div>
+
+            <div class="drs-menu-body">
+                <button type="button" class="drs-menu-item item-track"
+                    [disabled]="trackingDrsNo === data.drsNo"
+                    (click)="closeActionMenu(); onTrack(data.drsNo)">
+                    <span class="drs-menu-icon"><i class="fas fa-map-marker-alt"></i></span>
+                    <span class="drs-menu-label">{{ trackingDrsNo === data.drsNo ? 'Tracking...' : 'Track Route' }}</span>
+                    <i class="fas fa-chevron-right drs-menu-arrow"></i>
+                </button>
+                <button type="button" class="drs-menu-item item-blue"
+                    (click)="closeActionMenu(); openHistoryModal(data)">
+                    <span class="drs-menu-icon"><i class="fas fa-history"></i></span>
+                    <span class="drs-menu-label">History</span>
+                    <i class="fas fa-chevron-right drs-menu-arrow"></i>
+                </button>
+
+                <div class="drs-menu-divider"></div>
+
+                <button type="button" class="drs-menu-item item-purple" *ngIf="!isHQTR"
+                    [disabled]="!data.ispdcUpdate || +data.depsNo > 0 || data.status==='Cancelled'"
+                    (click)="closeActionMenu(); openDeps(data, false)">
+                    <span class="drs-menu-icon"><i class="fas fa-clipboard-list"></i></span>
+                    <span class="drs-menu-label">DEPS Entry</span>
+                    <i class="fas fa-chevron-right drs-menu-arrow"></i>
+                </button>
+                <button type="button" class="drs-menu-item item-indigo" *ngIf="!isHQTR"
+                    [disabled]="!data.ispdcUpdate || data.status==='Cancelled'"
+                    (click)="closeActionMenu(); openDeps(data, true)">
+                    <span class="drs-menu-icon"><i class="fas fa-pen"></i></span>
+                    <span class="drs-menu-label">Edit DEPS</span>
+                    <i class="fas fa-chevron-right drs-menu-arrow"></i>
+                </button>
+                <button type="button" class="drs-menu-item item-amber" *ngIf="!isHQTR && menuAccessService.hasPermission('Edit')"
+                    [disabled]="!data.isCancelAllow || data.status==='Billed' || data.status==='Cancelled'"
+                    (click)="closeActionMenu(); openPRSDRSEdit(data,'P')">
+                    <span class="drs-menu-icon"><i class="fas fa-edit"></i></span>
+                    <span class="drs-menu-label">Edit DRS</span>
+                    <i class="fas fa-chevron-right drs-menu-arrow"></i>
+                </button>
+                <button type="button" class="drs-menu-item item-green" *ngIf="!isHQTR"
+                    [disabled]="(isHccOpen(data.loadingNoHCCCnt) && (+data.deliveredCount === 0 || isHccOpen(data.unloadingNoHCCCnt))) || data.status === 'Cancelled'"
+                    (click)="closeActionMenu(); openHHCDetails(data)">
+                    <span class="drs-menu-icon"><i class="fas fa-tag"></i></span>
+                    <span class="drs-menu-label">HCC Details</span>
+                    <i class="fas fa-chevron-right drs-menu-arrow"></i>
+                </button>
+
+                <ng-container *ngIf="menuAccessService.hasPermission('Cancel')">
+                    <div class="drs-menu-divider"></div>
+                    <button type="button" class="drs-menu-item item-red"
+                        [disabled]="data.ispdcUpdate || data.status==='Billed' || (isHccValid(data.loadingHCCNo) && isHccValid(data.unloadingHCCNo)) || !data.isCancelAllow"
+                        (click)="closeActionMenu(); onCancel(data.drsNo)">
+                        <span class="drs-menu-icon"><i class="fas fa-ban"></i></span>
+                        <span class="drs-menu-label">Cancel DRS</span>
+                        <i class="fas fa-chevron-right drs-menu-arrow"></i>
+                    </button>
+                </ng-container>
+            </div>
         </div>
         <app-pagination [page]="pagination.page" [pageSize]="pagination.pageSize"
             [totalRecords]="pagination.totalRecords" [totalPages]="pagination.totalPages"

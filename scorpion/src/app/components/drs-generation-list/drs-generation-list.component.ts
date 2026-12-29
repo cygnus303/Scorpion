@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component, HostListener, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -86,6 +86,56 @@ export class DrsGenerationListComponent {
   @ViewChild('OpsFinanceHistoryModal') opsFinanceHistoryModal!: OpsFinanceHistoryModalComponent;
   @ViewChild('RouteTrackModal') routeTrackModal!: RouteTrackModalComponent;
   public trackingDrsNo: string | null = null;
+  public openActionRow: any = null;
+  public actionMenuStyle: { top?: string; bottom?: string; right: string } = { right: '0px' };
+  private actionMenuCloseTimer?: ReturnType<typeof setTimeout>;
+
+  private setActionMenuPosition(target: HTMLElement, row: any) {
+    const rect = target.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const rightPx = Math.max(8, window.innerWidth - rect.right);
+    this.actionMenuStyle = spaceBelow < 290
+      ? { bottom: `${window.innerHeight - rect.top + 4}px`, right: `${rightPx}px` }
+      : { top: `${rect.bottom + 4}px`, right: `${rightPx}px` };
+    this.openActionRow = row;
+  }
+
+  toggleActionMenu(event: MouseEvent, row: any) {
+    event.stopPropagation();
+    this.cancelCloseActionMenu();
+    if (this.openActionRow === row) {
+      this.openActionRow = null;
+      return;
+    }
+    this.setActionMenuPosition(event.currentTarget as HTMLElement, row);
+  }
+
+  openActionMenuOnHover(event: MouseEvent, row: any) {
+    this.cancelCloseActionMenu();
+    this.setActionMenuPosition(event.currentTarget as HTMLElement, row);
+  }
+
+  scheduleCloseActionMenu() {
+    this.cancelCloseActionMenu();
+    this.actionMenuCloseTimer = setTimeout(() => {
+      this.openActionRow = null;
+    }, 180);
+  }
+
+  cancelCloseActionMenu() {
+    if (this.actionMenuCloseTimer) {
+      clearTimeout(this.actionMenuCloseTimer);
+      this.actionMenuCloseTimer = undefined;
+    }
+  }
+
+  @HostListener('document:click')
+  @HostListener('window:scroll')
+  @HostListener('window:resize')
+  closeActionMenu() {
+    this.cancelCloseActionMenu();
+    this.openActionRow = null;
+  }
 
 
   constructor(
