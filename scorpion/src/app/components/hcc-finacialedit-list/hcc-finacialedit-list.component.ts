@@ -63,7 +63,7 @@ export class HccFinacialeditListComponent implements OnInit, OnDestroy {
   };
 
   HCCTypeList = [
-    { label: 'All Status', value: 'All' },
+    { label: 'All', value: 'All' },
     { label: 'Loading HCC', value: 'L' },
     { label: 'Unloading HCC', value: 'U' },
   ];
