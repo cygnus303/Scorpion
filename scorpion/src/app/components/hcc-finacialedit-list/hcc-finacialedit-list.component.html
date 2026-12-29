@@ -4,12 +4,12 @@
             <span class="icon">📋</span>
             HCC Listing
         </div>
-        <div class="btn-group gap-3 ms-auto">
-            <button class="btn btn-success px-4 py-2 rounded fw-bold"  [disabled]="isCSVLoading"
-                *ngIf="menuAccessService.hasPermission('Download')">
-                <span *ngIf="!isCSVLoading" (click)="downloadXLS()"> <span class="fs-5 me-1">📥</span> Download XLS</span>
-                <span *ngIf="isCSVLoading" class="spinner-border spinner-border-sm me-2"></span>
-                <span *ngIf="isCSVLoading">Downloading...</span>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <button type="button" class="btn hcc-hdr-btn hcc-hdr-export" [disabled]="isCSVLoading"
+                *ngIf="menuAccessService.hasPermission('Download')" (click)="downloadXLS()">
+                <span *ngIf="isCSVLoading" class="spinner-border spinner-border-sm"></span>
+                <i *ngIf="!isCSVLoading" class="fas fa-file-excel"></i>
+                <span>{{ isCSVLoading ? 'Downloading...' : 'Download XLS' }}</span>
             </button>
         </div>
     </div>
@@ -127,9 +127,16 @@
                 <div class="divider-v"></div>
                 <div class="filter-group d-flex align-items-center gap-2 px-2">
                     <span class="filter-label">HCC Type</span>
-                    <ng-select type="text" placeholder="HCC Type" [items]="HCCTypeList" bindLabel="label"
-                        bindValue="value" [(ngModel)]="config.hccType" (change)="fetchData()"
-                        class="custom-status-select clear-icon"></ng-select>
+                    <div class="hcc-type-switch">
+                        <button type="button" *ngFor="let opt of HCCTypeList"
+                            class="hcc-type-btn"
+                            [class.active-all]="opt.value === 'All' && config.hccType === 'All'"
+                            [class.active-loading]="opt.value === 'L' && config.hccType === 'L'"
+                            [class.active-unloading]="opt.value === 'U' && config.hccType === 'U'"
+                            (click)="config.hccType = opt.value; fetchData()">
+                            {{ opt.label }}
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="table-toolbar">
@@ -155,7 +162,7 @@
                         <th class="text-center">HCC Status</th>
                         <th class="text-center">HCC Bill No. / Date</th>
                         <th class="text-center">Bill Status</th>
-                        <th class="text-center">Actions</th>
+                        <th class="text-center hcc-actions-sticky">Actions</th>
                     </tr>
                 </thead>
                 <tbody *ngIf="isLoading">
@@ -244,19 +251,31 @@
                                 {{ row.BillStatus || '—' }}
                             </span>
                         </td>
-                        <td>
+                        <td class="hcc-actions-sticky">
                             <div class="action-btns">
-                                <button *ngIf="menuAccessService.hasPermission('View')" class="ab ab-view"
-                                    (click)="openHCCview(row)">👁 View</button>
-                                <button class="ab ab-print" (click)="openPrint(row.HCNumber)" [disabled]="!row.HCNumber"
-                                    title="Print HCC">🖨 Print</button>
-                                <button *ngIf="menuAccessService.hasPermission('Cancel')" class="ab ab-cancel"
+                                <button type="button" *ngIf="menuAccessService.hasPermission('View')" class="ab ab-view"
+                                    (click)="openHCCview(row)" title="View HCC">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                                <button type="button" class="ab ab-print" (click)="openPrint(row.HCNumber)"
+                                    [disabled]="!row.HCNumber" title="Print HCC">
+                                    <i class="fas fa-print"></i> Print
+                                </button>
+                                <ng-container *ngIf="!isHQTR && menuAccessService.hasPermission('Edit')">
+                                    <button type="button" *ngIf="!isGodownDocument(row)"
+                                        (click)="openEditModal(row)"
+                                        [disabled]="row.HCCStatus?.trim()?.toLowerCase() === 'cancelled' || row.HCCStatus === 'Billed' || row.HCCBillNo"
+                                        class="ab ab-edit" title="Edit HCC">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                    <span *ngIf="isGodownDocument(row)" class="ab-spacer" aria-hidden="true"></span>
+                                </ng-container>
+                                <button type="button" *ngIf="menuAccessService.hasPermission('Cancel')" class="ab ab-cancel"
                                     (click)="onCancel(row)"
                                     [disabled]="!row.HCNumber || row.HCCBillNo || row.HCCStatus === 'Cancelled' || row.HCCStatus === 'Billed'"
-                                    title="Cancel HCC">🚫 Cancel</button>
-                                <button *ngIf="!isHQTR && menuAccessService.hasPermission('Edit') && !isGodownDocument(row)" (click)="openEditModal(row)"
-                                    [disabled]="row.HCCStatus?.trim()?.toLowerCase() === 'cancelled'|| row.HCCStatus === 'Billed'|| row.HCCBillNo" class="ab ab-edit" title="Edit HCC">✏️
-                                    Edit</button>
+                                    title="Cancel HCC">
+                                    <i class="fas fa-ban"></i> Cancel
+                                </button>
                             </div>
                         </td>
                     </tr>

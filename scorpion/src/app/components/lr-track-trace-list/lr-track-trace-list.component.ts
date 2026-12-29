@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, TemplateRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, TemplateRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
@@ -75,11 +75,11 @@ export class LrTrackTraceListComponent implements OnInit, OnDestroy {
   }
 
   public statusList = [
-    { label: 'All Status', value: 'All' },
-    { label: 'Booking', value: 'Booking' },
-    { label: 'In Transit', value: 'InTransit' },
-    { label: 'Delivered', value: 'Delivered' },
-    { label: 'Cancelled', value: 'Cancelled' }
+    { label: 'All Status', value: 'All', dot: '#2563eb' },
+    { label: 'Booking', value: 'Booking', dot: '#ea580c' },
+    { label: 'In Transit', value: 'InTransit', dot: '#0d9488' },
+    { label: 'Delivered', value: 'Delivered', dot: '#7c3aed' },
+    { label: 'Cancelled', value: 'Cancelled', dot: '#dc2626' }
   ];
 
   public statusCounts: any = {
@@ -492,6 +492,57 @@ export class LrTrackTraceListComponent implements OnInit, OnDestroy {
   openStickerPrintModal(lr: any) {
     this.selectedStickerLrItem = lr;
     this.StickerPrintComponent.openModal({ ...lr, dockno: lr.LrNumber });
+  }
+
+  public openActionRow: any = null;
+  public actionMenuStyle: { top?: string; bottom?: string; right: string } = { right: '0px' };
+  private actionMenuCloseTimer?: ReturnType<typeof setTimeout>;
+
+  private setActionMenuPosition(target: HTMLElement, row: any) {
+    const rect = target.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const rightPx = Math.max(8, window.innerWidth - rect.right);
+    this.actionMenuStyle = spaceBelow < 220
+      ? { bottom: `${window.innerHeight - rect.top + 4}px`, right: `${rightPx}px` }
+      : { top: `${rect.bottom + 4}px`, right: `${rightPx}px` };
+    this.openActionRow = row;
+  }
+
+  toggleActionMenu(event: MouseEvent, row: any) {
+    event.stopPropagation();
+    this.cancelCloseActionMenu();
+    if (this.openActionRow === row) {
+      this.openActionRow = null;
+      return;
+    }
+    this.setActionMenuPosition(event.currentTarget as HTMLElement, row);
+  }
+
+  openActionMenuOnHover(event: MouseEvent, row: any) {
+    this.cancelCloseActionMenu();
+    this.setActionMenuPosition(event.currentTarget as HTMLElement, row);
+  }
+
+  scheduleCloseActionMenu() {
+    this.cancelCloseActionMenu();
+    this.actionMenuCloseTimer = setTimeout(() => {
+      this.openActionRow = null;
+    }, 180);
+  }
+
+  cancelCloseActionMenu() {
+    if (this.actionMenuCloseTimer) {
+      clearTimeout(this.actionMenuCloseTimer);
+      this.actionMenuCloseTimer = undefined;
+    }
+  }
+
+  @HostListener('document:click')
+  @HostListener('window:scroll')
+  @HostListener('window:resize')
+  closeActionMenu() {
+    this.cancelCloseActionMenu();
+    this.openActionRow = null;
   }
 
   openLrPrintModal(lr: any) {
