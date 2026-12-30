@@ -331,7 +331,7 @@
                     <i class="fas fa-chevron-right drs-menu-arrow"></i>
                 </button>
                 <button type="button" class="drs-menu-item item-amber" *ngIf="!isHQTR && menuAccessService.hasPermission('Edit')"
-                    [disabled]="!data.isCancelAllow || data.status==='Billed' || data.status==='Cancelled'"
+                    [disabled]="!data.isCancelAllow || data.status==='Billed' || data.status==='Cancelled'|| data.isEdit === 'No'"
                     (click)="closeActionMenu(); openPRSDRSEdit(data,'P')">
                     <span class="drs-menu-icon"><i class="fas fa-edit"></i></span>
                     <span class="drs-menu-label">Edit DRS</span>

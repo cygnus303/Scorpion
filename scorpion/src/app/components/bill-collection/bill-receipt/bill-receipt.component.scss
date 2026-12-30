@@ -1,104 +1,72 @@
-.modal-dialog-scrollable .modal-content {
-  max-height: 100%;
-  overflow: hidden;
-  width: 1211px !important;
+::ng-deep .bill-receipt-modal {
+  max-width: 1280px !important;
+  width: 94% !important;
+  margin: 0.75rem auto !important;
+
+  .modal-content {
+    max-height: 94vh;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+}
+
+.mr-modal-hdr { background: linear-gradient(135deg, #b71c1c, #8e1313); padding: 10px 18px; }
+.mr-count-badge { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; padding: 1px 10px; font-size: 11px; font-weight: 600; }
+.mr-modal-body { background: #f4f6f9; padding: 12px 16px; }
+
+.mr-label { display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 3px; }
+.mr-sec-title { font-size: 11.5px; font-weight: 800; color: #b71c1c; border-bottom: 1.5px solid #dc2626; padding-bottom: 4px; margin: 10px 0 8px; display: flex; justify-content: space-between; align-items: center; letter-spacing: 0.4px; }
+
+.mr-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
+
+.mr-table-wrap { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; overflow-x: auto; overflow-y: auto; max-height: 260px; }
+.mr-bill-table {
+  font-size: 12px;
+  border-color: #e2e8f0;
+  thead th { position: sticky; top: 0; z-index: 5; background: #fef2f2 !important; color: #991b1b; font-size: 10.5px; font-weight: 700; padding: 10px 6px; line-height: 1.25; vertical-align: middle; white-space: nowrap; }
+  tbody td { padding: 10px 6px; vertical-align: middle; }
+}
+.mr-num-input { width: 92px; height: 32px; margin: 0 auto; border-color: #cbd5e1; padding: 4px 7px; font-size: 12px; font-weight: 600; }
+.mr-num-sm { width: 72px; height: 32px; margin: 0 auto; border-color: #cbd5e1; padding: 4px 6px; font-size: 12px; font-weight: 600; }
+.mr-err { font-size: 10px; line-height: 1.2; margin-top: 3px; }
+
+.mr-summary-bar {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  padding: 8px 14px;
+  font-size: 12px;
 }
 
 /* Custom Scrollbar */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: #f8f9fa; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: #f8f9fa;
-  border-radius: 4px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 4px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-
-/* ── Animations for UX Suggestions ── */
+/* Animations */
 @keyframes pulseButton {
-  0% {
-    box-shadow: 0 0 0 0 rgba(200, 16, 46, 0.7);
-    transform: scale(1);
-  }
-
-  50% {
-    box-shadow: 0 0 0 10px rgba(200, 16, 46, 0);
-    transform: scale(1.05);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 rgba(200, 16, 46, 0);
-    transform: scale(1);
-  }
+  0%   { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0.7); transform: scale(1); }
+  50%  { box-shadow: 0 0 0 8px rgba(200, 16, 46, 0); transform: scale(1.03); }
+  100% { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0); transform: scale(1); }
 }
+.btn-pulse-active { animation: pulseButton 2s infinite !important; background-color: #c8102e !important; color: #fff !important; }
 
-.btn-pulse-active {
-  animation: pulseButton 2s infinite !important;
-  background-color: #c8102e !important;
-  color: #fff !important;
-}
-
-@keyframes bounceLeftRight {
-
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-
-  50% {
-    transform: translateX(-5px);
-  }
-}
-
-.hint-text {
-  font-size: 13px;
-  color: #2e7d32;
-  animation: bounceLeftRight 1s infinite;
-  white-space: nowrap;
-}
-
-@keyframes fadeSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+@keyframes bounceLeftRight { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
+.hint-text { font-size: 12px; color: #2e7d32; animation: bounceLeftRight 1s infinite; white-space: nowrap; }
 
 .guide-banner {
-  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
-  border-left: 4px solid #1976d2;
-  border-radius: 8px;
-  padding: 12px 18px;
-  color: #0d47a1;
-  font-size: 13.5px;
-  animation: fadeSlideIn 0.4s ease-out forwards;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  background: linear-gradient(135deg, #eff6ff, #dbeafe);
+  border-left: 4px solid #2563eb;
+  border-radius: 7px;
+  padding: 7px 12px;
+  color: #1e3a8a;
+  font-size: 12px;
 }
+.guide-banner.ready { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-left-color: #059669; color: #065f46; }
 
-.guide-banner.ready {
-  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
-  border-left-color: #2e7d32;
-  color: #1b5e20;
-}
-
-/* Create a guaranteed dark overlay (backdrop) for the success modal */
 ::ng-deep .success-modal .modal-content {
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5), 0 1rem 3rem rgba(0,0,0,0.2) !important;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5), 0 1rem 3rem rgba(0, 0, 0, 0.2) !important;
   border: none !important;
   border-radius: 0.8rem !important;
 }

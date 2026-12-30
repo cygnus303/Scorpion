@@ -244,8 +244,12 @@
                             </div>
                         </td>
                         <td class="text-center" style="width: 80px;">
-                            <a *ngIf="data.mfNo" class="text-primary text-decoration-underline cursor-pointer fw-bold"
-                                (click)="openMFPopup(data.thcNo)" style="font-size: 13px;">View MF</a>
+                            <button type="button" *ngIf="data.mfNo" class="doc-chip chip-mf"
+                                (click)="openMFPopup(data.thcNo)" title="Open Manifest details">
+                                <i class="fas fa-file-alt"></i>
+                                <span>MF</span>
+                                <i class="fas fa-external-link-alt chip-ext"></i>
+                            </button>
                             <span *ngIf="!data.mfNo" class="text-muted">—</span>
                         </td>
                         <td class="text-center">
@@ -289,13 +293,21 @@
                             </span>
                         </td>
                         <td class="text-center">
-                            <a *ngIf="data.loadingHCCnt > 0" class="text-primary text-decoration-underline cursor-pointer fw-bold"
-                               (click)="openHccPopup(data,'L')" style="font-size: 13px;">View HCC</a>
+                            <button type="button" *ngIf="data.loadingHCCnt > 0" class="doc-chip chip-hcc-l"
+                                (click)="openHccPopup(data,'L')" title="Open Loading HCC">
+                                <i class="fas fa-receipt"></i>
+                                <span>HCC</span>
+                                <span class="chip-cnt">{{ data.loadingHCCnt }}</span>
+                            </button>
                             <span *ngIf="!(data.loadingHCCnt > 0)" class="text-muted">—</span>
                         </td>
                         <td class="text-center">
-                            <a *ngIf="data.unloadingHCCnt > 0" class="text-primary text-decoration-underline cursor-pointer fw-bold"
-                               (click)="openHccPopup(data,'U')" style="font-size: 13px;">View HCC</a>
+                            <button type="button" *ngIf="data.unloadingHCCnt > 0" class="doc-chip chip-hcc-u"
+                                (click)="openHccPopup(data,'U')" title="Open Unloading HCC">
+                                <i class="fas fa-receipt"></i>
+                                <span>HCC</span>
+                                <span class="chip-cnt">{{ data.unloadingHCCnt }}</span>
+                            </button>
                             <span *ngIf="!(data.unloadingHCCnt > 0)" class="text-muted">—</span>
                         </td>
                         
@@ -322,7 +334,7 @@
                                 <button *ngIf="!isHQTR && menuAccessService.hasPermission('Edit')" 
                                     class="btn btn-sm bg-warning-subtle border-warning-subtle text-warning-emphasis py-1 px-3"
                                     (click)="openEditPopup(data)"
-                                    [disabled]="data.status === 'Cancelled'|| data.status === 'Billed'">
+                                    [disabled]="data.status === 'Cancelled'|| data.status === 'Billed'|| data.isEdit === 'No'">
                                     ✏️ Edit
                                 </button>
                                 <button *ngIf="menuAccessService.hasPermission('Cancel')" class="btn btn-sm bg-danger-subtle border-danger-subtle text-danger py-1 px-3"
