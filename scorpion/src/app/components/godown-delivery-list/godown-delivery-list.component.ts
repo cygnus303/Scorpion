@@ -61,8 +61,10 @@ export class GodownDeliveryListComponent {
 
   public godownDeliveryList: any[] = [];
 
+  public minDate: Date = new Date(2027, 0, 1);
+
   public config = {
-    fromDateStr: new Date(new Date().setDate(new Date().getDate() - 30)),
+    fromDateStr: new Date(),
     toDateStr: new Date(),
     statusFilter: 'A',
     page: 1,

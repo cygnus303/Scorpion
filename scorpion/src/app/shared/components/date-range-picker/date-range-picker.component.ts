@@ -48,6 +48,7 @@ import { FormsModule } from '@angular/forms';
                        class="form-control"
                        bsDatepicker
                        [(ngModel)]="tempStartDate"
+                       [minDate]="minDate"
                        [bsConfig]="bsConfig"
                        placement="bottom"
                        container="body"
@@ -70,7 +71,7 @@ import { FormsModule } from '@angular/forms';
                        class="form-control"
                        bsDatepicker
                        [(ngModel)]="tempEndDate"
-                       [minDate]="tempStartDate"
+                       [minDate]="toMinDate"
                        [bsConfig]="bsConfig"
                        placement="bottom"
                        container="body"
@@ -384,8 +385,16 @@ import { FormsModule } from '@angular/forms';
 export class DateRangePickerComponent implements OnInit, OnChanges {
   @Input() initialFromDate!: Date;
   @Input() initialToDate!: Date;
+  @Input() minDate?: Date;
   @Input() theme: string = 'indigo';
   @Output() onRangeSelect = new EventEmitter<{ fromDate: Date, toDate: Date, rangeType: string }>();
+
+  get toMinDate(): Date | undefined {
+    if (this.minDate && this.tempStartDate) {
+      return this.tempStartDate < this.minDate ? this.minDate : this.tempStartDate;
+    }
+    return this.tempStartDate || this.minDate;
+  }
 
   showPicker = false;
   activeRangeLabel = '';
@@ -455,6 +464,11 @@ export class DateRangePickerComponent implements OnInit, OnChanges {
       to   = new Date(today.getFullYear(), today.getMonth(), today.getDate() + r.days[1]);
     }
 
+    if (this.minDate) {
+      if (from < this.minDate) from = new Date(this.minDate);
+      if (to < this.minDate) to = new Date(this.minDate);
+    }
+
     this.activeRangeLabel = r.label;
     this.initialFromDate  = from;
     this.initialToDate    = to;
@@ -464,8 +478,12 @@ export class DateRangePickerComponent implements OnInit, OnChanges {
 
   applyCustomRange() {
     if (!this.tempStartDate || !this.tempEndDate) return;
-    const from = new Date(this.tempStartDate);
-    const to   = new Date(this.tempEndDate);
+    let from = new Date(this.tempStartDate);
+    let to   = new Date(this.tempEndDate);
+    if (this.minDate) {
+      if (from < this.minDate) from = new Date(this.minDate);
+      if (to < this.minDate) to = new Date(this.minDate);
+    }
     this.activeRangeLabel = 'Custom Range';
     this.initialFromDate  = from;
     this.initialToDate    = to;

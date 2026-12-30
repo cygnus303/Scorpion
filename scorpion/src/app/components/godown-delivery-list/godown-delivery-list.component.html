@@ -81,6 +81,7 @@
         <div class="table-panel rounded-top border-0 d-flex align-items-center justify-content-between gap-2">
             <div class="control-bar border-0 shadow-none mb-0">
                 <app-date-range-picker [initialFromDate]="config.fromDateStr" [initialToDate]="config.toDateStr"
+                    [minDate]="minDate"
                     (onRangeSelect)="onDateRangeSelected($event)">
                 </app-date-range-picker>
             </div>
