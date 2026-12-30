@@ -257,7 +257,7 @@ export class BillReceiptComponent {
     this.initForm(billsArrayData);
     this.calculateTotals();
 
-    this.modalRef = this.modalService.show(this.TemplateReceipt, { class: 'modal-xl modal-dialog-centered modal-dialog-scrollable', backdrop: true });
+    this.modalRef = this.modalService.show(this.TemplateReceipt, { class: 'modal-xl modal-dialog-centered modal-dialog-scrollable bill-receipt-modal', backdrop: true });
   }
 
   calculateTotals() {
