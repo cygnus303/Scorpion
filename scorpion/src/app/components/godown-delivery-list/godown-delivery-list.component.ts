@@ -12,6 +12,7 @@ import { DateRangePickerComponent } from 'app/shared/components/date-range-picke
 import { debounceTime, Subject, Subscription } from 'rxjs';
 import { DynamicDataService } from 'app/shared/services/dynamic-data.service';
 import { ExportService } from 'app/shared/services/export.service';
+import { THCMasterService } from 'app/shared/services/thc-master.service';
 import { environment } from 'environments/environment';
 import { DepsDetailsComponent } from '../drs-generation-list/deps-details/deps-details.component';
 import { UpdateGodownDeliveryComponent } from './update-godown-delivery/update-godown-delivery.component';
@@ -61,7 +62,7 @@ export class GodownDeliveryListComponent {
 
   public godownDeliveryList: any[] = [];
 
-  public minDate: Date = new Date(2027, 0, 1);
+  public minDate?: Date;
 
   public config = {
     fromDateStr: new Date(),
@@ -77,7 +78,8 @@ export class GodownDeliveryListComponent {
   constructor(
     public docketService: DocketService,
     private exportService: ExportService,
-    public dynamicDataService: DynamicDataService
+    public dynamicDataService: DynamicDataService,
+    private thcMasterService: THCMasterService
   ) { }
 
   ngOnInit() {
@@ -88,10 +90,45 @@ export class GodownDeliveryListComponent {
       this.docketService.BaseUserCode = this.docketService.loginUserList.UserId;
       this.docketService.baseUsername = this.docketService.loginUserList.BaseUserName;
     }
+    this.loadGodownMinDate();
     this.fetchSubject.pipe(debounceTime(300)).subscribe(() => {
       this.fetchLRList();
     });
     this.fetchData();
+  }
+
+  private loadGodownMinDate() {
+    this.thcMasterService.getGeneralMasterDetail('GDDTPICK').subscribe({
+      next: (response: any) => {
+        if (response?.success && Array.isArray(response?.data) && response.data.length > 0) {
+          const activeRecord = response.data.find((x: any) => x.statusCode === 'Y');
+          if (activeRecord?.codeId) {
+            const parsedDate = this.parseMinDate(activeRecord.codeId);
+            if (parsedDate) {
+              this.minDate = parsedDate;
+            }
+          }
+        }
+      },
+      error: (err: any) => {
+        console.error('Error fetching GDDTPICK minDate master', err);
+      }
+    });
+  }
+
+  private parseMinDate(raw: any): Date | undefined {
+    const value = (raw || '').toString().trim();
+    if (/^\d{8}$/.test(value)) {
+      const year = Number(value.slice(0, 4));
+      const month = Number(value.slice(4, 6)) - 1;
+      const day = Number(value.slice(6, 8));
+      const dt = new Date(year, month, day);
+      if (!isNaN(dt.getTime())) {
+        return dt;
+      }
+    }
+    const fallback = new Date(value);
+    return !isNaN(fallback.getTime()) ? fallback : undefined;
   }
 
   fetchLRList() {
