@@ -339,7 +339,7 @@
                                 </button>
                                 <button *ngIf="menuAccessService.hasPermission('Cancel')" class="btn btn-sm bg-danger-subtle border-danger-subtle text-danger py-1 px-3"
                                     (click)="onCancel(data.thcNo)"
-                                    [disabled]="data.status === 'Cancelled'|| data.status === 'Billed'|| data.status ==='Completed Journey'">
+                                    [disabled]="data.status === 'Cancelled'|| data.status === 'Billed'|| data.status ==='Completed Journey' || data.isEdit === 'No'">
                                     🚫 Cancel
                                 </button>
                                 <button type="button"
