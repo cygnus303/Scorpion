@@ -230,7 +230,7 @@
                                     ✏️ Edit
                                 </button>
                                 <button *ngIf="menuAccessService.hasPermission('Cancel')" class="btn btn-sm bg-danger-subtle border-danger-subtle text-danger py-1 px-3"
-                                    [disabled]="!row.isCancelAllow || isHccValid(row.loadingHCC) || isHccValid(row.unLoadingHCC) || row.status ==='Billed'"
+                                    [disabled]="!row.isCancelAllow || isHccValid(row.loadingHCC) || isHccValid(row.unLoadingHCC) || row.status ==='Billed' || row.isEdit === 'No'"
                                     (click)="onCancel(row.pdcno)">
                                     🚫 Cancel
                                 </button>

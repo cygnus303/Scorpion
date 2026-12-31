@@ -348,7 +348,7 @@
                 <ng-container *ngIf="menuAccessService.hasPermission('Cancel')">
                     <div class="drs-menu-divider"></div>
                     <button type="button" class="drs-menu-item item-red"
-                        [disabled]="data.ispdcUpdate || data.status==='Billed' || (isHccValid(data.loadingHCCNo) && isHccValid(data.unloadingHCCNo)) || !data.isCancelAllow"
+                        [disabled]="data.ispdcUpdate || data.status==='Billed' || (isHccValid(data.loadingHCCNo) && isHccValid(data.unloadingHCCNo)) || !data.isCancelAllow || data.isEdit === 'No'"
                         (click)="closeActionMenu(); onCancel(data.drsNo)">
                         <span class="drs-menu-icon"><i class="fas fa-ban"></i></span>
                         <span class="drs-menu-label">Cancel DRS</span>
