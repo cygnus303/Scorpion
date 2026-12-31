@@ -30,10 +30,15 @@ import { EwaybillInvoiceModalComponent } from 'app/shared/components/ewaybill-in
   providers: [BsModalService]
 })
 export class LrListComponent {
-  public isLoading: boolean = false;
+  public isLoading: boolean = true;
   public listSubscription?: Subscription;
+  private exportSubscription?: Subscription;
   public LRData: any[] = [];
   private fetchSubject = new Subject<void>();
+  public skeletonRows = [1, 2, 3, 4, 5, 6, 7, 8];
+  public openActionRow: any = null;
+  public actionMenuStyle: { top?: string; bottom?: string; right: string } = { right: '0px' };
+  private actionMenuCloseTimer?: ReturnType<typeof setTimeout>;
   public summaryData: any;
   public env = environment;
   public isCSVLoading: boolean = false;
@@ -94,8 +99,15 @@ export class LrListComponent {
     this.fetchSubject.pipe(debounceTime(300)).subscribe(() => {
       this.fetchLRList();
     });
-    this.fetchData();
+    this.fetchLRList();
     this.menuAccessService.loadMenuPermissions('LR1');
+  }
+
+  ngOnDestroy() {
+    this.listSubscription?.unsubscribe();
+    this.exportSubscription?.unsubscribe();
+    this.fetchSubject.complete();
+    this.cancelCloseActionMenu();
   }
   public config = {
     fromDateStr: new Date(),
@@ -130,6 +142,21 @@ export class LrListComponent {
       'Cancelled': '🚫'
     };
     return icons[status] ?? '⏳';
+  }
+
+  getInitials(name: string): string {
+    if (!name) return 'LR';
+    const parts = name.trim().replace(/[^a-zA-Z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  getAvatarClass(seed: string): string {
+    const classes = ['av-blue', 'av-indigo', 'av-emerald', 'av-amber', 'av-purple', 'av-teal'];
+    let sum = 0;
+    const str = seed || '';
+    for (let i = 0; i < str.length; i++) sum += str.charCodeAt(i);
+    return classes[sum % classes.length];
   }
 
   getDeliveryTypeClass(id: any): string {
@@ -193,7 +220,8 @@ export class LrListComponent {
       searchText: this.config.searchText || ''
     };
 
-    this.listSubscription = this.lrService.exportLRListing(params).subscribe({
+    this.exportSubscription?.unsubscribe();
+    this.exportSubscription = this.lrService.exportLRListing(params).subscribe({
       next: (response: any) => {
         this.isCSVLoading = false;
         if (response && response.data) {
@@ -273,6 +301,7 @@ export class LrListComponent {
 
   onSearchChange() {
     this.config.page = 1;
+    this.isLoading = true;
     this.fetchSubject.next();
   }
 
@@ -284,7 +313,7 @@ export class LrListComponent {
 
   fetchData() {
     this.config.page = 1;
-    this.fetchSubject.next();
+    this.fetchLRList();
   }
 
   onDateRangeSelected(event: { fromDate: Date, toDate: Date, rangeType: string }) {
@@ -397,6 +426,53 @@ export class LrListComponent {
 
   openLrPrintModal(lr: any) {
     this.LrPrintComponent.openModal(lr);
+  }
+
+  private setActionMenuPosition(target: HTMLElement, row: any) {
+    const rect = target.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const rightPx = Math.max(8, window.innerWidth - rect.right);
+    this.actionMenuStyle = spaceBelow < 260
+      ? { bottom: `${window.innerHeight - rect.top + 4}px`, right: `${rightPx}px` }
+      : { top: `${rect.bottom + 4}px`, right: `${rightPx}px` };
+    this.openActionRow = row;
+  }
+
+  toggleActionMenu(event: MouseEvent, row: any) {
+    event.stopPropagation();
+    this.cancelCloseActionMenu();
+    if (this.openActionRow === row) {
+      this.openActionRow = null;
+      return;
+    }
+    this.setActionMenuPosition(event.currentTarget as HTMLElement, row);
+  }
+
+  openActionMenuOnHover(event: MouseEvent, row: any) {
+    this.cancelCloseActionMenu();
+    this.setActionMenuPosition(event.currentTarget as HTMLElement, row);
+  }
+
+  scheduleCloseActionMenu() {
+    this.cancelCloseActionMenu();
+    this.actionMenuCloseTimer = setTimeout(() => {
+      this.openActionRow = null;
+    }, 180);
+  }
+
+  cancelCloseActionMenu() {
+    if (this.actionMenuCloseTimer) {
+      clearTimeout(this.actionMenuCloseTimer);
+      this.actionMenuCloseTimer = undefined;
+    }
+  }
+
+  @HostListener('document:click')
+  @HostListener('window:scroll')
+  @HostListener('window:resize')
+  closeActionMenu() {
+    this.cancelCloseActionMenu();
+    this.openActionRow = null;
   }
 
 }

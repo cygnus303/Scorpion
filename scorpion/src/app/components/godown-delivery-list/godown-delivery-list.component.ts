@@ -41,9 +41,10 @@ export class GodownDeliveryListComponent {
   @ViewChild('GodownDeliveryViewComponent') godownDeliveryViewComponent!: GodownDeliveryViewComponent;
   
   public env = environment;
-  public isLoading: boolean = false;
+  public isLoading: boolean = true;
   public isCSVLoading: boolean = false;
   public listSubscription?: Subscription;
+  private exportSubscription?: Subscription;
   private fetchSubject = new Subject<void>();
 
   public isAllSelected: boolean = false;
@@ -94,7 +95,13 @@ export class GodownDeliveryListComponent {
     this.fetchSubject.pipe(debounceTime(300)).subscribe(() => {
       this.fetchLRList();
     });
-    this.fetchData();
+    this.fetchLRList();
+  }
+
+  ngOnDestroy() {
+    this.listSubscription?.unsubscribe();
+    this.exportSubscription?.unsubscribe();
+    this.fetchSubject.complete();
   }
 
   private loadGodownMinDate() {
@@ -168,20 +175,29 @@ export class GodownDeliveryListComponent {
 
   fetchData() {
     this.config.page = 1;
-    this.fetchSubject.next();
+    this.fetchLRList();
   }
 
   private handleApiResponse(response: any) {
-    if (response.Table1) {
+    if (response?.Table1) {
       // 1. Bind Table1 (Summary Data)
-      if (response.Table1  && response.Table1.length > 0) {
+      if (response.Table1.length > 0) {
         this.summaryData = response.Table1[0];
       } else {
-       this.summaryData={}
+        this.summaryData = {
+          TotalLR: 0,
+          PendingForGodownBooking: 0,
+          PendingForDelivery: 0,
+          Delivered: 0,
+          GodownBooking: 0,
+          PendingGBHCC: 0,
+          GodownDelivery: 0,
+          PendingGDHCC: 0
+        };
       }
 
       // 2. Bind Table2 (LR Grid Data)
-      if (response.Table2 && response.Table1.length > 0) {
+      if (response.Table2 && response.Table2.length > 0) {
         this.godownDeliveryList = response.Table2.map((item: any) => {
           const key = this.getItemSelectionKey(item);
           const isSelected = !!(key && this.selectedItemsMap.has(key));
@@ -248,7 +264,9 @@ export class GodownDeliveryListComponent {
   }
 
   onSearchChange() {
-    this.fetchData();
+    this.config.page = 1;
+    this.isLoading = true;
+    this.fetchSubject.next();
   }
 
   setPage(page: number) {
@@ -453,7 +471,7 @@ export class GodownDeliveryListComponent {
   // Selection Map & Checkbox Handlers
   // =========================================================================
   private getItemSelectionKey(item: any): string {
-    return (this.isNumberListTab ? item?.DocNo : item?.LRNumber || '').toString().trim();
+    return ((this.isNumberListTab ? item?.DocNo : item?.LRNumber) || '').toString().trim();
   }
 
   onRowSelectionChange(item: any) {
@@ -638,25 +656,33 @@ openHCCModal(lr: any) {
   }
 
   getPickupDeliveryTypeClass(type: any): string {
-    if (!type === null) return 'badge-default';
+    if (type === null || type === undefined) return 'badge-default';
 
     // If item object is passed directly
     if (typeof type === 'object') {
-      const code = (type?.PkpDelTypeCode).toString().trim();
+      const code = (type?.PkpDelTypeCode ?? '').toString().trim();
       if (code) return this.getPickupDeliveryTypeClass(code);
-      const rawText = (type?.PkpDelType ).toString().trim();
+      const rawText = (type?.PkpDelType ?? '').toString().trim();
       return this.getPickupDeliveryTypeClass(rawText);
     }
 
-    const val = type.toString().trim();
+    const val = type.toString().trim().toLowerCase().replace(/\s+/g, ' ');
     switch (val) {
       case '1':
+      case 'godown to godown':
+      case 'godown-godown':
         return 'badge-godown-godown';
       case '2':
+      case 'godown to door':
+      case 'godown-door':
         return 'badge-godown-door';
       case '3':
+      case 'door to godown':
+      case 'door-godown':
         return 'badge-door-godown';
       case '4':
+      case 'door to door':
+      case 'door-door':
         return 'badge-door-door';
     }
     return 'badge-default';
@@ -695,10 +721,11 @@ openHCCModal(lr: any) {
         "DockNo": this.config.searchText || ''
       }
     };
-    this.listSubscription = this.dynamicDataService.getDynamicData(payload).subscribe({
+    this.exportSubscription?.unsubscribe();
+    this.exportSubscription = this.dynamicDataService.getDynamicData(payload).subscribe({
       next: (response: any) => {
         this.isCSVLoading = false;
-        if (response.Table1 && response.Table1.length >0) {
+        if (response?.Table1 && response.Table1.length > 0) {
           this.exportService.exportToCSV(response.Table1, `Godown_Delivery_List`);
         }
       },
