@@ -4,17 +4,16 @@
             <span class="icon">📋</span>
             LR Generation
         </div>
-        <div class="btn-group gap-3 ms-auto">
-            <button class="btn background-color fw-bold text-light px-4 py-2 rounded" (click)="openAddLR()"
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <button type="button" class="lr-hdr-btn lr-hdr-add" (click)="openAddLR()"
                 *ngIf="!isHQTR && menuAccessService.hasPermission('Add')">
-                <span class="fs-5 me-1">➕</span> Add LR
+                <i class="fas fa-plus"></i><span>Add LR</span>
             </button>
-            <button class="btn btn-success px-4 py-2 rounded fw-bold"
-                *ngIf="menuAccessService.hasPermission('Download')">
-                <span *ngIf="!isCSVLoading" (click)="onExcelDownload()"> <span class="fs-5 me-1">📥</span> Download
-                    XLS</span>
-                <span *ngIf="isCSVLoading" class="spinner-border spinner-border-sm me-2"></span>
-                <span *ngIf="isCSVLoading">Downloading...</span>
+            <button type="button" class="lr-hdr-btn lr-hdr-export" (click)="onExcelDownload()"
+                [disabled]="isCSVLoading" *ngIf="menuAccessService.hasPermission('Download')">
+                <span *ngIf="isCSVLoading" class="spinner-border spinner-border-sm"></span>
+                <i *ngIf="!isCSVLoading" class="fas fa-file-excel"></i>
+                <span>{{ isCSVLoading ? 'Downloading...' : 'Download XLS' }}</span>
             </button>
         </div>
     </div>
@@ -26,7 +25,8 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div class="card-content">
                     <div class="s-label">Total LR</div>
-                    <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.total || 0 }}</div>
+                    <div *ngIf="isLoading && !summaryData" class="skel-bar skel-val"></div>
+                    <div *ngIf="!(isLoading && !summaryData)" class="s-val fs-2 fw-bold lh-1">{{ summaryData?.total || 0 }}</div>
                     <div class="small text-body-tertiary">All dockets for today</div>
                 </div>
                 <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">📋</div>
@@ -38,7 +38,8 @@
             (click)="filterByStatus('pendingforQuickCompletion')">
             <div class="card-content">
                 <div class="s-label">Pending for Quick Completion</div>
-                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.pendingforQuickCompletion || 0 }}</div>
+                <div *ngIf="isLoading && !summaryData" class="skel-bar skel-val"></div>
+                <div *ngIf="!(isLoading && !summaryData)" class="s-val fs-2 fw-bold lh-1">{{ summaryData?.pendingforQuickCompletion || 0 }}</div>
                 <div class="small text-body-tertiary">Awaiting quick close</div>
             </div>
             <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">⏳</div>
@@ -48,7 +49,8 @@
             [class.active-card]="config.statusFilter === 'booking'" (click)="filterByStatus('booking')">
             <div class="card-content">
                 <div class="s-label">At Booking Stock</div>
-                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.booking || 0 }}</div>
+                <div *ngIf="isLoading && !summaryData" class="skel-bar skel-val"></div>
+                <div *ngIf="!(isLoading && !summaryData)" class="s-val fs-2 fw-bold lh-1">{{ summaryData?.booking || 0 }}</div>
                 <div class="small text-body-tertiary">At origin warehouse</div>
             </div>
             <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">✅</div>
@@ -58,7 +60,8 @@
             [class.active-card]="config.statusFilter === 'inTransit'" (click)="filterByStatus('inTransit')">
             <div class="card-content">
                 <div class="s-label">In Transit</div>
-                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.inTransit || 0 }}</div>
+                <div *ngIf="isLoading && !summaryData" class="skel-bar skel-val"></div>
+                <div *ngIf="!(isLoading && !summaryData)" class="s-val fs-2 fw-bold lh-1">{{ summaryData?.inTransit || 0 }}</div>
                 <div class="small text-body-tertiary">On the move</div>
             </div>
             <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">🧾</div>
@@ -68,7 +71,8 @@
             [class.active-card]="config.statusFilter === 'cancelled'" (click)="filterByStatus('cancelled')">
             <div class="card-content">
                 <div class="s-label">Cancelled</div>
-                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.lrCancelled || 0 }}</div>
+                <div *ngIf="isLoading && !summaryData" class="skel-bar skel-val"></div>
+                <div *ngIf="!(isLoading && !summaryData)" class="s-val fs-2 fw-bold lh-1">{{ summaryData?.lrCancelled || 0 }}</div>
                 <div class="small text-body-tertiary">Cancelled</div>
             </div>
             <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">🚫</div>
@@ -78,7 +82,8 @@
             [class.active-card]="config.statusFilter === 'delivered'" (click)="filterByStatus('delivered')">
             <div class="card-content">
                 <div class="s-label">Delivered</div>
-                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.delivered || 0 }}</div>
+                <div *ngIf="isLoading && !summaryData" class="skel-bar skel-val"></div>
+                <div *ngIf="!(isLoading && !summaryData)" class="s-val fs-2 fw-bold lh-1">{{ summaryData?.delivered || 0 }}</div>
                 <div class="small text-body-tertiary">Ready for delivery</div>
             </div>
             <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">✅</div>
@@ -89,7 +94,8 @@
             (click)="filterByStatus('At Delivery Stock')">
             <div class="card-content">
                 <div class="s-label">At Delivery Stock</div>
-                <div class="s-val fs-2 fw-bold lh-1">{{ summaryData?.atDeliveredStock || 0 }}</div>
+                <div *ngIf="isLoading && !summaryData" class="skel-bar skel-val"></div>
+                <div *ngIf="!(isLoading && !summaryData)" class="s-val fs-2 fw-bold lh-1">{{ summaryData?.atDeliveredStock || 0 }}</div>
                 <div class="small text-body-tertiary">Ready for delivery</div>
             </div>
             <div class="position-absolute end-0 bottom-0 opacity-25 me-2 mb-2 fs-4">💰</div>
@@ -97,29 +103,9 @@
     </div>
 
     <!-- Table Panel -->
-    <div>
-        <div class="table-panel rounded-top border-0 d-flex align-items-center justify-content-between gap-2">
-            <div class="control-bar border-0 shadow-none mb-0">
-                <!-- <div class="date-range-group">
-                    <span class="date-label">Date Range</span>
-                    <div class="date-input-wrap" style="padding:0;">
-                        <input type="text" id="dateFrom" bsDatepicker [(ngModel)]="config.fromDateStr"
-                            (ngModelChange)="fetchData()"
-                            [bsConfig]="{ containerClass: 'theme-dark-blue' , dateInputFormat: 'DD MMM YYYY'}"
-                            style="border:none;background:transparent;font-size:13px;font-family:'IBM Plex Sans',sans-serif;color:var(--text-primary);padding:7px 10px 7px 32px;outline:none;cursor:pointer;width:150px;">
-                        <span
-                            style="position:absolute;left:9px;top:50%;transform:translateY(-50%);pointer-events:none;">📅</span>
-                    </div>
-                    <span class="date-sep">→</span>
-                    <div class="date-input-wrap" style="padding:0;">
-                        <input type="text" id="dateTo" bsDatepicker [(ngModel)]="config.toDateStr"
-                            (ngModelChange)="fetchData()" [minDate]="config.fromDateStr"
-                            [bsConfig]="{ containerClass: 'theme-dark-blue' , dateInputFormat: 'DD MMM YYYY'}"
-                            style="border:none;background:transparent;font-size:13px;font-family:'IBM Plex Sans',sans-serif;color:var(--text-primary);padding:7px 10px 7px 32px;outline:none;cursor:pointer;width:150px;">
-                        <span
-                            style="position:absolute;left:9px;top:50%;transform:translateY(-50%);pointer-events:none;">📅</span>
-                    </div>
-                </div> -->
+    <div class="lr-panel-card">
+        <div class="lr-filter-bar d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="control-bar border-0 shadow-none mb-0 p-0 bg-transparent">
                 <app-date-range-picker [initialFromDate]="config.fromDateStr" [initialToDate]="config.toDateStr"
                     (onRangeSelect)="onDateRangeSelected($event)">
                 </app-date-range-picker>
@@ -131,148 +117,189 @@
                         (change)="fetchData()"></ng-select>
                 </div>
             </div>
-            <div class="table-toolbar">
-                <div class="search-box d-flex align-items-center"><span class="text-muted">🔍</span>
-                    <input type="text" placeholder="Search LR, Customer, Eway Bill number, Origin, Destination..."
-                        class="form-control border-0 shadow-none" style="min-width: 380px;"
-                        [(ngModel)]="config.searchText" (keyup)="onSearchChange()">
-                </div>
+            <div class="lr-search-wrap">
+                <i class="fas fa-search lr-search-icon"></i>
+                <input type="text" placeholder="Search LR, Customer, E-Way Bill, Route..."
+                    class="lr-search-input" [(ngModel)]="config.searchText" (keyup)="onSearchChange()">
+                <button type="button" *ngIf="config.searchText" class="lr-search-clear"
+                    (click)="config.searchText = ''; onSearchChange()" title="Clear search">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
         </div>
 
-        <div class="table-wrap">
-            <table class="table align-middle  data-table mb-0">
+        <div class="table-wrap position-relative">
+            <div class="lr-progress-bar" *ngIf="isLoading"></div>
+            <table class="table align-middle data-table mb-0">
                 <thead>
                     <tr>
-                        <th class="text-center">#</th>
-                        <th class="text-center">LR No. / Date</th>
-                        <th class="text-center">Org / Dest</th>
-                        <th class="text-center">From / To City</th>
-                        <th class="text-center">EDD /ADD</th>
-                        <th class="text-center">Billing Party</th>
-                        <th class="text-center">Pay Base /Mode /Service</th>
+                        <th class="text-center" style="width: 44px;">#</th>
+                        <th>LR No. / Date</th>
+                        <th>Org / Dest</th>
+                        <th>From / To City</th>
+                        <th>EDD / ADD</th>
+                        <th>Billing Party</th>
+                        <th class="text-center">Pay Base / Mode</th>
                         <th class="text-center">Status</th>
-                        <th class="text-center">Actions</th>
+                        <th class="text-center lr-actions-sticky">Actions</th>
                     </tr>
                 </thead>
                 <tbody *ngIf="isLoading">
-                    <tr>
-                        <td colspan="9" class="text-center py-5">
-                            <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden">Loading...</span>
+                    <tr *ngFor="let s of skeletonRows" class="skel-row">
+                        <td class="text-center"><div class="skel-bar" style="width: 20px; margin: auto;"></div></td>
+                        <td><div class="skel-bar" style="width: 84px;"></div><div class="skel-bar skel-sm mt-1" style="width: 68px;"></div></td>
+                        <td class="text-center"><div class="skel-bar" style="width: 96px; height: 22px; border-radius: 999px; margin: auto;"></div></td>
+                        <td><div class="skel-bar" style="width: 78px;"></div><div class="skel-bar skel-sm mt-1" style="width: 64px;"></div></td>
+                        <td><div class="skel-bar" style="width: 92px;"></div><div class="skel-bar skel-sm mt-1" style="width: 70px;"></div></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="skel-bar" style="width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;"></div>
+                                <div><div class="skel-bar" style="width: 170px;"></div><div class="skel-bar skel-sm mt-1" style="width: 74px;"></div></div>
                             </div>
-                            <div class="mt-2 text-muted fw-bold">Fetching Data...</div>
                         </td>
+                        <td class="text-center"><div class="skel-bar" style="width: 52px; margin: auto;"></div><div class="skel-bar skel-sm mt-1" style="width: 96px; margin: auto;"></div></td>
+                        <td class="text-center"><div class="skel-bar" style="width: 82px; height: 24px; border-radius: 999px; margin: auto;"></div></td>
+                        <td class="lr-actions-sticky"><div class="d-flex justify-content-center gap-1"><div class="skel-bar" style="width: 58px; height: 28px; border-radius: 7px;"></div><div class="skel-bar" style="width: 58px; height: 28px; border-radius: 7px;"></div><div class="skel-bar" style="width: 58px; height: 28px; border-radius: 7px;"></div></div></td>
                     </tr>
                 </tbody>
                 <tbody *ngIf="!isLoading && LRData.length === 0">
                     <tr>
-                        <td colspan="9" class="text-center py-4 text-muted fs-5">
-                            No records found.
+                        <td colspan="9" class="p-0 border-0">
+                            <div class="lr-empty-state">
+                                <div class="lr-empty-icon"><i class="fas fa-inbox"></i></div>
+                                <div class="lr-empty-title">No records found</div>
+                                <div class="lr-empty-sub">Try changing the date range, status filter, or search term.</div>
+                            </div>
                         </td>
                     </tr>
                 </tbody>
 
                 <tbody *ngIf="!isLoading && LRData.length > 0">
                     <tr *ngFor="let lr of LRData; let i = index">
-                        <td style="color:#9e9e9e;text-align:center">{{ (config.page - 1) * config.pageSize + i + 1
-                            }}</td>
+                        <td class="text-center lr-idx">{{ (config.page - 1) * config.pageSize + i + 1 }}</td>
                         <td>
                             <div class="lr-cell">
-                                <span class="lr-no cursor-pointer" style="text-decoration: underline;"
-                                    (click)="onView(lr.dockno)">{{ lr.dockno }}{{lr.docksf}}</span>
+                                <span class="lr-no cursor-pointer" (click)="onView(lr.dockno)">{{ lr.dockno }}{{ lr.docksf }}</span>
                                 <span class="lr-date">{{ lr.dockdt | date:'dd MMM yyyy' }}</span>
                             </div>
                         </td>
                         <td>
-                            <div class="route route-wrapper">
-                                <span class="org">{{ lr.orgncd }}</span>
-                                <span class="dest">{{ lr.destcd }}</span>
+                            <div class="route-timeline">
+                                <span class="rt-org">{{ lr.orgncd }}</span>
+                                <span class="rt-dest">{{ lr.destcd }}</span>
                             </div>
                         </td>
                         <td>
                             <div class="city">
                                 <span class="from">{{ lr.from_loc }}</span>
-                                <span class="to text-muted" style="font-size:10.5px;">{{ lr.to_loc }}</span>
+                                <span class="to">{{ lr.to_loc }}</span>
                             </div>
                         </td>
                         <td>
                             <div class="edd-add-cell">
-                                <div class="text-nowrap"><span class="text-muted me-1"
-                                        style="font-size:9px;font-weight:700;">EDD:</span><span class="edd-ok">{{
-                                        lr.editedDate | date:'dd MMM yyyy' }}</span></div>
-                                <div class="text-nowrap"><span class="text-muted me-1"
-                                        style="font-size:9px;font-weight:700;">ADD:</span><span class="add-val">{{
-                                        lr.addDate === '1900-01-01T00:00:00' ? '—' : (lr.addDate | date:'dd MMM yyyy')
-                                        }}</span></div>
+                                <div class="edd-row"><span class="dt-lbl">EDD</span><span class="edd-ok">{{ lr.editedDate | date:'dd MMM yyyy' }}</span></div>
+                                <div class="edd-row"><span class="dt-lbl">ADD</span><span class="add-val">{{ lr.addDate === '1900-01-01T00:00:00' ? '—' : (lr.addDate | date:'dd MMM yyyy') }}</span></div>
                             </div>
                         </td>
                         <td>
-                            <div class="billing-party">
-                                <span class="fw-bold" style="color: #1d4ed8;">{{ lr.partY_CODE }}</span><span
-                                    class="text-muted mx-1">-</span><span>{{ lr.party_name }}</span>
+                            <div class="party-info">
+                                <span class="party-name" [title]="lr.party_name">{{ lr.party_name }}</span>
+                                <span class="party-code">{{ lr.partY_CODE }}</span>
                             </div>
                         </td>
-                        <td>
-                            <div class="pay-mode">
-                                <span class="badge mb-1" [ngClass]="lr.paybas === 'Paid' ? 'badge-pp' : 'badge-tpay'">
+                        <td class="text-center">
+                            <div class="pay-mode align-items-center">
+                                <span class="pay-badge" [ngClass]="lr.paybas === 'Paid' ? 'badge-pp' : 'badge-tpay'">
                                     {{ lr.paybas }}
                                 </span>
-                                <div class="d-flex align-items-center gap-1">
-                                <span class="pm-mode">{{ lr.trN_MOD }}</span>
-                                    <span class="text-muted" style="font-size:10px;">|</span>
-                                    <span class="pm-svc">{{ lr.service_Type }}</span>
-                                </div>
+                                <span class="mode-line">{{ lr.trN_MOD }}<span class="mode-sep">·</span>{{ lr.service_Type }}</span>
                             </div>
                         </td>
-                        <td>
+                        <td class="text-center">
                             <span class="status-chip" [ngClass]="getStatusClass(lr.status)">
-                                {{ getStatusIcon(lr.status) }} {{ lr.status }}
+                                <span class="st-dot" [class.st-pulse]="lr.status === 'InTransit'"></span>
+                                {{ lr.status }}
                             </span>
                         </td>
-                        <td>
-                            <div class="action-btns text-center">
-                                <button *ngIf="menuAccessService.hasPermission('View')" class="ab ab-view"
-                                    (click)="onView(lr.dockno)">👁 View</button>
-                                <button *ngIf="!isHQTR && menuAccessService.hasPermission('Edit')" class="ab ab-edit"
-                                    (click)="openQuick(lr.dockno)" [disabled]="lr.isQuickMode!=='Q'||lr.isDocketCancel==='Y'"> Quick LR
-                                    Edit</button>
-                                <div class="track-wrap">
-                                    <button class="ab ab-track" (click)="openTrack(lr.dockno)">📍 Track</button>
-                                </div>
-                                <!-- <button class="ab ab-finedit" (click)="openEdit(lr.dockno)"
-                                    [disabled]="lr.isQuickMode==='Q'||lr.status ==='Cancelled'">💰 Fin Edit</button> -->
-
-                                <button *ngIf="isHQTR && menuAccessService.hasPermission('Cancel')" class="ab ab-cancel"
-                                    (click)="onCancel(lr.dockno)" [disabled]="lr.isDocketCancel==='Y'">🚫
-                                    Cancel</button>
-                                <div class="print-wrap">
-                                    <button class="ab ab-print" (click)="openPrint(lr.dockno)">🖨 Print</button>
-                                    <div class="print-dropdown">
-                                        <a><span class="pi">🏷️</span> LR with Barcode Print</a>
-                                        <a><span class="pi">📄</span> LR without Barcode Print</a>
-                                        <a><span class="pi">🔖</span> UBI Sticker Print</a>
-                                    </div>
-                                </div>
-                                <!-- <button class="ab ab-hcc" (click)="openHCCModal(lr)">🏢 HCC</button> -->
-                                <!-- <button class="ab ab-hcc" (click)="openHCCModal(lr)"
-                                    [disabled]="lr.ishccAllow === 'N' ? true : false">🏢 HCC</button> -->
-                                <button class="ab ab-lrprint" (click)="openLrPrintModal(lr)">📄 LR Print</button>
-                                <div
-                                    style="grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 4px;">
-                                    <button class="ab ab-eway m-0"
-                                        style="width: 100%; white-space: nowrap; padding: 4px 2px;"
-                                        (click)="getEwaybillData(lr)">🧾 E-Way No. / Invoice</button>
-                                    <button class="ab ab-view m-0"
-                                        style="width: 100%; white-space: nowrap; padding: 4px 2px;" (click)="openStickerPrintModal(lr)">🏷️ Sticker
-                                        Print</button>
-                                </div>
+                        <td class="lr-actions-sticky text-center">
+                            <div class="lr-actions-bar">
+                                <button type="button" *ngIf="menuAccessService.hasPermission('View')"
+                                    class="lr-act-btn act-view" (click)="onView(lr.dockno)" title="View LR">
+                                    <i class="fas fa-eye"></i><span>View</span>
+                                </button>
+                                <button type="button" class="lr-act-btn act-track"
+                                    (click)="openTrack(lr.dockno)" title="Track Lifecycle">
+                                    <i class="fas fa-map-marker-alt"></i><span>Track</span>
+                                </button>
+                                <button type="button" class="lr-act-btn act-more"
+                                    [class.active]="openActionRow === lr"
+                                    (mouseenter)="openActionMenuOnHover($event, lr)"
+                                    (mouseleave)="scheduleCloseActionMenu()"
+                                    (click)="toggleActionMenu($event, lr)">
+                                    <i class="fas fa-ellipsis-v"></i><span>More</span>
+                                </button>
                             </div>
                         </td>
                     </tr>
                 </tbody>
 
             </table>
+        </div>
+
+        <!-- Floating Hover Actions Menu (Never clipped by table scroll) -->
+        <div class="lr-action-menu" *ngIf="openActionRow as lr" [ngStyle]="actionMenuStyle"
+            (mouseenter)="cancelCloseActionMenu()"
+            (mouseleave)="scheduleCloseActionMenu()"
+            (click)="$event.stopPropagation()">
+            <div class="lr-menu-header">
+                <span class="lr-menu-doc">{{ lr.dockno }}{{ lr.docksf }}</span>
+                <span class="status-chip lr-menu-status" [ngClass]="getStatusClass(lr.status)">
+                    {{ lr.status }}
+                </span>
+            </div>
+            <div class="lr-menu-body">
+                <button type="button" class="lr-menu-item item-amber"
+                    *ngIf="!isHQTR && menuAccessService.hasPermission('Edit')"
+                    [disabled]="lr.isQuickMode !== 'Q' || lr.isDocketCancel === 'Y'"
+                    (click)="closeActionMenu(); openQuick(lr.dockno)">
+                    <span class="lr-menu-icon"><i class="fas fa-pen"></i></span>
+                    <span class="lr-menu-label">Quick LR Edit</span>
+                    <i class="fas fa-chevron-right lr-menu-arrow"></i>
+                </button>
+                <button type="button" class="lr-menu-item item-pink"
+                    (click)="closeActionMenu(); openPrint(lr.dockno)">
+                    <span class="lr-menu-icon"><i class="fas fa-print"></i></span>
+                    <span class="lr-menu-label">Print</span>
+                    <i class="fas fa-chevron-right lr-menu-arrow"></i>
+                </button>
+                <button type="button" class="lr-menu-item item-purple"
+                    (click)="closeActionMenu(); openLrPrintModal(lr)">
+                    <span class="lr-menu-icon"><i class="fas fa-file-alt"></i></span>
+                    <span class="lr-menu-label">LR Print</span>
+                    <i class="fas fa-chevron-right lr-menu-arrow"></i>
+                </button>
+                <button type="button" class="lr-menu-item item-orange"
+                    (click)="closeActionMenu(); getEwaybillData(lr)">
+                    <span class="lr-menu-icon"><i class="fas fa-receipt"></i></span>
+                    <span class="lr-menu-label">E-Way No. / Invoice</span>
+                    <i class="fas fa-chevron-right lr-menu-arrow"></i>
+                </button>
+                <button type="button" class="lr-menu-item item-sky"
+                    (click)="closeActionMenu(); openStickerPrintModal(lr)">
+                    <span class="lr-menu-icon"><i class="fas fa-tag"></i></span>
+                    <span class="lr-menu-label">Sticker Print</span>
+                    <i class="fas fa-chevron-right lr-menu-arrow"></i>
+                </button>
+                <div class="lr-menu-divider" *ngIf="isHQTR && menuAccessService.hasPermission('Cancel')"></div>
+                <button type="button" class="lr-menu-item item-red"
+                    *ngIf="isHQTR && menuAccessService.hasPermission('Cancel')"
+                    [disabled]="lr.isDocketCancel === 'Y'"
+                    (click)="closeActionMenu(); onCancel(lr.dockno)">
+                    <span class="lr-menu-icon"><i class="fas fa-ban"></i></span>
+                    <span class="lr-menu-label">Cancel</span>
+                    <i class="fas fa-chevron-right lr-menu-arrow"></i>
+                </button>
+            </div>
         </div>
 
         <!-- Pagination -->

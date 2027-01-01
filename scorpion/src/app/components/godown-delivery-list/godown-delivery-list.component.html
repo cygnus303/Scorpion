@@ -11,8 +11,9 @@
             </div>
         </div>
         <div class="btn-group gap-3 ms-auto">
-            <button class="btn btn-success px-4 py-2 rounded fw-bold">
-                <span *ngIf="!isCSVLoading" (click)="onExcelDownload()"> <span class="fs-5 me-1">📥</span> Download XLS</span>
+            <button type="button" class="btn btn-success px-4 py-2 rounded fw-bold"
+                (click)="onExcelDownload()" [disabled]="isCSVLoading">
+                <span *ngIf="!isCSVLoading"><span class="fs-5 me-1">📥</span> Download XLS</span>
                 <span *ngIf="isCSVLoading" class="spinner-border spinner-border-sm me-2"></span>
                 <span *ngIf="isCSVLoading">Downloading...</span>
             </button>
@@ -168,7 +169,7 @@
                             <span class="lr-date">{{ item.LRDateText || (item.LRDate | date:'dd MMM yyyy') }}</span>
                         </td>
                         <td class="text-center">
-                            {{ item.OrgDest || (item.OrgCode + ' / ' + item.DestCode) }}
+                            {{ item.OrgDest || ((item.OrgCode || '—') + ' / ' + (item.DestCode || '—')) }}
                         </td>
                         <td class="text-center">
                             <span [ngClass]="item.IsReassigned ? 'reassigned-chip' : 'fw-bold'" [style.color]="!item.IsReassigned ? '#1e293b' : null" style="white-space: nowrap;">
@@ -368,10 +369,10 @@
             <div class="action-note">
                 <ng-container *ngIf="selectedCount === 0">
                     <ng-container *ngIf="isGBTab">
-                        Select one or more GB Nos. without an HCC, then click <strong>GB HCC</strong> — all selected GB Nos. go into one Unloading HCC.
+                        Select one GB No. without an HCC, then click <strong>GB HCC</strong> to raise an Unloading HCC.
                     </ng-container>
                     <ng-container *ngIf="isGDTab">
-                        Select one or more GD Nos. without an HCC, then click <strong>GD HCC</strong> — all selected GD Nos. go into one Loading HCC.
+                        Select one GD No. without an HCC, then click <strong>GD HCC</strong> to raise a Loading HCC.
                     </ng-container>
                     <ng-container *ngIf="isPendingGBTab">
                         Select dockets of the same delivery type, then click <strong>Update Godown Booking</strong> — one GB No. for all

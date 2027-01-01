@@ -13,7 +13,16 @@
     </div>
 
     <!-- Body -->
-    <div class="modal-body">
+    <div class="modal-body position-relative">
+
+        <div *ngIf="isLoading"
+            class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center"
+            style="background: rgba(244, 246, 249, 0.92); z-index: 15; min-height: 220px;">
+            <div class="spinner-border text-danger" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <div class="mt-2 fw-semibold text-muted" style="font-size: 12px;">Loading HCC details...</div>
+        </div>
 
         <!-- Print-only header (visible only on paper) -->
         <div class="print-header print-only">
@@ -87,23 +96,23 @@
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Prepared By/Date & Time</div>
-                    <div class="detail-value grey text-center">
+                    <div class="detail-value grey">
                         <span class="d-block">{{ summary?.PreparedBy || '—' }}</span>
-                        <span class="d-block" *ngIf="summary?.HCDate">{{ summary?.HCDate }}</span>
+                        <span class="d-block text-muted" style="font-size: 10px;" *ngIf="summary?.HCDate">{{ summary?.HCDate }}</span>
                     </div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Edited By/Date & Time</div>
-                    <div class="detail-value grey text-center">
+                    <div class="detail-value grey">
                         <span class="d-block">{{ summary?.EditedBy || '—' }}</span>
-                        <span class="d-block" *ngIf="summary?.EditedDate">{{ summary?.EditedDate }}</span>
+                        <span class="d-block text-muted" style="font-size: 10px;" *ngIf="summary?.EditedDate">{{ summary?.EditedDate }}</span>
                     </div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Cancelled By/Date & Time</div>
-                    <div class="detail-value grey text-center">
+                    <div class="detail-value grey">
                         <span class="d-block">{{ summary?.CancelledBy || '—' }}</span>
-                        <span class="d-block" *ngIf="summary?.CancelledDate">{{ summary?.CancelledDate }}</span>
+                        <span class="d-block text-muted" style="font-size: 10px;" *ngIf="summary?.CancelledDate">{{ summary?.CancelledDate }}</span>
                     </div>
                 </div>
                 <div class="detail-item">
@@ -175,7 +184,7 @@
         <div class="print-footer print-only">
             <div>Scorpion Express Pvt Ltd &nbsp;·&nbsp; HCC Voucher &nbsp;·&nbsp; System-generated document
             </div>
-            <div>HC/HYH/2627/001364</div>
+            <div>{{ summary?.HCNumber || '—' }}</div>
         </div>
 
     </div><!-- /modal-body -->

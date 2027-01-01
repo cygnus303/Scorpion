@@ -16,11 +16,12 @@ import { EditForwardedPFMComponent } from './edit-forwarded-pfm/edit-forwarded-p
 import { ExportService } from 'app/shared/services/export.service';
 import { MenuAccessService } from 'app/shared/services/menu-access.service';
 import { SweetAlertService } from 'app/shared/services/sweet-alert.service';
+import { DateRangePickerComponent } from 'app/shared/components/date-range-picker/date-range-picker.component';
 
 @Component({
   selector: 'app-pfm-list',
   standalone: true,
-  imports: [CommonModule, NgSelectModule, FormsModule, AddPfmPopupComponent, PFMNumberGeneratedComponent, BsDatepickerModule, ForwardPFMComponent, AcknowledgePFMComponent, ViewPfmComponent, PaginationComponent, EditForwardedPFMComponent],
+  imports: [CommonModule, NgSelectModule, FormsModule, AddPfmPopupComponent, PFMNumberGeneratedComponent, BsDatepickerModule, ForwardPFMComponent, AcknowledgePFMComponent, ViewPfmComponent, PaginationComponent, EditForwardedPFMComponent, DateRangePickerComponent],
   templateUrl: './pfm-list.component.html',
   styleUrl: './pfm-list.component.scss',
   providers: [PFMapiService]
@@ -180,6 +181,12 @@ export class PFMListComponent implements OnInit, OnDestroy {
     this.config.page = 1;
     this.selectedRowsMap.clear();
     this.fetchSubject.next();
+  }
+
+  onDateRangeSelected(event: { fromDate: Date, toDate: Date, rangeType: string }) {
+    this.config.fromDateStr = event.fromDate;
+    this.config.toDateStr = event.toDate;
+    this.fetchData();
   }
 
   onPageSizeChange() {
