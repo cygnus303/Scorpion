@@ -6,7 +6,7 @@
         <span class="modal-hcc-tag">{{ totalDocketSelected || 0 }} LR(s) Selected</span>
       </div>
       <div class="modal-header-actions ms-auto d-flex align-items-center">
-        <button type="button" class="modal-close" (click)="modalRef.hide()" title="Close" style="background: transparent; color: white; border: none; font-size: 20px; cursor: pointer;">✕</button>
+        <button type="button" class="modal-close" (click)="closeModal()" title="Close (Esc or Alt + C)" style="background: transparent; color: white; border: none; font-size: 20px; cursor: pointer;">✕</button>
       </div>
     </div>
 
@@ -475,7 +475,7 @@
   </form>
 
   <div class="d-flex justify-content-end py-2 px-4 bg-light border-top gap-2">
-    <button type="button" class="mfbtn mfbtn-close shadow-sm" (click)="modalRef.hide()">✕ Close</button>
+    <button type="button" class="mfbtn mfbtn-close shadow-sm" title="Shortcut: Esc or Alt + C" (click)="closeModal()">✕ Close <small class="opacity-75 ms-1">(Esc)</small></button>
     <button type="button" class="mfbtn mfbtn-submit shadow-sm" *ngIf="isgetLoadingList" (click)="prepareLoadingSheet()" [disabled]="isSubmitting">
       <span *ngIf="!isSubmitting"><i class="fas fa-check"></i> {{this.docketService.loginUserList.Type === 'ULS' ? 'Prepare Manifest' : 'Prepare Loading Sheet'}}</span>
       <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>

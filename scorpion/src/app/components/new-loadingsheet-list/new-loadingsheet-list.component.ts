@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, HostListener, ViewChild } from '@angular/core';
 import { DocketService } from 'app/shared/services/docket.service';
 import { ExportService } from 'app/shared/services/export.service';
 import { LoadingSheetApiService } from 'app/shared/services/loading-sheet-api.service';
@@ -29,14 +29,17 @@ import { LSUpdateNewPopupComponent } from '../new-loadingsheet-popup/new-loading
 })
 export class NewLoadingsheetListComponent {
  public env = environment;
-  public isLoading: boolean = false;
+  public isLoading: boolean = true;
   public isCSVLoading: boolean = false;
   public listSubscription?: Subscription;
   private fetchSubject = new Subject<void>();
+  public skeletonRows = [1, 2, 3, 4, 5, 6, 7, 8];
   @ViewChild('HccViewComponent') HccViewComponent!: HccViewComponent;
   @ViewChild('HCCDetailsComponent') HCCDetailsComponent!: HCCDetailsComponent;
   @ViewChild('LSUpdatePopupComponent') LSUpdatePopupComponent!: LSUpdateNewPopupComponent;
 
+  public copiedLsNo: string = '';
+  private copyTimer?: ReturnType<typeof setTimeout>;
   public loadingSheetData: any[] = [];
   public summaryData: any = {
     totalLS: 0,
@@ -54,10 +57,17 @@ export class NewLoadingsheetListComponent {
     // { value: 'HCC Generated', label: 'HCC Generated' },
   ];
 
-  lsTypeList = [
+  public isLsTypeOpen: boolean = false;
+  lsTypeList: { value: string; label: string }[] = [
     { value: 'all', label: 'All Types' },
+    { value: 'AIR', label: 'AIR' },
+    { value: 'FTL', label: 'FTL' },
+    { value: 'FTL COLD', label: 'FTL COLD' },
     { value: 'LTL', label: 'LTL' },
-    { value: 'FTL', label: 'FTL' }
+    { value: 'LTL - SAMPLE', label: 'LTL - SAMPLE' },
+    { value: 'LTL - AIR', label: 'LTL - AIR' },
+    { value: 'LTL - AIR - SAMPLE', label: 'LTL - AIR - SAMPLE' },
+    { value: 'LTL - FTL', label: 'LTL - FTL' }
   ];
 
   public config = {
@@ -93,13 +103,41 @@ export class NewLoadingsheetListComponent {
       this.fetchLoadingSheetList();
     });
 
-    this.fetchData();
+    this.fetchLoadingSheetList();
     this.menuAccessService.loadMenuPermissions('LS1');
+  }
+
+  getLsTypeDotColor(val: string): string {
+    const v = (val || '').toUpperCase().trim();
+    if (v === 'ALL') return '#64748b';
+    if (v.includes('COLD')) return '#0891b2';
+    if (v.includes('SAMPLE')) return '#d97706';
+    if (v.includes('AIR')) return '#7e22ce';
+    if (v === 'FTL') return '#16a34a';
+    if (v.includes('FTL')) return '#2563eb';
+    if (v.includes('LTL')) return '#0284c7';
+    return '#475569';
+  }
+
+  toggleLsTypeMenu(event: MouseEvent) {
+    event.stopPropagation();
+    this.isLsTypeOpen = !this.isLsTypeOpen;
+  }
+
+  selectLsType(value: string) {
+    this.config.lsType = value;
+    this.isLsTypeOpen = false;
+    this.onODAChange();
+  }
+
+  @HostListener('document:click')
+  closeLsTypeMenu() {
+    this.isLsTypeOpen = false;
   }
 
   fetchData() {
     this.config.page = 1;
-    this.fetchSubject.next();
+    this.fetchLoadingSheetList();
   }
 
   onDateRangeSelected(event: { fromDate: Date, toDate: Date, rangeType: string }) {
@@ -115,7 +153,9 @@ export class NewLoadingsheetListComponent {
   }
 
   onSearchChange() {
-    this.fetchData();
+    this.config.page = 1;
+    this.isLoading = true;
+    this.fetchSubject.next();
   }
 
   onODAChange() {
@@ -271,6 +311,65 @@ export class NewLoadingsheetListComponent {
     this.LSUpdatePopupComponent.openModal(data, type);
   }
 
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent) {
+    const isModalOpen =
+      document.body.classList.contains('modal-open') ||
+      !!document.querySelector('.modal.show') ||
+      Swal.isVisible();
+    if (isModalOpen) return;
+
+    const targetTag = (event.target as HTMLElement)?.tagName;
+    const isTyping = targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT';
+    const key = event.key.toLowerCase();
+
+    const isAltN = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && key === 'n';
+    const isF2 = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.key === 'F2';
+
+    if (isAltN || (isF2 && !isTyping)) {
+      if (this.isHQTR || !this.menuAccessService.hasPermission('Add')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.openLSUpdatePopup('', 'LS');
+      return;
+    }
+
+    const isAltX = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && key === 'x';
+    const isF9 = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.key === 'F9';
+
+    if (isAltX || (isF9 && !isTyping)) {
+      if (!this.menuAccessService.hasPermission('Download') || this.isCSVLoading) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.downloadXLS();
+    }
+  }
+
+  copyLsNo(event: MouseEvent, lsNo: string) {
+    event.stopPropagation();
+    if (!lsNo) return;
+    const onCopied = () => {
+      this.copiedLsNo = lsNo;
+      if (this.copyTimer) clearTimeout(this.copyTimer);
+      this.copyTimer = setTimeout(() => this.copiedLsNo = '', 1500);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(lsNo).then(onCopied).catch(() => this.fallbackCopy(lsNo, onCopied));
+    } else {
+      this.fallbackCopy(lsNo, onCopied);
+    }
+  }
+
+  private fallbackCopy(text: string, done: () => void) {
+    const el = document.createElement('textarea');
+    el.value = text;
+    el.style.position = 'fixed';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+    el.select();
+    try { document.execCommand('copy'); done(); } finally { document.body.removeChild(el); }
+  }
+
   openView(lsNo: string) {
     const url = `${this.env.liveUrl}ViewPrint/ViewLS?ChallanNo=${lsNo}&src=angular`;
     const popup = window.open('', 'popupWindow',
@@ -377,6 +476,7 @@ export class NewLoadingsheetListComponent {
   }
 
   ngOnDestroy() {
+    if (this.copyTimer) clearTimeout(this.copyTimer);
     if (this.listSubscription) {
       this.listSubscription.unsubscribe();
     }
