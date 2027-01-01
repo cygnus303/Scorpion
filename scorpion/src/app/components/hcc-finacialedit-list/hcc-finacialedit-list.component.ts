@@ -106,6 +106,7 @@ export class HccFinacialeditListComponent implements OnInit, OnDestroy {
   }
 
   refreshData() {
+    this.HCCviewComponent?.clearCache();
     this.fetchData();
   }
 
@@ -314,6 +315,7 @@ export class HccFinacialeditListComponent implements OnInit, OnDestroy {
     this.thcMasterService.getHCCCancel(payload).subscribe({
       next: (response: any) => {
         if (response.Status === 1) {
+          this.HCCviewComponent?.clearCache();
           this.sweetAlertService.success(response.Msg);
           this.fetchHCCList();
         }
