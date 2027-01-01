@@ -29,6 +29,7 @@ export class StickerPrintComponent implements OnInit {
   public toSeries: string = '';
   public isLoadingStickers: boolean = false;
   public isPreviewLoading: boolean = false;
+  public isPrinting: boolean = false;
 
   constructor(
     private modalService: BsModalService,
@@ -46,6 +47,7 @@ export class StickerPrintComponent implements OnInit {
     this.lastSeries = '';
     this.stickerData = [];
     this.filteredStickerData = [];
+    this.isLoadingStickers = true;
     
     this.modalRef = this.modalService.show(this.template, {
       class: 'modal-md modal-dialog-centered custom-sticker-modal'
@@ -104,7 +106,10 @@ export class StickerPrintComponent implements OnInit {
   }
 
   fetchDynamicData(docketNo: string) {
-    if (!docketNo) return;
+    if (!docketNo) {
+      this.isLoadingStickers = false;
+      return;
+    }
     this.isLoadingStickers = true;
     const payload = {
       "FilterJson": {
@@ -154,12 +159,14 @@ export class StickerPrintComponent implements OnInit {
   }
 
   printStickers() {
+    if (this.isPrinting) return;
     const printContents = document.getElementById('print-section-stickers')?.innerHTML;
     if (!printContents) {
       console.error('Nothing to print');
       return;
     }
 
+    this.isPrinting = true;
     const iframe = document.createElement('iframe');
     iframe.style.position = 'absolute';
     iframe.style.width = '0px';
@@ -168,7 +175,11 @@ export class StickerPrintComponent implements OnInit {
     document.body.appendChild(iframe);
 
     const doc = iframe.contentWindow?.document;
-    if (!doc) return;
+    if (!doc) {
+      this.isPrinting = false;
+      document.body.removeChild(iframe);
+      return;
+    }
 
     doc.open();
     doc.write(`
@@ -233,8 +244,14 @@ export class StickerPrintComponent implements OnInit {
 
     iframe.contentWindow?.focus();
     setTimeout(() => {
-      iframe.contentWindow?.print();
-      document.body.removeChild(iframe);
+      try {
+        iframe.contentWindow?.print();
+      } finally {
+        this.isPrinting = false;
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }
     }, 800);
   }
 }
