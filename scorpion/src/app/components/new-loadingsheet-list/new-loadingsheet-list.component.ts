@@ -29,14 +29,17 @@ import { LSUpdateNewPopupComponent } from '../new-loadingsheet-popup/new-loading
 })
 export class NewLoadingsheetListComponent {
  public env = environment;
-  public isLoading: boolean = false;
+  public isLoading: boolean = true;
   public isCSVLoading: boolean = false;
   public listSubscription?: Subscription;
   private fetchSubject = new Subject<void>();
+  public skeletonRows = [1, 2, 3, 4, 5, 6, 7, 8];
   @ViewChild('HccViewComponent') HccViewComponent!: HccViewComponent;
   @ViewChild('HCCDetailsComponent') HCCDetailsComponent!: HCCDetailsComponent;
   @ViewChild('LSUpdatePopupComponent') LSUpdatePopupComponent!: LSUpdateNewPopupComponent;
 
+  public copiedLsNo: string = '';
+  private copyTimer?: ReturnType<typeof setTimeout>;
   public loadingSheetData: any[] = [];
   public summaryData: any = {
     totalLS: 0,
@@ -54,10 +57,17 @@ export class NewLoadingsheetListComponent {
     // { value: 'HCC Generated', label: 'HCC Generated' },
   ];
 
-  lsTypeList = [
+  public isLsTypeOpen: boolean = false;
+  lsTypeList: { value: string; label: string }[] = [
     { value: 'all', label: 'All Types' },
+    { value: 'AIR', label: 'AIR' },
+    { value: 'FTL', label: 'FTL' },
+    { value: 'FTL COLD', label: 'FTL COLD' },
     { value: 'LTL', label: 'LTL' },
-    { value: 'FTL', label: 'FTL' }
+    { value: 'LTL - SAMPLE', label: 'LTL - SAMPLE' },
+    { value: 'LTL - AIR', label: 'LTL - AIR' },
+    { value: 'LTL - AIR - SAMPLE', label: 'LTL - AIR - SAMPLE' },
+    { value: 'LTL - FTL', label: 'LTL - FTL' }
   ];
 
   public config = {
@@ -93,13 +103,41 @@ export class NewLoadingsheetListComponent {
       this.fetchLoadingSheetList();
     });
 
-    this.fetchData();
+    this.fetchLoadingSheetList();
     this.menuAccessService.loadMenuPermissions('LS1');
+  }
+
+  getLsTypeDotColor(val: string): string {
+    const v = (val || '').toUpperCase().trim();
+    if (v === 'ALL') return '#64748b';
+    if (v.includes('COLD')) return '#0891b2';
+    if (v.includes('SAMPLE')) return '#d97706';
+    if (v.includes('AIR')) return '#7e22ce';
+    if (v === 'FTL') return '#16a34a';
+    if (v.includes('FTL')) return '#2563eb';
+    if (v.includes('LTL')) return '#0284c7';
+    return '#475569';
+  }
+
+  toggleLsTypeMenu(event: MouseEvent) {
+    event.stopPropagation();
+    this.isLsTypeOpen = !this.isLsTypeOpen;
+  }
+
+  selectLsType(value: string) {
+    this.config.lsType = value;
+    this.isLsTypeOpen = false;
+    this.onODAChange();
+  }
+
+  @HostListener('document:click')
+  closeLsTypeMenu() {
+    this.isLsTypeOpen = false;
   }
 
   fetchData() {
     this.config.page = 1;
-    this.fetchSubject.next();
+    this.fetchLoadingSheetList();
   }
 
   onDateRangeSelected(event: { fromDate: Date, toDate: Date, rangeType: string }) {
@@ -115,7 +153,9 @@ export class NewLoadingsheetListComponent {
   }
 
   onSearchChange() {
-    this.fetchData();
+    this.config.page = 1;
+    this.isLoading = true;
+    this.fetchSubject.next();
   }
 
   onODAChange() {
@@ -305,6 +345,31 @@ export class NewLoadingsheetListComponent {
     }
   }
 
+  copyLsNo(event: MouseEvent, lsNo: string) {
+    event.stopPropagation();
+    if (!lsNo) return;
+    const onCopied = () => {
+      this.copiedLsNo = lsNo;
+      if (this.copyTimer) clearTimeout(this.copyTimer);
+      this.copyTimer = setTimeout(() => this.copiedLsNo = '', 1500);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(lsNo).then(onCopied).catch(() => this.fallbackCopy(lsNo, onCopied));
+    } else {
+      this.fallbackCopy(lsNo, onCopied);
+    }
+  }
+
+  private fallbackCopy(text: string, done: () => void) {
+    const el = document.createElement('textarea');
+    el.value = text;
+    el.style.position = 'fixed';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+    el.select();
+    try { document.execCommand('copy'); done(); } finally { document.body.removeChild(el); }
+  }
+
   openView(lsNo: string) {
     const url = `${this.env.liveUrl}ViewPrint/ViewLS?ChallanNo=${lsNo}&src=angular`;
     const popup = window.open('', 'popupWindow',
@@ -411,6 +476,7 @@ export class NewLoadingsheetListComponent {
   }
 
   ngOnDestroy() {
+    if (this.copyTimer) clearTimeout(this.copyTimer);
     if (this.listSubscription) {
       this.listSubscription.unsubscribe();
     }
