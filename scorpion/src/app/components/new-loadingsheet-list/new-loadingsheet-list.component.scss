@@ -70,18 +70,18 @@
 .skel-row td { pointer-events: none; }
 
 /* Table */
-.table-wrap { overflow-x: auto; max-height: calc(100vh - 255px); background: #fff; }
+.table-wrap { overflow-x: auto; background: #fff; }
 .data-table {
-    width: 100%; min-width: 1060px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 12px;
+    width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px;
     thead th {
-        position: sticky; top: 0; z-index: 10; background: #eef2f6; color: #1e2b5c;
+        background: #eef2f6; color: #1e2b5c;
         font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.45px;
-        padding: 9px 12px; border-bottom: 1.5px solid #cbd5e1; border-right: 1px solid #e2e8f0; white-space: nowrap;
+        padding: 9px 11px; border-bottom: 1.5px solid #cbd5e1; border-right: 1px solid #e2e8f0; white-space: nowrap;
         &:last-child { border-right: none; }
     }
     tbody td {
-        padding: 6.5px 12px; border-bottom: 1px solid #edf2f7; border-right: 1px solid #f1f5f9;
-        vertical-align: middle; background: #fff; color: #334155;
+        padding: 6.5px 11px; border-bottom: 1px solid #edf2f7; border-right: 1px solid #f1f5f9;
+        vertical-align: middle; background: #fff; color: #334155; white-space: nowrap;
         &:last-child { border-right: none; }
     }
     tbody tr:nth-child(even) td, tbody tr:nth-child(even) td.ls-actions-sticky { background: #fafcff; }
@@ -147,14 +147,18 @@ td.ls-actions-sticky { z-index: 5; background: #fff; }
 }
 
 /* Action Buttons */
+.ls-act-group {
+    display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 4px;
+    padding: 3px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0;
+}
 .ls-act-btn {
-    display: inline-flex; align-items: center; gap: 5px; height: 27px; padding: 0 10px;
-    border-radius: 6px; font-size: 11px; font-weight: 600; border: 1px solid transparent;
+    display: inline-flex; align-items: center; gap: 4px; height: 25px; padding: 0 9px;
+    border-radius: 5px; font-size: 11px; font-weight: 600; border: 1px solid transparent;
     cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
-    i { font-size: 10px; }
-    &:disabled { opacity: 1; background: #f8fafc !important; color: #94a3b8 !important; border-color: #e2e8f0 !important; cursor: not-allowed; }
+    i { font-size: 9.5px; }
+    &:disabled { opacity: 0.7; background: #f1f5f9 !important; color: #94a3b8 !important; border-color: #e2e8f0 !important; cursor: not-allowed; }
     &.act-view   { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; &:hover:not(:disabled) { background: #dbeafe; } }
-    &.act-update { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; &:hover:not(:disabled) { background: #cffafe; } }
+    &.act-update { background: #fffbeb; color: #b45309; border-color: #fde68a; &:hover:not(:disabled) { background: #fef3c7; } }
     &.act-cancel { background: #fef2f2; color: #b91c1c; border-color: #fecaca; &:hover:not(:disabled) { background: #fee2e2; } }
     &.act-hcc    { background: #ecfdf5; color: #047857; border-color: #a7f3d0; &:hover:not(:disabled) { background: #d1fae5; } }
 }

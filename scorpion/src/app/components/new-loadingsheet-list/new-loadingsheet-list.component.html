@@ -136,15 +136,15 @@
             <table class="table align-middle data-table mb-0">
                 <thead>
                     <tr>
-                        <th class="text-center" style="width: 44px;">#</th>
-                        <th style="width: 18%;">LS No. / Date</th>
-                        <th class="text-center" style="width: 8%;">LS Type</th>
-                        <th class="text-center" style="width: 8%;">Dockets</th>
-                        <th style="width: 18%;">MF No.</th>
-                        <th class="text-center" style="width: 12%;">Transport Mode</th>
-                        <th class="text-center" style="width: 10%;">Loading HCC</th>
-                        <th class="text-center" style="width: 13%;">Status</th>
-                        <th class="text-center ls-actions-sticky" style="width: 248px;">Actions</th>
+                        <th class="text-center" style="width: 42px;">#</th>
+                        <th>LS No. / Date</th>
+                        <th class="text-center">LS Type</th>
+                        <th class="text-center">Dockets</th>
+                        <th>MF No.</th>
+                        <th class="text-center">Transport Mode</th>
+                        <th class="text-center">Loading HCC</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center ls-actions-sticky" style="width: 1%;">Actions</th>
                     </tr>
                 </thead>
                 <tbody *ngIf="isLoading">
@@ -219,8 +219,8 @@
                                 <span class="st-dot"></span>{{ row.status }}
                             </span>
                         </td>
-                        <td class="ls-actions-sticky" style="white-space: nowrap;">
-                            <div class="d-flex flex-nowrap gap-1 justify-content-center align-items-center">
+                        <td class="ls-actions-sticky text-center" style="white-space: nowrap;">
+                            <div class="ls-act-group">
                                 <button type="button" *ngIf="menuAccessService.hasPermission('View')"
                                     class="ls-act-btn act-view" (click)="openView(row.lsNo)" title="View Loading Sheet">
                                     <i class="fas fa-eye"></i><span>View</span>
