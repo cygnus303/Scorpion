@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Output, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, HostListener, Output, TemplateRef, ViewChild } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { VehicleNumbersResponse } from 'app/shared/models/general-master.model';
@@ -33,6 +33,7 @@ import { DateRangePickerComponent } from 'app/shared/components/date-range-picke
 })
 export class LSUpdateNewPopupComponent {
   public modalRef!: BsModalRef;
+  private isPopupOpen: boolean = false;
   public isgetLoadingList: boolean = false;
   public nextLocationValue = 'Please enter atleast 1 character';
   public noVehicleValue = 'Please enter atleast 1 character';
@@ -98,7 +99,34 @@ export class LSUpdateNewPopupComponent {
       this.loadingSheetService.LSForm.get('shiftInCharge')?.clearValidators();
       this.loadingSheetService.LSForm.get('shiftInCharge')?.setValue('');
     }
-    this.modalRef = this.modalService.show(this.Templatepod, { class: 'modal-xl modal-dialog-centered', backdrop: true });
+    this.modalRef = this.modalService.show(this.Templatepod, { class: 'modal-xl modal-dialog-centered', backdrop: true, keyboard: false });
+    this.isPopupOpen = true;
+    this.modalRef.onHidden?.subscribe(() => {
+      this.isPopupOpen = false;
+    });
+  }
+
+  closeModal() {
+    this.modalRef?.hide();
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onPopupKeyDown(event: KeyboardEvent) {
+    if (!this.isPopupOpen) return;
+
+    const isEscape = event.key === 'Escape' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    const isAltC = event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'c';
+
+    if (!isEscape && !isAltC) return;
+
+    if (document.querySelector('.swal2-container')) return;
+    if (isEscape && (document.querySelector('.ng-dropdown-panel') || document.querySelector('.bs-datepicker-container'))) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    this.closeModal();
   }
 
   fetchPreparedByEmployee() {

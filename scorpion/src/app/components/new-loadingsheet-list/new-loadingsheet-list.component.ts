@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, HostListener, ViewChild } from '@angular/core';
 import { DocketService } from 'app/shared/services/docket.service';
 import { ExportService } from 'app/shared/services/export.service';
 import { LoadingSheetApiService } from 'app/shared/services/loading-sheet-api.service';
@@ -269,6 +269,40 @@ export class NewLoadingsheetListComponent {
 
   openLSUpdatePopup(data: any, type: string) {
     this.LSUpdatePopupComponent.openModal(data, type);
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent) {
+    const isModalOpen =
+      document.body.classList.contains('modal-open') ||
+      !!document.querySelector('.modal.show') ||
+      Swal.isVisible();
+    if (isModalOpen) return;
+
+    const targetTag = (event.target as HTMLElement)?.tagName;
+    const isTyping = targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT';
+    const key = event.key.toLowerCase();
+
+    const isAltN = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && key === 'n';
+    const isF2 = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.key === 'F2';
+
+    if (isAltN || (isF2 && !isTyping)) {
+      if (this.isHQTR || !this.menuAccessService.hasPermission('Add')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.openLSUpdatePopup('', 'LS');
+      return;
+    }
+
+    const isAltX = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && key === 'x';
+    const isF9 = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.key === 'F9';
+
+    if (isAltX || (isF9 && !isTyping)) {
+      if (!this.menuAccessService.hasPermission('Download') || this.isCSVLoading) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.downloadXLS();
+    }
   }
 
   openView(lsNo: string) {

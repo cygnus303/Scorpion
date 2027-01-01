@@ -6,9 +6,12 @@
         </div>
         <div class="btn-group gap-3 ms-auto">
             <button class="btn background-color fw-bold text-light px-4 py-2 rounded" *ngIf="!isHQTR && menuAccessService.hasPermission('Add')"
-                (click)="openLSUpdatePopup('','LS')">＋ Add Loading Sheet</button>
-            <button *ngIf="menuAccessService.hasPermission('Download')" (click)="downloadXLS()" class="btn btn-success px-4 py-2 rounded fw-bold"  [disabled]="isCSVLoading">
-                <span *ngIf="!isCSVLoading"> <span class="fs-5 me-1">📥</span> Download XLS</span>
+                title="Shortcut: Alt + N or F2"
+                (click)="openLSUpdatePopup('','LS')">＋ Add Loading Sheet <small class="opacity-75 ms-1">(Alt+N)</small></button>
+            <button *ngIf="menuAccessService.hasPermission('Download')" (click)="downloadXLS()"
+                title="Shortcut: Alt + X or F9"
+                class="btn btn-success px-4 py-2 rounded fw-bold"  [disabled]="isCSVLoading">
+                <span *ngIf="!isCSVLoading"> <span class="fs-5 me-1">📥</span> Download XLS <small class="opacity-75 ms-1">(Alt+X)</small></span>
                 <span *ngIf="isCSVLoading" class="spinner-border spinner-border-sm me-2"></span>
                 <span *ngIf="isCSVLoading">Downloading...</span>
             </button>
